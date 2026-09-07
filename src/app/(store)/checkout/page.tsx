@@ -14,6 +14,7 @@ import { formatCurrency } from '@/lib/utils'
 import { checkoutFormSchema, type CheckoutFormData } from '@/lib/validations'
 import Image from 'next/image'
 import { track, toNumber, CURRENCY } from '@/lib/metaPixel'
+import { trackPurchaseConversion } from '@/lib/googleAds'
 
 interface BankAccount {
   id: string; bankName: string; accountHolder: string; label?: string
@@ -326,6 +327,15 @@ export default function CheckoutPage() {
             currency: CURRENCY,
             order_id: result.orderId,
           }, `purchase-${result.orderId}`)
+
+          // Google Ads — conversão "Compra", disparada no mesmo momento e
+          // protegida pelo mesmo dedupeKey (evita contar duas vezes em caso
+          // de reenvio/retry).
+          trackPurchaseConversion({
+            value: totals.total,
+            currency: CURRENCY,
+            transactionId: result.orderId,
+          })
         }
       }
 

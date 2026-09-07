@@ -82,6 +82,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="msapplication-TileColor" content="#f97316" />
         <meta name="msapplication-TileImage" content="/icons/icon-144x144.png" />
+
+        {/* Google tag (gtag.js) — Google Ads (AW-18436390889). Script inline
+            directo no <head>, não next/script — ver TrackingScripts.tsx para
+            o porquê (next/script nunca chegava a materializar-se no DOM em
+            produção). O evento de conversão "Compra" é disparado em
+            checkout/page.tsx via lib/googleAds.ts, no momento em que o
+            pedido é confirmado. */}
+        {/* eslint-disable-next-line @next/next/next-script-for-ga -- injecção directa é intencional, ver TrackingScripts.tsx */}
+        <script src="https://www.googletagmanager.com/gtag/js?id=AW-18436390889" async />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'AW-18436390889');`,
+          }}
+        />
       </head>
       <body className="min-h-full flex flex-col antialiased">{children}</body>
     </html>
