@@ -3,6 +3,7 @@ import crypto from 'crypto'
 import { prisma } from '@/lib/prisma'
 import { logError } from '@/lib/logger'
 import { deductStockOnGpoPayment } from '@/lib/orders/stock'
+import { getPaymentProvider } from '@/lib/payments'
 
 export const dynamic = 'force-dynamic'
 
@@ -147,7 +148,7 @@ export async function POST(req: NextRequest) {
         ],
       },
       orderBy: { createdAt: 'desc' },
-      select: { id: true, orderId: true, paymentStatus: true, paymentMethod: true, amount: true },
+      select: { id: true, orderId: true, paymentStatus: true, paymentMethod: true, amount: true, transactionReference: true },
     })
 
     if (!payment) {
@@ -166,6 +167,23 @@ export async function POST(req: NextRequest) {
           'webhook:emis:amount-mismatch'
         )
         return NextResponse.json({ error: 'Montante não coincide.' }, { status: 400 })
+      }
+    }
+
+    // Pagamento por Referência (AppyPay/EasyPay): o webhook da EasyPay não
+    // tem assinatura, por isso nunca confiamos no "pago" que vem no corpo —
+    // confirmamos sempre directamente na API da AppyPay (server-to-server)
+    // antes de marcar o pedido como pago. Se não confirmar, fica pendente.
+    if (internalStatus === 'paid' && payment.paymentMethod === 'reference' && payment.transactionReference) {
+      try {
+        const check = await getPaymentProvider('reference').verifyPayment(payment.transactionReference)
+        if (!check.success) {
+          logError(new Error(`Webhook "pago" não confirmado na AppyPay — orderId ${payment.orderId}`), 'webhook:appypay:unconfirmed')
+          return NextResponse.json({ received: true, note: 'Not confirmed by gateway' })
+        }
+      } catch (err) {
+        logError(err, 'webhook:appypay:verify')
+        return NextResponse.json({ error: 'Falha ao confirmar na AppyPay.' }, { status: 502 })
       }
     }
 
