@@ -22,7 +22,7 @@ const CSV_HEADER = [
   'inventory',
 ]
 
-const SITE_URL = 'https://versaodenegocios.com'
+const SITE_URL = 'https://vncommerce.com'
 
 // Estados "seminovo" — tudo o que não é 'Novo' é reportado à Meta como
 // "used". A Meta só aceita os valores "new", "refurbished" ou "used"; como

@@ -41,7 +41,7 @@ import { PaymentGateway, PaymentIntent, PaymentResult } from './payment-gateway.
  * consiga contornar — decidimos não voltar a enviar este parâmetro.
  */
 
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://versaodenegocios.com'
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://vncommerce.com'
 
 const EMIS_GPO_PORTAL_URL =
   process.env.EMIS_GPO_PORTAL_URL ??

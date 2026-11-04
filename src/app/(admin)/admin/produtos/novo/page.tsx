@@ -766,7 +766,7 @@ export default function NovoProdutoPage() {
                     <p className="text-blue-600 text-base font-medium truncate">
                       {form.metaTitle || form.name}
                     </p>
-                    <p className="text-green-700 text-xs">versaodenegocios.com/produtos/{slugify(form.name || '')}</p>
+                    <p className="text-green-700 text-xs">vncommerce.com/produtos/{slugify(form.name || '')}</p>
                     <p className="text-gray-600 text-sm mt-1 line-clamp-2">
                       {form.metaDescription || form.shortDescription || form.description || 'Sem descrição'}
                     </p>

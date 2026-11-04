@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://versaodenegocios.com'
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncommerce.com'
   const trackingUrl = `${baseUrl}${url.startsWith('/') ? url : '/' + url}?ref=${affiliate.code}`
 
   const link = await prisma.affiliateLink.create({

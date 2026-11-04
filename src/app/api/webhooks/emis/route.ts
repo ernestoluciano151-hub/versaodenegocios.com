@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'
  * O endpoint actualiza o Payment e o Order correspondente.
  *
  * URL a configurar no portal EMIS:
- *   https://versaodenegocios.com/api/webhooks/emis
+ *   https://vncommerce.com/api/webhooks/emis
  *
  * SEGURANÇA — o manual oficial da EMIS ("Manual de Integração – GPO API",
  * secção 2.1.3.2.2) não define nenhum mecanismo de assinatura (HMAC/JWT)

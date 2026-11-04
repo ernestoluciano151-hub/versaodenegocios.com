@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const adminEmail = process.env.ADMIN_EMAIL ?? process.env.EMAIL_FROM ?? 'info@versaodenegocios.com'
+    const adminEmail = process.env.ADMIN_EMAIL ?? process.env.EMAIL_FROM ?? 'info@vncommerce.com'
     await sendContactEmail(adminEmail, { name, email, subject, message })
   } catch (err) {
     logError(err, 'contacto:email')

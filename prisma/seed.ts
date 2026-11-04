@@ -13,11 +13,11 @@ async function main() {
   // ─── Admin user ───────────────────────────────────────────────────────────
   const hashedAdminPassword = await bcrypt.hash('admin123', 12)
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@versaodenegocios.com' },
+    where: { email: 'admin@vncommerce.com' },
     update: {},
     create: {
       name: 'Administrador',
-      email: 'admin@versaodenegocios.com',
+      email: 'admin@vncommerce.com',
       password: hashedAdminPassword,
       role: 'SUPER_ADMIN',
     },
@@ -27,11 +27,11 @@ async function main() {
   // ─── Test customer ────────────────────────────────────────────────────────
   const hashedCustomerPassword = await bcrypt.hash('cliente123', 12)
   const customer = await prisma.customer.upsert({
-    where: { email: 'cliente@versaodenegocios.com' },
+    where: { email: 'cliente@vncommerce.com' },
     update: {},
     create: {
       name: 'João Silva',
-      email: 'cliente@versaodenegocios.com',
+      email: 'cliente@vncommerce.com',
       password: hashedCustomerPassword,
       phone: '+244 923 456 789',
       active: true,
@@ -843,10 +843,10 @@ async function main() {
   console.log('\n🎉 Seed concluído com sucesso!')
   console.log('\n📋 Credenciais de acesso:')
   console.log('   ─── Admin ──────────────────────')
-  console.log('   Email: admin@versaodenegocios.com')
+  console.log('   Email: admin@vncommerce.com')
   console.log('   Senha: admin123')
   console.log('   ─── Cliente de Teste ───────────')
-  console.log('   Email: cliente@versaodenegocios.com')
+  console.log('   Email: cliente@vncommerce.com')
   console.log('   Senha: cliente123')
   console.log('   Nome:  João Silva')
   console.log('   ─── Cupões ─────────────────────')

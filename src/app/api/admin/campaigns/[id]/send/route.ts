@@ -33,7 +33,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const fromName = settings?.fromName || 'VN Commerce'
   const resend = new Resend(apiKey)
   const FROM = `${fromName} <${fromEmail}>`
-  const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://versaodenegocios.com'
+  const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://vncommerce.com'
 
   // Send in batches of 50 (Resend batch limit)
   const batchSize = 50

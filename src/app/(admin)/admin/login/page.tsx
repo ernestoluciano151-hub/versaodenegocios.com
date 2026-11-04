@@ -61,7 +61,7 @@ export default function AdminLoginPage() {
                 {...register('email')}
                 error={errors.email?.message}
                 className="mt-1"
-                placeholder="admin@versaodenegocios.com"
+                placeholder="admin@vncommerce.com"
               />
             </div>
             <div>

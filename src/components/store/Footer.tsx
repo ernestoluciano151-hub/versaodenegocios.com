@@ -168,8 +168,8 @@ export async function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-orange-400 flex-shrink-0" />
-                <a href="mailto:geral@versaodenegocios.com" className="hover:text-orange-400 transition-colors">
-                  geral@versaodenegocios.com
+                <a href="mailto:geral@vncommerce.com" className="hover:text-orange-400 transition-colors">
+                  geral@vncommerce.com
                 </a>
               </li>
             </ul>
