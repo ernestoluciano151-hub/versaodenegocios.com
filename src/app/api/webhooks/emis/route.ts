@@ -70,7 +70,7 @@ interface EmisWebhookPayload {
   orderId?: string
   status?: string
   paymentStatus?: string
-  amount?: number
+  amount?: number | string
   currency?: string
   paidAt?: string
   // EMIS GPO directo — objecto "Transaction" (secção 4.1.8 do manual oficial),
@@ -83,6 +83,52 @@ interface EmisWebhookPayload {
   errorCode?: string
   errorMessage?: string
   [key: string]: unknown
+}
+
+const paymentSelect = {
+  id: true,
+  orderId: true,
+  paymentStatus: true,
+  paymentMethod: true,
+  amount: true,
+  transactionReference: true,
+  gatewayResponse: true,
+} as const
+
+/**
+ * Encontra o Payment a que a notificação se refere — sempre por igualdade
+ * exacta, nunca por "contém" (um código curto podia coincidir com outro
+ * pedido e, numa recusa, cancelar o pedido errado).
+ *   1. EMIS GPO directa: merchantReferenceNumber = últimos 15 caracteres do
+ *      id do pedido (buildReference em emis-gpo.ts) — procurado só entre
+ *      pagamentos Multicaixa Express.
+ *   2. AppyPay/EasyPay: merchantTransactionId = id do pedido; id = chargeId,
+ *      guardado tal e qual em transactionReference.
+ */
+async function findPaymentForWebhook(transactionRef?: string, merchantRef?: string) {
+  if (merchantRef && /^[A-Za-z0-9]{6,15}$/.test(merchantRef)) {
+    const byMerchantRef = await prisma.payment.findFirst({
+      where: { paymentMethod: 'multicaixa_express', orderId: { endsWith: merchantRef } },
+      orderBy: { createdAt: 'desc' },
+      select: paymentSelect,
+    })
+    if (byMerchantRef) return byMerchantRef
+  }
+  if (transactionRef) {
+    return prisma.payment.findFirst({
+      where: { OR: [{ transactionReference: transactionRef }, { orderId: transactionRef }] },
+      orderBy: { createdAt: 'desc' },
+      select: paymentSelect,
+    })
+  }
+  return null
+}
+
+/** Converte o montante (número ou texto, ex. "1500.00") — NaN se não vier. */
+function parseAmount(raw: unknown): number {
+  if (typeof raw === 'number') return raw
+  if (typeof raw === 'string' && raw.trim() !== '') return Number(raw.trim())
+  return NaN
 }
 
 // Mapa de status AppyPay/EMIS → status interno
@@ -136,37 +182,49 @@ export async function POST(req: NextRequest) {
   const internalStatus = mapStatus(rawStatus)
 
   try {
-    // Encontrar o registo de pagamento pela referência (chargeId), pelo
-    // orderId, ou — no caso da EMIS GPO directa — pela nossa própria
-    // referência (merchantReferenceNumber), que corresponde sempre aos
-    // últimos 15 caracteres do id do pedido (ver buildReference em emis-gpo.ts).
-    const payment = await prisma.payment.findFirst({
-      where: {
-        OR: [
-          ...(transactionRef ? [{ transactionReference: { contains: transactionRef } }, { orderId: transactionRef }] : []),
-          ...(merchantRef && merchantRef.length >= 6 ? [{ orderId: { endsWith: merchantRef } }] : []),
-        ],
-      },
-      orderBy: { createdAt: 'desc' },
-      select: { id: true, orderId: true, paymentStatus: true, paymentMethod: true, amount: true, transactionReference: true },
-    })
+    const payment = await findPaymentForWebhook(transactionRef, merchantRef)
 
     if (!payment) {
-      // Pode ser callback de teste — aceitar silenciosamente
+      // Aceite (pode ser um callback de teste), mas fica SEMPRE registado —
+      // um pagamento real sem correspondência não pode passar despercebido.
+      logError(
+        new Error(`Webhook EMIS sem Payment correspondente — ref=${transactionRef ?? '-'} merchantRef=${merchantRef ?? '-'} status=${rawStatus}`),
+        'webhook:emis:payment-not-found'
+      )
       return NextResponse.json({ received: true, note: 'Payment not found' })
+    }
+
+    // Pagamento já confirmado: qualquer nova notificação (incluindo um "pago"
+    // repetido) é ignorada — não volta a mexer no estado do pedido nem no stock.
+    if (payment.paymentStatus === 'paid') {
+      return NextResponse.json({ received: true, note: 'Already paid' })
     }
 
     // Confirmação cruzada do montante — segunda camada de defesa mesmo com
     // o segredo correcto (protege contra fuga do segredo ou payload
-    // adulterado). Só compara quando a EMIS envia mesmo um "amount".
-    if (internalStatus === 'paid' && typeof payload.amount === 'number') {
-      const expected = Number(payment.amount)
-      if (Math.abs(payload.amount - expected) > 0.01) {
+    // adulterado). Aceita o montante como número ou texto. Na EMIS GPO
+    // directa o montante é OBRIGATÓRIO num "pago": se não vier, é rejeitado.
+    if (internalStatus === 'paid') {
+      const reported = parseAmount(payload.amount)
+      const isEmisDirect =
+        (payment.gatewayResponse as { provider?: string } | null)?.provider === 'EMIS_GPO_DIRECT' ||
+        payload.merchantReferenceNumber !== undefined ||
+        payload.transactionType !== undefined
+      if (Number.isFinite(reported)) {
+        const expected = Number(payment.amount)
+        if (Math.abs(reported - expected) > 0.01) {
+          logError(
+            new Error(`Montante do webhook (${payload.amount}) não coincide com o Payment (${expected}) — orderId ${payment.orderId}`),
+            'webhook:emis:amount-mismatch'
+          )
+          return NextResponse.json({ error: 'Montante não coincide.' }, { status: 400 })
+        }
+      } else if (isEmisDirect) {
         logError(
-          new Error(`Montante do webhook (${payload.amount}) não coincide com o Payment (${expected}) — orderId ${payment.orderId}`),
-          'webhook:emis:amount-mismatch'
+          new Error(`Webhook EMIS "pago" sem montante válido (${String(payload.amount)}) — orderId ${payment.orderId}`),
+          'webhook:emis:amount-missing'
         )
-        return NextResponse.json({ error: 'Montante não coincide.' }, { status: 400 })
+        return NextResponse.json({ error: 'Montante em falta.' }, { status: 400 })
       }
     }
 
@@ -185,11 +243,6 @@ export async function POST(req: NextRequest) {
         logError(err, 'webhook:appypay:verify')
         return NextResponse.json({ error: 'Falha ao confirmar na AppyPay.' }, { status: 502 })
       }
-    }
-
-    // Evitar reprocessar um pagamento já confirmado
-    if (payment.paymentStatus === 'paid' && internalStatus !== 'paid') {
-      return NextResponse.json({ received: true, note: 'Already paid' })
     }
 
     // Actualizar Payment

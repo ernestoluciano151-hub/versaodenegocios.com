@@ -8,32 +8,39 @@ import { prisma } from '@/lib/prisma'
  * PATCH /api/orders/[id]).
  *
  * Chamado a partir de dois sítios que podem confirmar o pagamento GPO:
- *   - o webhook da EasyPay/AppyPay (/api/webhooks/emis)
+ *   - o webhook da EMIS / EasyPay / AppyPay (/api/webhooks/emis)
  *   - o polling activo da página de espera (/api/payments/verify)
  *
- * Protegido contra reprocessamento pelo flag `stockDeducted` da Order —
- * ambos os caminhos podem confirmar o mesmo pagamento, mas o stock só é
- * deduzido uma vez.
+ * Protegido contra reprocessamento — incluindo duas confirmações a chegar
+ * AO MESMO TEMPO — por um "reclamar" atómico do flag `stockDeducted`: só a
+ * chamada que consegue passar o flag de false para true desconta o stock.
+ * A outra fica à espera do bloqueio da linha, já vê true e sai sem mexer em
+ * nada. Devolve true só quando foi esta chamada a descontar.
  */
-export async function deductStockOnGpoPayment(orderId: string) {
-  await prisma.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({
-      where: { id: orderId },
-      select: {
-        stockDeducted: true,
-        items: { select: { productId: true, quantity: true } },
-      },
-    })
-    if (!order) return
-
-    await tx.order.update({
-      where: { id: orderId },
-      data: { status: 'processing', ...(order.stockDeducted ? {} : { stockDeducted: true }) },
+export async function deductStockOnGpoPayment(orderId: string): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
+    const claimed = await tx.order.updateMany({
+      where: { id: orderId, stockDeducted: false },
+      data: { stockDeducted: true, status: 'processing' },
     })
 
-    if (order.stockDeducted) return // já deduzido — evita duplicar (webhook + polling podem ambos confirmar)
+    if (claimed.count === 0) {
+      // Stock já deduzido (confirmação repetida, ou pedido antigo criado com
+      // stockDeducted = true). Só avança o estado se o pedido ainda estiver
+      // à espera — nunca faz recuar um pedido já enviado/entregue.
+      await tx.order.updateMany({
+        where: { id: orderId, status: { in: ['awaiting_confirmation', 'confirmed'] } },
+        data: { status: 'processing' },
+      })
+      return false
+    }
 
-    for (const item of order.items) {
+    const items = await tx.orderItem.findMany({
+      where: { orderId },
+      select: { productId: true, quantity: true },
+    })
+
+    for (const item of items) {
       await tx.product.update({
         where: { id: item.productId },
         data: { stock: { decrement: item.quantity } },
@@ -48,5 +55,6 @@ export async function deductStockOnGpoPayment(orderId: string) {
         },
       })
     }
+    return true
   })
 }

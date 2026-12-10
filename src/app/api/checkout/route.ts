@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getPaymentProvider } from '@/lib/payments'
+import type { PaymentResult } from '@/lib/payments/payment-gateway.interface'
 import { getCustomerSession } from '@/lib/customer-auth'
 import { sendOrderConfirmation, sendAdminNewOrder } from '@/lib/email'
 import { awardPurchasePoints } from '@/lib/loyalty'
@@ -261,18 +262,57 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: message }, { status: 400 })
   }
 
+  // ── Falha ao iniciar o pagamento ──────────────────────────────────────────
+  // Se o pagamento nem sequer arranca (o gateway recusa, está em baixo ou
+  // falta configuração), o pedido é cancelado e desfaz-se o que a transacção
+  // acima já gravou (uso do cupão e estatísticas do cliente). Fica também um
+  // Payment "failed" com o motivo, visível no admin para diagnóstico.
+  // Como devolvemos erro, o browser não limpa o carrinho nem conta a
+  // "Compra" no Meta/Google Ads, e não seguem emails, pontos nem comissão.
+  const orderId = order.id
+  const cancelOrderBeforePayment = async (reason: string) => {
+    try {
+      await prisma.$transaction(async (tx) => {
+        await tx.order.update({ where: { id: orderId }, data: { status: 'cancelled' } })
+        if (couponId) {
+          await tx.coupon.update({ where: { id: couponId }, data: { usedCount: { decrement: 1 } } })
+          await tx.couponUsage.deleteMany({ where: { orderId } })
+        }
+        if (customerId) {
+          await tx.customer.update({
+            where: { id: customerId },
+            data: { totalSpent: { decrement: total }, ordersCount: { decrement: 1 } },
+          })
+        }
+        await tx.payment.create({
+          data: {
+            orderId,
+            customerId,
+            paymentMethod,
+            amount: total,
+            currency: 'AOA',
+            paymentStatus: 'failed',
+            gatewayResponse: { error: reason.slice(0, 500) },
+          },
+        })
+      })
+    } catch (err) {
+      logError(err, 'checkout:cancel-after-payment-failure')
+    }
+  }
+
   // ── Process payment (outside transaction — external call) ─────────────────
   let provider: ReturnType<typeof getPaymentProvider>
   try {
     provider = getPaymentProvider(paymentMethod)
-  } catch {
-    await prisma.order.update({ where: { id: order.id }, data: { status: 'cancelled' } })
+  } catch (err) {
+    await cancelOrderBeforePayment(err instanceof Error ? err.message : 'Método de pagamento indisponível.')
     return NextResponse.json(
       { error: 'Este método de pagamento não está disponível de momento. Escolha outro método.' },
       { status: 400 },
     )
   }
-  let paymentResult: { transactionReference: string; gatewayResponse?: unknown; iframeUrl?: string }
+  let paymentResult: PaymentResult
   try {
     paymentResult = await provider.createPayment({
       orderId: order.id,
@@ -284,12 +324,23 @@ export async function POST(req: NextRequest) {
     })
   } catch (err) {
     logError(err, 'checkout:payment')
-    // Order created but payment failed — mark as payment_failed
-    await prisma.order.update({ where: { id: order.id }, data: { status: 'cancelled' } })
+    await cancelOrderBeforePayment(err instanceof Error ? err.message : String(err))
     const msg = err instanceof Error && err.message.includes('Multicaixa')
       ? err.message
       : 'Falha ao iniciar pagamento. Tente novamente.'
     return NextResponse.json({ error: msg }, { status: 502 })
+  }
+
+  // O provider pode também devolver { success: false } sem lançar erro (é o
+  // que o adapter da EMIS GPO faz quando não obtém o token de compra).
+  if (!paymentResult.success) {
+    const reason = paymentResult.error ?? 'O gateway não iniciou o pagamento (sem detalhe).'
+    logError(new Error(`Pagamento não iniciado (${paymentMethod}) — pedido ${orderId}: ${reason}`), 'checkout:payment-not-started')
+    await cancelOrderBeforePayment(reason)
+    return NextResponse.json(
+      { error: 'Não foi possível iniciar o pagamento. Tente novamente dentro de alguns minutos ou escolha outro método.' },
+      { status: 502 },
+    )
   }
 
   await prisma.payment.create({
