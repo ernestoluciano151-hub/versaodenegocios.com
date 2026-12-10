@@ -3,6 +3,7 @@ import crypto from 'crypto'
 import { prisma } from '@/lib/prisma'
 import { logError } from '@/lib/logger'
 import { deductStockOnGpoPayment } from '@/lib/orders/stock'
+import { cancelUnpaidOrder } from '@/lib/orders/cancel'
 import { getPaymentProvider } from '@/lib/payments'
 
 export const dynamic = 'force-dynamic'
@@ -258,6 +259,20 @@ export async function POST(req: NextRequest) {
 
     // Actualizar status do pedido
     if (internalStatus === 'paid') {
+      // Pago depois de o pedido ter sido cancelado (recusa anterior ou
+      // expiração): o dinheiro entrou, por isso o pedido é reactivado — mas
+      // cupão, pontos e estatísticas do cliente já tinham sido revertidos e
+      // precisam de ser revistos à mão.
+      const prevOrder = await prisma.order.findUnique({
+        where: { id: payment.orderId },
+        select: { status: true },
+      })
+      if (prevOrder?.status === 'cancelled') {
+        logError(
+          new Error(`Pagamento confirmado num pedido já cancelado — orderId ${payment.orderId}. Pedido reactivado; rever cupão, pontos e estatísticas do cliente.`),
+          'webhook:emis:paid-after-cancel'
+        )
+      }
       // Multicaixa Express (GPO): o pagamento é confirmado instantaneamente
       // pelo push — deduz o stock já aqui (não espera pela entrega, ao
       // contrário de cash on delivery, referência e transferência bancária).
@@ -270,10 +285,9 @@ export async function POST(req: NextRequest) {
         })
       }
     } else if (['failed', 'cancelled'].includes(internalStatus)) {
-      await prisma.order.update({
-        where: { id: payment.orderId },
-        data: { status: 'cancelled' },
-      })
+      // Recusado / cancelado: cancela o pedido e desfaz cupão, estatísticas
+      // do cliente, pontos e comissão (ver src/lib/orders/cancel.ts).
+      await cancelUnpaidOrder(payment.orderId)
     }
 
     return NextResponse.json({ received: true })
@@ -283,53 +297,6 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// Suporte a GET para callback redirect do iFrame (não usado pelo fluxo
-// webframe actual — a EMIS confirma sempre via POST server-to-server + o
-// cliente fica na nossa página /pagamento/emis. Mantido por
-// retrocompatibilidade, mas protegido pelo mesmo segredo do POST, já que
-// também está autorizado a alterar o estado de um pagamento.
-export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url)
-  const orderId = searchParams.get('orderId') ?? ''
-  const status = searchParams.get('status') ?? searchParams.get('paymentStatus') ?? 'unknown'
-  const ref = searchParams.get('ref') ?? searchParams.get('transactionId') ?? ''
-
-  const internalStatus = mapStatus(status)
-  const keyCheck = verifyWebhookKey(req)
-  if (!keyCheck.configured) {
-    logError(new Error('EMIS_WEBHOOK_SECRET não configurado — callback GET aceite sem verificação.'), 'webhook:emis:unprotected')
-  }
-
-  if (orderId && ref && keyCheck.ok) {
-    try {
-      const payment = await prisma.payment.findFirst({
-        where: { orderId },
-        select: { id: true, paymentMethod: true },
-      })
-      if (payment) {
-        await prisma.payment.update({
-          where: { id: payment.id },
-          data: { paymentStatus: internalStatus },
-        })
-        if (internalStatus === 'paid') {
-          if (payment.paymentMethod === 'multicaixa_express') {
-            await deductStockOnGpoPayment(orderId)
-          } else {
-            await prisma.order.update({
-              where: { id: orderId },
-              data: { status: 'processing' },
-            })
-          }
-        }
-      }
-    } catch (err) {
-      logError(err, 'webhook:emis:callback')
-    }
-  }
-
-  // Redirecionar para a página de pagamento EMIS com status actualizado
-  const redirectUrl = orderId
-    ? `/pagamento/emis?orderId=${orderId}&ref=${ref}&status=${internalStatus}`
-    : '/'
-  return NextResponse.redirect(new URL(redirectUrl, req.url))
-}
+// Sem handler GET: a EMIS confirma sempre por POST server-to-server, e o
+// cliente fica na nossa página /pagamento/emis (polling). Um GET aqui podia
+// mudar o estado de um pagamento sem verificar o montante — foi removido.

@@ -107,7 +107,6 @@ export class EmisGpoProvider implements PaymentGateway {
           card: 'DISABLED',
           qrCode: 'DISABLED',
           callbackUrl: this.callbackUrl,
-          cssUrl: this.cssUrl,
         }),
       })
     } catch {
