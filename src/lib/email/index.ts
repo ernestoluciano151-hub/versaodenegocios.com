@@ -4,7 +4,7 @@ import { logError } from '@/lib/logger'
 
 const SINGLETON_ID = 'singleton'
 const APP_NAME = 'VN Commerce'
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://vncommerce.com'
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://vncomerce.com'
 // Logo de reserva (marca da VN Commerce em PNG, compatível com clientes de
 // email que não renderizam SVG, como o Outlook de ambiente de trabalho) —
 // usado sempre que o admin não tiver carregado um logo próprio em
@@ -27,7 +27,7 @@ async function resolveEmailConfig(): Promise<{ apiKey: string; from: string; sup
   ])
 
   const apiKey = settings?.apiKey || process.env.RESEND_API_KEY || ''
-  const fromEmail = settings?.fromEmail || process.env.EMAIL_FROM || 'noreply@vncommerce.com'
+  const fromEmail = settings?.fromEmail || process.env.EMAIL_FROM || 'noreply@vncomerce.com'
   const fromName = settings?.fromName || APP_NAME
   const logoUrl = store?.logo || DEFAULT_LOGO_URL
 
@@ -243,7 +243,7 @@ export async function sendAdminNewOrder(data: {
   total: number
 }) {
   const settings = await prisma.emailSettings.findUnique({ where: { id: SINGLETON_ID } }).catch(() => null)
-  const adminEmail = settings?.salesEmail || process.env.ADMIN_EMAIL || settings?.fromEmail || process.env.EMAIL_FROM || 'noreply@vncommerce.com'
+  const adminEmail = settings?.salesEmail || process.env.ADMIN_EMAIL || settings?.fromEmail || process.env.EMAIL_FROM || 'noreply@vncomerce.com'
   const { logoUrl } = await resolveEmailConfig()
 
   return sendEmail({

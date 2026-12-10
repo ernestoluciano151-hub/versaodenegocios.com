@@ -5,7 +5,7 @@ import { logError } from '@/lib/logger'
 import crypto from 'crypto'
 import { rateLimit } from '@/lib/rate-limit'
 
-const SITE_URL = process.env.NEXTAUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncommerce.com'
+const SITE_URL = process.env.NEXTAUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncomerce.com'
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'unknown'

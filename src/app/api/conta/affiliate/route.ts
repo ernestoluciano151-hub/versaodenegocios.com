@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     attempts++
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncommerce.com'
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncomerce.com'
   const link = `${baseUrl}?ref=${code}`
 
   const affiliate = await prisma.affiliate.create({

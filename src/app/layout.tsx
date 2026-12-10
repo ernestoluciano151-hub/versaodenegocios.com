@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { prisma } from '@/lib/prisma'
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://vncommerce.com'
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://vncomerce.com'
 
 // Antes desta correcção, Configurações → SEO existia no admin (título do
 // site, descrição, palavras-chave, verificação Google, imagem OG) mas não

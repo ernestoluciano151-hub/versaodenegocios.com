@@ -33,8 +33,8 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
       allowedOrigins: process.env.NODE_ENV === 'production'
-        ? ['vncommerce.com']
-        : ['localhost:3000', 'vncommerce.com'],
+        ? ['vncomerce.com']
+        : ['localhost:3000', 'vncomerce.com'],
     },
     optimizePackageImports: ['lucide-react', 'recharts', '@radix-ui/react-tabs', '@radix-ui/react-dialog'],
   },
@@ -69,7 +69,7 @@ const nextConfig: NextConfig = {
               "img-src 'self' data: blob: https://res.cloudinary.com https://via.placeholder.com https://images.unsplash.com https://cdn.shopify.com https://lh3.googleusercontent.com https://avatars.githubusercontent.com https://www.facebook.com https://connect.facebook.net https://www.googletagmanager.com https://www.google-analytics.com https://www.google.com https://googleads.g.doubleclick.net",
               "connect-src 'self' https://accounts.google.com https://res.cloudinary.com https://api.multicaixaexpress.ao https://*.emis.co.ao https://www.facebook.com https://connect.facebook.net https://www.googletagmanager.com https://www.google-analytics.com https://analytics.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net",
               "frame-src 'self' https://accounts.google.com https://checkout.multicaixaexpress.ao https://*.emis.co.ao",
-              "form-action 'self' https://accounts.google.com https://vncommerce.com",
+              "form-action 'self' https://accounts.google.com https://vncomerce.com",
               "base-uri 'self'",
               "object-src 'none'",
             ].join('; '),
@@ -104,8 +104,8 @@ const nextConfig: NextConfig = {
       // www → non-www canonical redirect
       {
         source: '/:path*',
-        has: [{ type: 'host', value: 'www.vncommerce.com' }],
-        destination: 'https://vncommerce.com/:path*',
+        has: [{ type: 'host', value: 'www.vncomerce.com' }],
+        destination: 'https://vncomerce.com/:path*',
         permanent: true,
       },
       {

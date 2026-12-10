@@ -212,7 +212,7 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
 
   const seoDescLen = form.seoDescription.length
 
-  const googlePreviewUrl = form.customUrl || `https://vncommerce.ao/categorias/${form.slug}`
+  const googlePreviewUrl = form.customUrl || `https://vncomerce.com/categorias/${form.slug}`
   const googleTitle = form.seoTitle || form.name || 'Título da Página'
   const googleDesc = form.seoDescription || form.description || 'Descrição da categoria para motores de busca.'
 
@@ -533,7 +533,7 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
                     id="cat-custom-url"
                     value={form.customUrl}
                     onChange={e => set('customUrl', e.target.value)}
-                    placeholder="https://vncommerce.ao/eletronicos"
+                    placeholder="https://vncomerce.com/eletronicos"
                     className="mt-1"
                   />
                 </div>

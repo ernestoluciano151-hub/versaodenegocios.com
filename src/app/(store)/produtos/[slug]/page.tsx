@@ -40,7 +40,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const discount = product.salePrice ? calculateDiscount(Number(product.price), Number(product.salePrice)) : 0
   const specs = (product.technicalSpecs as Record<string, string> | null) ?? {}
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncommerce.com'
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncomerce.com'
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',

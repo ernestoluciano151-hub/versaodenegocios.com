@@ -169,7 +169,7 @@ export function AbandonedCartsManager() {
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
                     {(cart.customer?.email ?? cart.guestEmail) && (
                       <a
-                        href={`mailto:${cart.customer?.email ?? cart.guestEmail}?subject=O seu carrinho VN Commerce está à sua espera&body=Olá ${cart.customer?.name ?? cart.guestName ?? ''},%0A%0AVimos que deixou alguns artigos no seu carrinho. Ainda está interessado?%0A%0AClique aqui para finalizar a compra: https://vncommerce.com/carrinho%0A%0AObrigado,%0AEquipa VN Commerce`}
+                        href={`mailto:${cart.customer?.email ?? cart.guestEmail}?subject=O seu carrinho VN Commerce está à sua espera&body=Olá ${cart.customer?.name ?? cart.guestName ?? ''},%0A%0AVimos que deixou alguns artigos no seu carrinho. Ainda está interessado?%0A%0AClique aqui para finalizar a compra: https://vncomerce.com/carrinho%0A%0AObrigado,%0AEquipa VN Commerce`}
                         className="inline-flex items-center gap-2 text-sm text-orange-500 hover:text-orange-600 font-medium"
                       >
                         Enviar email de recuperação →
@@ -177,7 +177,7 @@ export function AbandonedCartsManager() {
                     )}
                     {(cart.customer?.phone ?? cart.guestPhone) && (
                       <a
-                        href={`https://wa.me/${toWhatsAppNumber((cart.customer?.phone ?? cart.guestPhone)!)}?text=${encodeURIComponent(`Olá ${cart.customer?.name ?? cart.guestName ?? ''}! Vimos que deixou alguns artigos no carrinho na VN Commerce. Ainda tem interesse? https://vncommerce.com/carrinho`)}`}
+                        href={`https://wa.me/${toWhatsAppNumber((cart.customer?.phone ?? cart.guestPhone)!)}?text=${encodeURIComponent(`Olá ${cart.customer?.name ?? cart.guestName ?? ''}! Vimos que deixou alguns artigos no carrinho na VN Commerce. Ainda tem interesse? https://vncomerce.com/carrinho`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 text-sm text-green-600 hover:text-green-700 font-medium"

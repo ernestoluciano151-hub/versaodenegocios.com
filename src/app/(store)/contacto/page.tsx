@@ -51,7 +51,7 @@ export default function ContactoPage() {
             {[
               { icon: MapPin, title: 'Morada', lines: ['Luanda, Angola'] },
               { icon: Phone, title: 'Telefone / WhatsApp', lines: ['+244 923 000 000'] },
-              { icon: Mail, title: 'Email', lines: ['info@vncommerce.com'] },
+              { icon: Mail, title: 'Email', lines: ['info@vncomerce.com'] },
               { icon: Clock, title: 'Horário de Atendimento', lines: ['Segunda a Sexta: 08h – 18h', 'Sábado: 09h – 13h'] },
             ].map(({ icon: Icon, title, lines }) => (
               <div key={title} className="flex gap-4">
