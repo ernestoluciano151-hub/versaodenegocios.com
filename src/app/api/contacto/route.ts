@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { sendContactEmail } from '@/lib/email'
 import { rateLimit } from '@/lib/rate-limit'
 import { logError } from '@/lib/logger'
+import { getClientIp } from '@/lib/client-ip'
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  const ip = getClientIp(req.headers) ?? 'unknown'
   const rl = rateLimit(`contact:${ip}`, 3, 60_000)
   if (!rl.allowed) {
     return NextResponse.json({ error: 'Demasiadas tentativas. Tente novamente em breve.' }, { status: 429 })

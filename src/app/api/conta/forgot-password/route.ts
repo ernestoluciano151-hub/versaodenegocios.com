@@ -4,11 +4,12 @@ import { sendPasswordResetEmail } from '@/lib/email'
 import { logError } from '@/lib/logger'
 import crypto from 'crypto'
 import { rateLimit } from '@/lib/rate-limit'
+import { getClientIp } from '@/lib/client-ip'
 
 const SITE_URL = process.env.NEXTAUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncomerce.com'
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'unknown'
+  const ip = getClientIp(req.headers) ?? 'unknown'
   const rl = rateLimit(`forgot-pw:${ip}`, 3, 15 * 60_000) // 3 attempts per 15 min
   if (!rl.allowed) {
     return NextResponse.json({ error: 'Demasiadas tentativas. Tente novamente mais tarde.' }, { status: 429 })

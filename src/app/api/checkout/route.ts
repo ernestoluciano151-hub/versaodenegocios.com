@@ -9,13 +9,14 @@ import { createCommissionForOrder } from '@/lib/affiliate'
 import { checkoutSchema } from '@/lib/validations'
 import { rateLimit } from '@/lib/rate-limit'
 import { logError } from '@/lib/logger'
+import { getClientIp } from '@/lib/client-ip'
 
 // Shipping cost (server-authoritative — never trust the client)
 const SHIPPING_COST = 0
 
 export async function POST(req: NextRequest) {
   // ── Rate limiting ─────────────────────────────────────────────────────────
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  const ip = getClientIp(req.headers) ?? 'unknown'
   const rl = rateLimit(`checkout:${ip}`, 5, 60_000)
   if (!rl.allowed) {
     return NextResponse.json(

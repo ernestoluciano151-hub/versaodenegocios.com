@@ -6,6 +6,7 @@ import { authConfig } from '@/auth.config'
 import { rateLimit } from '@/lib/rate-limit'
 import { verifyPassword, hashPassword } from '@/lib/password'
 import { loadRolePermissions } from '@/lib/permissions.server'
+import { getClientIp } from '@/lib/client-ip'
 
 async function findOrCreateCustomer(profile: { email: string; name?: string | null; image?: string | null }) {
   let customer = await prisma.customer.findUnique({ where: { email: profile.email } })
@@ -71,7 +72,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!credentials?.email || !credentials?.password) return null
 
         // ── Brute-force protection — IP from server request (cannot be spoofed by client) ──
-        const ip = (request as Request | undefined)?.headers?.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+        const ip = getClientIp((request as Request | undefined)?.headers) ?? 'unknown'
         const rlIp    = rateLimit(`admin-login:ip:${ip}`,                   10, 15 * 60_000)
         const rlEmail = rateLimit(`admin-login:email:${credentials.email}`,  5, 15 * 60_000)
         if (!rlIp.allowed || !rlEmail.allowed) return null
@@ -107,7 +108,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!credentials?.email || !credentials?.password) return null
 
         // ── Brute-force protection — IP from server request ──
-        const ip = (request as Request | undefined)?.headers?.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+        const ip = getClientIp((request as Request | undefined)?.headers) ?? 'unknown'
         const rlIp    = rateLimit(`customer-login:ip:${ip}`,                   20, 15 * 60_000)
         const rlEmail = rateLimit(`customer-login:email:${credentials.email}`, 10, 15 * 60_000)
         if (!rlIp.allowed || !rlEmail.allowed) return null

@@ -3,13 +3,14 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { getCustomerSession } from '@/lib/customer-auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
+import { getClientIp } from '@/lib/client-ip'
 
 // POST — track an event (public, no auth required)
 export const dynamic = 'force-dynamic'
 
 export async function POST(req: NextRequest) {
   // Rate limit: 60 events per IP per minute — prevents database flood attacks
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  const ip = getClientIp(req.headers) ?? 'unknown'
   const rl = rateLimit(`analytics:${ip}`, 60, 60_000)
   if (!rl.allowed) {
     return NextResponse.json({ ok: false }, { status: 429 })
@@ -29,7 +30,7 @@ export async function POST(req: NextRequest) {
         page: body.page ?? null,
         referrer: body.referrer ?? null,
         metadata: body.metadata ?? undefined,
-        ip: req.headers.get('x-forwarded-for')?.split(',')[0] ?? null,
+        ip: getClientIp(req.headers),
         userAgent: req.headers.get('user-agent') ?? null,
       },
     })

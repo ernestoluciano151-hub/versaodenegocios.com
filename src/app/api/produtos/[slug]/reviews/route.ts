@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { requireCustomer, getCustomerSession } from '@/lib/customer-auth'
 import { rateLimit } from '@/lib/rate-limit'
 import { sanitizeText } from '@/lib/sanitize'
+import { getClientIp } from '@/lib/client-ip'
 
 export const dynamic = 'force-dynamic'
 
@@ -37,7 +38,7 @@ export async function POST(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   // Rate limit: 3 reviews per IP per minute
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  const ip = getClientIp(req.headers) ?? 'unknown'
   const rl = rateLimit(`review:${ip}`, 3, 60_000)
   if (!rl.allowed) {
     return NextResponse.json(
