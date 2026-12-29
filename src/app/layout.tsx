@@ -45,10 +45,10 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     formatDetection: { telephone: false },
     openGraph: {
+      // Sem title/description aqui: o Next usa os de cada página.
       type: 'website',
+      locale: 'pt_AO',
       siteName: 'VN Commerce',
-      title,
-      description,
       images: [{ url: ogImage, width: 1200, height: 630 }],
     },
     twitter: {

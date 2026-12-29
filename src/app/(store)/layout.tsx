@@ -16,7 +16,8 @@ import { prisma } from '@/lib/prisma'
 export const metadata: Metadata = {
   title: { default: 'VN Commerce — Produtos Eletrónicos', template: '%s | VN Commerce' },
   description: 'Especialistas em produtos eletrónicos importados. Smartphones, computadores, áudio, TV e muito mais.',
-  openGraph: { type: 'website', locale: 'pt_AO', siteName: 'VN Commerce' },
+  // openGraph vem do layout principal (src/app/layout.tsx) — repeti-lo aqui
+  // apagava a imagem de partilha.
 }
 
 // Sem isto, páginas que não forçam a sua própria renderização dinâmica
