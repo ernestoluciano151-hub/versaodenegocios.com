@@ -45,6 +45,9 @@ export async function POST(req: NextRequest) {
   if (authError) return authError
   const body = await req.json()
   const { name, brand, categoryId, description, price, sku, stock, images, technicalSpecs, originCountry, ...rest } = body
+  // A comissão tem regras próprias: só muda em /api/admin/commissions
+  delete rest.commissionRate
+  delete rest.storeId
 
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 

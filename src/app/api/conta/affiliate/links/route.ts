@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireCustomer } from '@/lib/customer-auth'
+import { isBlocked } from '@/lib/affiliate/stores'
 import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
@@ -42,16 +43,16 @@ export async function POST(req: NextRequest) {
 
   const affiliate = await prisma.affiliate.findUnique({
     where: { customerId: customer.id },
-    select: { id: true, code: true, status: true },
+    select: { id: true, code: true, status: true, _count: { select: { stores: { where: { status: 'active' } } } } },
   })
 
   if (!affiliate) {
     return NextResponse.json({ error: 'Perfil de afiliado não encontrado.' }, { status: 404 })
   }
 
-  if (affiliate.status !== 'active') {
+  if (isBlocked(affiliate.status) || affiliate._count.stores === 0) {
     return NextResponse.json(
-      { error: 'O seu perfil de afiliado ainda não está activo.' },
+      { error: 'Precisa da aprovação de um lojista antes de criar links.' },
       { status: 403 }
     )
   }

@@ -1,12 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Check, Copy, RefreshCw, Wallet } from 'lucide-react'
+import { Check, Copy, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast'
 import { formatIban, payoutMethodLabel, type PayoutDetails } from '@/lib/affiliate/payout'
 import { formatCurrency } from '@/lib/utils'
+import { PanelState, type LoadState } from './PanelState'
+import { Segmented } from './Segmented'
 
 interface Payout {
   id: string
@@ -31,7 +33,7 @@ export function PayoutsPanel() {
   const [view, setView] = useState<View>('pendentes')
   const [payouts, setPayouts] = useState<Payout[]>([])
   const [waiting, setWaiting] = useState({ count: 0, amount: 0 })
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [state, setState] = useState<LoadState>('loading')
   const [open, setOpen] = useState<{ id: string; action: Action } | null>(null)
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
@@ -99,28 +101,14 @@ export function PayoutsPanel() {
               : `${waiting.count} por tratar, no total de ${formatCurrency(waiting.amount)}.`}
           </p>
         </div>
-        <div className="flex gap-1 bg-vn-hover rounded-full p-1">
-          {(['pendentes', 'tratados'] as const).map((v) => (
-            <button
-              key={v}
-              onClick={() => { if (v !== view) { setOpen(null); setState('loading'); setView(v) } }}
-              aria-pressed={view === v}
-              className={`px-4 py-1.5 text-sm font-medium rounded-full ${view === v ? 'bg-vn-solid text-vn-text shadow-sm' : 'text-vn-muted hover:text-vn-text'}`}
-            >
-              {v === 'pendentes' ? 'Por tratar' : 'Tratados'}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          options={[{ value: 'pendentes', label: 'Por tratar' }, { value: 'tratados', label: 'Tratados' }]}
+          value={view}
+          onChange={(v) => { setOpen(null); setState('loading'); setView(v) }}
+        />
       </div>
 
-      {state === 'loading' && <div className="p-10 text-center"><RefreshCw className="w-5 h-5 text-vn-accent animate-spin mx-auto" /></div>}
-
-      {state === 'error' && (
-        <div className="p-10 text-center">
-          <p className="text-vn-muted text-sm mb-3">Não conseguimos carregar os pedidos.</p>
-          <Button variant="outline" size="sm" onClick={() => { setState('loading'); load() }}>Tentar de novo</Button>
-        </div>
-      )}
+      <PanelState state={state} onRetry={() => { setState('loading'); load() }} />
 
       {state === 'ready' && payouts.length === 0 && (
         <div className="p-10 text-center">

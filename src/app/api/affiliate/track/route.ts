@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { AFFILIATE_COOKIE } from '@/lib/affiliate'
+import { isBlocked } from '@/lib/affiliate/stores'
 import { getClientIp } from '@/lib/client-ip'
 
 export const dynamic = 'force-dynamic'
@@ -26,11 +27,11 @@ export async function POST(req: NextRequest) {
 
   const affiliate = await prisma.affiliate.findUnique({
     where: { code },
-    select: { id: true, status: true, cookieDays: true },
+    select: { id: true, status: true, cookieDays: true, _count: { select: { stores: { where: { status: 'active' } } } } },
   }).catch(() => null)
 
-  if (!affiliate || affiliate.status !== 'active') {
-    // Código inválido ou afiliado inactivo — não regista, não define cookie
+  if (!affiliate || isBlocked(affiliate.status) || affiliate._count.stores === 0) {
+    // Código inválido, afiliado bloqueado ou ainda sem nenhum lojista — não regista, não define cookie
     return NextResponse.json({ tracked: false })
   }
 

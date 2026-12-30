@@ -432,9 +432,14 @@ model Product {
   metaTitle      String?
   metaDescription String?
   metaKeywords   String?
+  // Afiliados: percentagem definida pelo lojista. Vazio = fora do programa
+  commissionRate Decimal? @db.Decimal(5, 2)
+  // Vazio = loja principal (VN Commerce)
+  storeId        String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
+  store            Store?             @relation(fields: [storeId], references: [id])
   category         Category           @relation(fields: [categoryId], references: [id])
   supplier         Supplier?          @relation(fields: [supplierId], references: [id])
   orderItems       OrderItem[]
@@ -953,8 +958,56 @@ model Affiliate {
   clicks      AffiliateClick[]
   links             AffiliateLink[]
   payoutRequests    AffiliatePayoutRequest[]
+  stores            AffiliateStore[]
 
   @@map("affiliates")
+}
+
+/// Lojista. Define a comissão dos seus produtos e aprova os seus afiliados.
+model Store {
+  id                String   @id @default(cuid())
+  name              String
+  slug              String   @unique
+  description       String?
+  active            Boolean  @default(true)
+  /// Aceita novos pedidos de afiliação
+  affiliatesOpen    Boolean  @default(true)
+  // Regras da comissão (percentagens). Ver src/lib/affiliate/commission.ts
+  minCommission     Decimal  @default(0.5) @db.Decimal(5, 2)
+  maxCommission     Decimal  @default(15) @db.Decimal(5, 2)
+  /// Parte da margem que a comissão pode levar, no máximo
+  maxMarginShare    Decimal  @default(40) @db.Decimal(5, 2)
+  /// Limite para produtos sem preço de custo
+  maxWithoutCost    Decimal  @default(3) @db.Decimal(5, 2)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  products   Product[]
+  affiliates AffiliateStore[]
+
+  @@map("stores")
+}
+
+/// Afiliação: o pedido de um afiliado a um lojista e a decisão dele.
+model AffiliateStore {
+  id          String          @id @default(cuid())
+  affiliateId String
+  storeId     String
+  /// pending = à espera, active = pode vender, inactive = recusado, suspended = suspenso
+  status      AffiliateStatus @default(pending)
+  message     String?
+  reason      String?
+  decidedAt   DateTime?
+  decidedBy   String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  affiliate Affiliate @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  store     Store     @relation(fields: [storeId], references: [id])
+
+  @@unique([affiliateId, storeId])
+  @@index([storeId, status])
+  @@map("affiliate_stores")
 }
 
 model AffiliateClick {
@@ -993,6 +1046,9 @@ model AffiliateCommission {
   rate        Decimal          @db.Decimal(8, 2)
   status      CommissionStatus @default(pending)
   paidAt      DateTime?
+  /// Lojista que deve a comissão e as contas, produto a produto
+  storeId     String?
+  items       Json?
   createdAt   DateTime         @default(now())
 
   affiliate Affiliate @relation(fields: [affiliateId], references: [id])

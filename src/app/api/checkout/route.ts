@@ -378,7 +378,7 @@ export async function POST(req: NextRequest) {
 
   // ── Comissão de afiliado (best-effort) ────────────────────────────────────
   try {
-    await createCommissionForOrder(req, { orderId: order.id, customerId, email, total })
+    await createCommissionForOrder(req, { orderId: order.id, customerId, email, items, subtotal, discount: couponDiscount })
   } catch (err) { logError(err, 'checkout:affiliate-commission') }
 
   // ── Emails (best-effort) ──────────────────────────────────────────────────

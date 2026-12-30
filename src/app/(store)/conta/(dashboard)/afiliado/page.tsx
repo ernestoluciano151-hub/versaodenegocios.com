@@ -2,12 +2,15 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import {
-  Users, Link2, Copy, TrendingUp, DollarSign, MousePointerClick,
-  CheckCircle, Clock, QrCode, Plus, X, Loader2, AlertCircle,
+  Link2, Copy, TrendingUp, DollarSign, MousePointerClick,
+  CheckCircle, QrCode, Plus, X, Loader2, AlertCircle,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { isValidIban, PAYOUT_METHODS, payoutMethodLabel, type PayoutDetails } from '@/lib/affiliate/payout'
+import { formatRate } from '@/lib/affiliate/commission'
 import { formatCurrency } from '@/lib/utils'
+import { ProductsPanel } from './ProductsPanel'
+import { StoresPanel, type AffiliateStoreInfo } from './StoresPanel'
 
 // ---- Types ----
 
@@ -18,6 +21,7 @@ interface Commission {
   id: string
   amount: number
   rate: number
+  items: { name: string; quantity: number }[] | null
   status: CommissionStatus
   createdAt: string
 }
@@ -46,9 +50,8 @@ interface Affiliate {
   code: string
   link: string
   qrCode?: string | null
-  status: string
-  commissionType: string
-  commissionRate: number
+  /** Conta de afiliado suspensa pela administração */
+  blocked: boolean
   totalClicks: number
   totalSales: number
   totalEarned: number
@@ -64,13 +67,6 @@ interface Affiliate {
 }
 
 // ---- Constants ----
-
-const AFFILIATE_STATUS_LABELS: Record<string, string> = {
-  pending:   'Pendente de aprovação',
-  active:    'Activo',
-  inactive:  'Inactivo',
-  suspended: 'Suspenso',
-}
 
 const COMMISSION_STATUS_COLORS: Record<CommissionStatus, string> = {
   pending:   'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300',
@@ -100,14 +96,15 @@ const PAYOUT_STATUS_LABELS: Record<PayoutStatus, string> = {
   rejected: 'Recusado',
 }
 
-type Tab = 'dashboard' | 'links' | 'comissoes' | 'pagamentos'
+type Tab = 'lojas' | 'produtos' | 'dashboard' | 'links' | 'comissoes' | 'pagamentos'
 
 // ---- Main component ----
 
 export default function AfiliadoPage() {
   const [affiliate, setAffiliate] = useState<Affiliate | null | undefined>(undefined)
-  const [applying, setApplying] = useState(false)
-  const [activeTab, setActiveTab] = useState<Tab>('dashboard')
+  const [stores, setStores] = useState<AffiliateStoreInfo[]>([])
+  const [failed, setFailed] = useState(false)
+  const [chosenTab, setActiveTab] = useState<Tab | null>(null)
   const [copied, setCopied] = useState(false)
   const [showPayoutModal, setShowPayoutModal] = useState(false)
   const [payoutAmount, setPayoutAmount] = useState('')
@@ -126,26 +123,17 @@ export default function AfiliadoPage() {
   const load = useCallback(async () => {
     try {
       const res = await fetch('/api/conta/affiliate')
-      if (!res.ok) { setAffiliate(null); return }
+      if (!res.ok) throw new Error(String(res.status))
       const data = await res.json()
-      // API returns null when no affiliate exists
-      setAffiliate(data && typeof data === 'object' && !data.error ? data : null)
+      setAffiliate(data.profile)
+      setStores(data.stores)
+      setFailed(false)
     } catch {
-      setAffiliate(null)
+      setFailed(true)
     }
   }, [])
 
-  useEffect(() => { load() }, [load])
-
-  async function apply() {
-    setApplying(true)
-    try {
-      await fetch('/api/conta/affiliate', { method: 'POST' })
-      await load()
-    } finally {
-      setApplying(false)
-    }
-  }
+  useEffect(() => { void (async () => { await load() })() }, [load])
 
   function copyLink() {
     if (!affiliate?.link) return
@@ -213,7 +201,15 @@ export default function AfiliadoPage() {
     }
   }
 
-  // ---- Loading state ----
+  if (failed) {
+    return (
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-10 text-center">
+        <p className="text-sm text-vn-muted mb-3">Não conseguimos carregar a sua conta de afiliado.</p>
+        <Button size="sm" variant="outline" onClick={load}>Tentar de novo</Button>
+      </div>
+    )
+  }
+
   if (affiliate === undefined) {
     return (
       <div className="space-y-4">
@@ -224,41 +220,34 @@ export default function AfiliadoPage() {
     )
   }
 
-  // ---- No affiliate — join CTA ----
+  // Ainda não pediu afiliação a ninguém
   if (!affiliate) {
     return (
       <div className="space-y-6">
-        <h1 className="text-xl font-bold text-vn-text">Programa de Afiliados</h1>
-        <div className="bg-vn-solid rounded-3xl border border-vn-border p-8 text-center max-w-lg mx-auto">
-          <div className="w-16 h-16 bg-orange-500/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Users className="w-8 h-8 text-vn-accent" />
-          </div>
-          <h2 className="text-lg font-semibold text-vn-text mb-2">Ganhe comissão com as vendas que traz</h2>
-          <p className="text-vn-muted text-sm mb-6">
-            Recebe um link só seu. Quando alguém compra através dele, ganha uma comissão.
+        <div>
+          <h1 className="text-xl font-bold text-vn-text">Programa de Afiliados</h1>
+          <p className="text-vn-muted mt-1 max-w-prose">
+            Escolha uma loja e peça para vender os produtos dela. Quando a loja aprovar, recebe um link só seu e ganha comissão por cada encomenda entregue.
           </p>
-          <Button
-            onClick={apply}
-            disabled={applying}
-            className="w-full"
-          >
-            {applying ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> A candidatar...</> : 'Quero ser afiliado'}
-          </Button>
-          <p className="text-xs text-vn-muted mt-3">Analisamos a sua candidatura e avisamos nesta página.</p>
         </div>
+        <StoresPanel stores={stores} onChange={load} />
       </div>
     )
   }
 
+  const approved = !affiliate.blocked && stores.some(s => s.affiliation?.status === 'active')
+  const waiting = stores.some(s => s.affiliation?.status === 'pending')
+  const activeTab = chosenTab ?? (approved ? 'dashboard' : 'lojas')
   const balance = Number(affiliate.balance)
-  const canAskPayout = affiliate.status === 'active' && balance > 0
+  const canAskPayout = !affiliate.blocked && balance > 0
   const conversionRate = affiliate.totalClicks > 0
     ? ((affiliate.totalSales / affiliate.totalClicks) * 100).toFixed(1)
     : '0.0'
 
   const TABS: { id: Tab; label: string }[] = [
     { id: 'dashboard',  label: 'Resumo' },
-    { id: 'links',      label: 'Links' },
+    { id: 'lojas',      label: 'Lojas' },
+    ...(approved ? [{ id: 'produtos' as const, label: 'Produtos' }, { id: 'links' as const, label: 'Links' }] : []),
     { id: 'comissoes',  label: 'Comissões' },
     { id: 'pagamentos', label: 'Pagamentos' },
   ]
@@ -269,24 +258,16 @@ export default function AfiliadoPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-vn-text">Programa de Afiliados</h1>
         <span className={`text-xs px-3 py-1 rounded-full font-medium ${
-          affiliate.status === 'active'    ? 'bg-green-500/15 text-green-700 dark:text-green-300' :
-          affiliate.status === 'pending'   ? 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300' :
-          affiliate.status === 'suspended' ? 'bg-red-500/15 text-red-700 dark:text-red-300' :
-                                             'bg-vn-hover text-vn-muted'
+          affiliate.blocked ? 'bg-red-500/15 text-red-700 dark:text-red-300' :
+          approved          ? 'bg-green-500/15 text-green-700 dark:text-green-300' :
+                              'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300'
         }`}>
-          {AFFILIATE_STATUS_LABELS[affiliate.status] ?? affiliate.status}
+          {affiliate.blocked ? 'Suspenso' : approved ? 'Activo' : waiting ? 'À espera de resposta' : 'Sem lojas'}
         </span>
       </div>
 
-      {affiliate.status === 'pending' && (
-        <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 text-sm text-yellow-700 dark:text-yellow-300 flex items-center gap-2">
-          <Clock className="w-4 h-4 flex-shrink-0" />
-          A sua candidatura está a ser analisada. Avisamos nas suas notificações quando for aprovada.
-        </div>
-      )}
-
       {/* Tabs */}
-      <div className="flex items-center gap-1 bg-vn-hover rounded-xl p-1 w-full overflow-x-auto">
+      <div className="flex items-center gap-1 bg-vn-hover rounded-xl p-1 w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TABS.map(tab => (
           <button
             key={tab.id}
@@ -301,6 +282,9 @@ export default function AfiliadoPage() {
           </button>
         ))}
       </div>
+
+      {activeTab === 'lojas' && <StoresPanel stores={stores} onChange={load} />}
+      {activeTab === 'produtos' && approved && <ProductsPanel />}
 
       {/* Tab: Dashboard */}
       {activeTab === 'dashboard' && (
@@ -323,8 +307,8 @@ export default function AfiliadoPage() {
             ))}
           </div>
 
-          {/* Balance progress */}
-          {affiliate.status === 'active' && (
+          {/* Saldo */}
+          {(approved || balance !== 0 || Number(affiliate.awaitingAmount) > 0) && (
             <div className="bg-vn-solid rounded-3xl border border-vn-border p-5">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-semibold text-vn-text text-sm">Saldo disponível</h3>
@@ -361,7 +345,7 @@ export default function AfiliadoPage() {
           )}
 
           {/* Main affiliate link */}
-          {affiliate.status === 'active' && (
+          {approved && (
             <div className="bg-vn-solid rounded-3xl border border-vn-border p-5">
               <h3 className="font-semibold text-vn-text mb-3 flex items-center gap-2">
                 <Link2 className="w-4 h-4 text-vn-accent" /> Link Principal de Afiliado
@@ -380,7 +364,7 @@ export default function AfiliadoPage() {
       )}
 
       {/* Tab: Links */}
-      {activeTab === 'links' && (
+      {activeTab === 'links' && approved && (
         <div className="space-y-4">
           {/* QR Code */}
           {affiliate.qrCode && (
@@ -524,11 +508,12 @@ export default function AfiliadoPage() {
                   <tr key={c.id} className="hover:bg-vn-hover">
                     <td className="py-3 px-4 text-xs text-vn-muted">
                       {new Date(c.createdAt).toLocaleDateString('pt-AO')}
+                      {c.items && <span className="block text-sm text-vn-text max-w-xs">{c.items.map(i => (i.quantity > 1 ? `${i.quantity} x ${i.name}` : i.name)).join(', ')}</span>}
                     </td>
                     <td className="py-3 px-4 font-bold text-green-700 dark:text-green-300">
                       +{formatCurrency(Number(c.amount))}
                     </td>
-                    <td className="py-3 px-4 text-vn-muted">{c.rate}%</td>
+                    <td className="py-3 px-4 text-vn-muted">{formatRate(Number(c.rate))}</td>
                     <td className="py-3 px-4">
                       <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${COMMISSION_STATUS_COLORS[c.status]}`}>
                         {COMMISSION_STATUS_LABELS[c.status]}

@@ -22,6 +22,7 @@ interface Props {
     images: string[]
     warranty: string
     price: number
+    purchasePrice?: number
     salePrice?: number
     sku: string
     internalCode: string
@@ -66,7 +67,8 @@ export function ProductEditForm({ product, categories }: Props) {
       const res = await fetch(`/api/products/${product.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, technicalSpecs: parseSpecs(specsText) }),
+        // null apaga o valor; undefined nem chegava ao servidor e a promoção nunca saía
+        body: JSON.stringify({ ...form, salePrice: form.salePrice ?? null, purchasePrice: form.purchasePrice ?? null, technicalSpecs: parseSpecs(specsText) }),
       })
       if (!res.ok) throw new Error('Erro ao guardar')
       router.refresh()
@@ -126,6 +128,10 @@ export function ProductEditForm({ product, categories }: Props) {
         <div>
           <Label>Preço Promoção (Kz)</Label>
           <Input type="number" value={form.salePrice ?? ''} onChange={e => setForm(f => ({ ...f, salePrice: e.target.value ? Number(e.target.value) : undefined }))} placeholder="Sem promoção" />
+        </div>
+        <div>
+          <Label htmlFor="purchasePrice">Preço de custo (Kz)</Label>
+          <Input id="purchasePrice" type="number" min="0" value={form.purchasePrice ?? ''} onChange={e => setForm(f => ({ ...f, purchasePrice: e.target.value ? Number(e.target.value) : undefined }))} placeholder="Só a equipa vê" />
         </div>
         <div>
           <Label>Stock</Label>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireCustomer } from '@/lib/customer-auth'
 import { cleanIban, isValidIban, PAYOUT_METHODS } from '@/lib/affiliate/payout'
+import { isBlocked } from '@/lib/affiliate/stores'
 import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Perfil de afiliado não encontrado.' }, { status: 404 })
   }
 
-  if (affiliate.status !== 'active') {
+  if (isBlocked(affiliate.status)) {
     return NextResponse.json(
       { error: 'O seu perfil de afiliado não está activo.' },
       { status: 403 }
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
   // tempo nunca conseguem levantar mais do que existe.
   const payout = await prisma.$transaction(async (tx) => {
     const { count } = await tx.affiliate.updateMany({
-      where: { id: affiliate.id, status: 'active', balance: { gte: parsedAmount } },
+      where: { id: affiliate.id, status: affiliate.status, balance: { gte: parsedAmount } },
       data: {
         pendingBalance: { increment: parsedAmount },
         balance: { decrement: parsedAmount },

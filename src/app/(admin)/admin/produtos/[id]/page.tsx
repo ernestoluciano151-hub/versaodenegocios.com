@@ -85,6 +85,7 @@ export default async function AdminProductDetailPage({ params }: { params: Promi
                 warranty: product.warranty ?? '',
                 price: Number(product.price),
                 salePrice: product.salePrice ? Number(product.salePrice) : undefined,
+                purchasePrice: product.purchasePrice ? Number(product.purchasePrice) : undefined,
                 sku: product.sku,
                 internalCode: product.internalCode ?? '',
                 stock: product.stock,

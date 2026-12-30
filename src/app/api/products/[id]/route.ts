@@ -24,6 +24,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function syncVisibility(body: any) {
   const data: Record<string, unknown> = { ...body }
+  // A comissão tem regras próprias: só muda em /api/admin/commissions
+  delete data.commissionRate
+  delete data.storeId
   if (typeof data.active === 'boolean' && data.visibility === undefined) {
     if (data.active) {
       data.visibility = 'visible'

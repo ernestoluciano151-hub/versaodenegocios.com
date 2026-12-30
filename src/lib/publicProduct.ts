@@ -14,4 +14,5 @@ export const PRIVATE_PRODUCT_FIELDS = {
   minStock: true,
   maxStock: true,
   internalCode: true,
+  commissionRate: true,
 } as const

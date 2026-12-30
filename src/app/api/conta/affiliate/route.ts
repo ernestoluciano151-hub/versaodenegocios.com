@@ -1,113 +1,60 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireCustomer } from '@/lib/customer-auth'
+import { getMainStore, isBlocked, ON_SALE, productsOfStore } from '@/lib/affiliate/stores'
+import { logError } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
 
-function generateCode(): string {
-  return Math.random().toString(36).substring(2, 8).toUpperCase()
-}
-
+/**
+ * Tudo o que a página de afiliado precisa. `profile` é null para quem ainda
+ * não pediu nenhuma afiliação; `stores` traz sempre os lojistas disponíveis.
+ */
 export async function GET(req: NextRequest) {
-  const { error: authError, customer } = await requireCustomer(req)
-  if (authError) return authError
+  const { error, customer } = await requireCustomer(req)
+  if (error || !customer) return error
 
-  let affiliate
   try {
-    affiliate = await prisma.affiliate.findUnique({
-      where: { customerId: customer.id },
-      include: {
-        commissions: { orderBy: { createdAt: 'desc' }, take: 10 },
-        links: { where: { active: true } },
-        payoutRequests: { orderBy: { createdAt: 'desc' }, take: 5 },
-      },
+    await getMainStore()
+    const [affiliate, stores] = await Promise.all([
+      prisma.affiliate.findUnique({
+        where: { customerId: customer.id },
+        omit: { notes: true },
+        include: {
+          commissions: { orderBy: { createdAt: 'desc' }, take: 20 },
+          links: { where: { active: true }, orderBy: { createdAt: 'desc' } },
+          payoutRequests: { orderBy: { createdAt: 'desc' }, take: 10, omit: { processedBy: true } },
+          stores: { select: { storeId: true, status: true, reason: true, decidedAt: true, createdAt: true } },
+        },
+      }),
+      prisma.store.findMany({ where: { active: true }, select: { id: true, name: true, description: true, affiliatesOpen: true }, orderBy: { createdAt: 'asc' } }),
+    ])
+
+    const [counts, awaiting] = await Promise.all([
+      Promise.all(stores.map((s) => prisma.product.count({ where: { AND: [ON_SALE, productsOfStore(s.id), { commissionRate: { gt: 0 } }] } }))),
+      affiliate
+        ? prisma.affiliateCommission.aggregate({ where: { affiliateId: affiliate.id, status: 'pending' }, _sum: { amount: true } })
+        : null,
+    ])
+
+    const { stores: affiliations, ...profile } = affiliate ?? { stores: [] }
+    return NextResponse.json({
+      profile: affiliate
+        ? {
+            ...profile,
+            blocked: isBlocked(affiliate.status),
+            // Encomendas ainda por entregar: não entram no saldo
+            awaitingAmount: Number(awaiting?._sum.amount ?? 0),
+          }
+        : null,
+      stores: stores.map((store, i) => ({
+        ...store,
+        products: counts[i],
+        affiliation: affiliations.find((a) => a.storeId === store.id) ?? null,
+      })),
     })
   } catch (err) {
-    console.error('Affiliate GET error:', err)
-    return NextResponse.json({ error: 'Erro interno' }, { status: 500 })
+    logError(err, 'conta:affiliate')
+    return NextResponse.json({ error: 'Não conseguimos carregar a sua conta de afiliado.' }, { status: 500 })
   }
-
-  if (!affiliate) {
-    return NextResponse.json(null)
-  }
-
-  const conversionRate =
-    affiliate.totalClicks > 0
-      ? ((affiliate.totalSales / affiliate.totalClicks) * 100).toFixed(1)
-      : '0'
-
-  // Comissões de encomendas ainda por entregar: não entram no saldo
-  const awaiting = await prisma.affiliateCommission.aggregate({
-    where: { affiliateId: affiliate.id, status: 'pending' },
-    _sum: { amount: true },
-  })
-
-  return NextResponse.json({
-    ...affiliate,
-    awaitingAmount: Number(awaiting._sum.amount ?? 0),
-    conversionRate,
-    clicks: [],
-    _count: { commissions: affiliate.commissions.length, clicks: affiliate.totalClicks, referrals: affiliate.totalSales },
-  })
-}
-
-export async function POST(req: NextRequest) {
-  const { error: authError, customer } = await requireCustomer(req)
-  if (authError) return authError
-
-  const existing = await prisma.affiliate.findUnique({ where: { customerId: customer.id } })
-  if (existing) {
-    return NextResponse.json({ error: 'Já tem um perfil de afiliado.' }, { status: 409 })
-  }
-
-  let code = generateCode()
-  let attempts = 0
-  while (attempts < 10) {
-    const conflict = await prisma.affiliate.findUnique({ where: { code } })
-    if (!conflict) break
-    code = generateCode()
-    attempts++
-  }
-
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncomerce.com'
-  const link = `${baseUrl}?ref=${code}`
-
-  const affiliate = await prisma.affiliate.create({
-    data: {
-      customerId: customer.id,
-      code,
-      link,
-      status: 'pending',
-    },
-  })
-
-  return NextResponse.json(affiliate, { status: 201 })
-}
-
-export async function PATCH(req: NextRequest) {
-  const { error: authError, customer } = await requireCustomer(req)
-  if (authError) return authError
-
-  const body = await req.json()
-  const { paymentDetails } = body
-
-  if (!paymentDetails) {
-    return NextResponse.json({ error: 'paymentDetails é obrigatório.' }, { status: 400 })
-  }
-
-  const affiliate = await prisma.affiliate.findUnique({
-    where: { customerId: customer.id },
-    select: { id: true },
-  })
-
-  if (!affiliate) {
-    return NextResponse.json({ error: 'Perfil de afiliado não encontrado.' }, { status: 404 })
-  }
-
-  const updated = await prisma.affiliate.update({
-    where: { id: affiliate.id },
-    data: { paymentDetails },
-  })
-
-  return NextResponse.json(updated)
 }

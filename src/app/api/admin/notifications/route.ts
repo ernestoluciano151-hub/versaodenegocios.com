@@ -14,7 +14,8 @@ export async function GET(req: NextRequest) {
   const page = parseInt(searchParams.get('page') || '1')
   const limit = parseInt(searchParams.get('limit') || '20')
 
-  const where: Record<string, unknown> = {}
+  // Os avisos com customerId são para os clientes, não para a equipa
+  const where: Record<string, unknown> = { customerId: null }
   if (read === 'true') where.read = true
   if (read === 'false') where.read = false
   if (type) where.type = type
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
       take: limit,
     }),
     prisma.notification.count({ where }),
-    prisma.notification.count({ where: { read: false } }),
+    prisma.notification.count({ where: { customerId: null, read: false } }),
   ])
 
   return NextResponse.json({ notifications, total, unreadCount, page, limit })
