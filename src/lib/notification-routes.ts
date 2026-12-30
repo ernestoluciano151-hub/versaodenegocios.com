@@ -33,6 +33,8 @@ export function getAdminRoute(type: string, data?: NotificationData | null): str
       return '/admin/produtos'
     case 'affiliate':
       return '/admin/afiliados'
+    case 'store':
+      return '/admin/lojas'
     default:
       return null
   }
@@ -55,6 +57,8 @@ export function getCustomerRoute(type: string, data?: NotificationData | null): 
     case 'affiliate':
     case 'affiliate_payout':
       return '/conta/afiliado'
+    case 'store':
+      return '/conta/loja'
     case 'payment':
       return '/conta/pagamentos'
     case 'promotion':

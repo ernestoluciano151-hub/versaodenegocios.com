@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import {
   Award, BarChart3, Building2, ClipboardList, CreditCard, FileBarChart, Image as ImageIcon, Landmark, LayoutDashboard, LifeBuoy, Mail,
-  Megaphone, MessageSquare, Package, Plane, Settings, ShoppingBag, ShoppingCart, Star, Tag, TrendingUp, Truck, UserCheck, Users, Warehouse,
+  Megaphone, MessageSquare, Package, Plane, Settings, ShoppingBag, ShoppingCart, Star, Store, Tag, TrendingUp, Truck, UserCheck, Users, Warehouse,
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -62,6 +62,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Negócio',
     items: [
+      { href: '/admin/lojas', label: 'Lojas parceiras', icon: Store, permission: 'canViewFinancial' },
       { href: '/admin/financeiro', label: 'Finanças', icon: TrendingUp, permission: 'canViewFinancial' },
       { href: '/admin/relatorios', label: 'Relatórios', icon: FileBarChart, permission: 'canViewFinancial' },
       { href: '/admin/analytics', label: 'Visitas e conversão', icon: BarChart3, permission: 'canViewFinancial' },

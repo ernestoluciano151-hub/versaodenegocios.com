@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { effectiveRate } from '@/lib/affiliate/commission'
-import { isBlocked, ON_SALE, pricesOf, productsOfStore, rulesOf } from '@/lib/affiliate/stores'
+import { feeOf, isBlocked, ON_SALE, pricesOf, productsOfStore, rulesOf } from '@/lib/affiliate/stores'
+import { notOwnedBy } from '@/lib/stores'
 import { requireCustomer } from '@/lib/customer-auth'
 import { prisma } from '@/lib/prisma'
 
@@ -13,7 +14,7 @@ export async function GET(req: NextRequest) {
 
   const affiliate = await prisma.affiliate.findUnique({
     where: { customerId: customer.id },
-    select: { code: true, status: true, stores: { where: { status: 'active', store: { active: true } }, include: { store: true } } },
+    select: { code: true, status: true, stores: { where: { status: 'active', store: { active: true, ...notOwnedBy(customer.id) } }, include: { store: true } } },
   })
   if (!affiliate || isBlocked(affiliate.status)) return NextResponse.json([])
 
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
     })
     // O preço de custo serve para as contas e nunca sai daqui
     return products.flatMap((p) => {
-      const { price, cost } = pricesOf(p)
+      const { price, cost } = pricesOf(p, feeOf(store))
       const rate = effectiveRate(Number(p.commissionRate), price, cost, rulesOf(store))
       if (rate <= 0) return []
       return [{

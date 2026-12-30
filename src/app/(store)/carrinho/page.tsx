@@ -30,7 +30,7 @@ export default function CarrinhoPage() {
       const res = await fetch('/api/coupons/validate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, subtotal: totals.subtotal }),
+        body: JSON.stringify({ code, items: activeItems.map((i) => ({ productId: i.productId, quantity: i.quantity })) }),
       })
       const data = await res.json()
       if (!res.ok) {

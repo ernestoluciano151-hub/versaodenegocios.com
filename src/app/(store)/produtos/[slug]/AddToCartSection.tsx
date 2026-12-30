@@ -19,6 +19,7 @@ interface Product {
   salePrice?: number
   images: string[]
   stock: number
+  partner: boolean
 }
 
 export function AddToCartSection({ product }: { product: Product }) {
@@ -42,6 +43,7 @@ export function AddToCartSection({ product }: { product: Product }) {
       salePrice: product.salePrice,
       quantity,
       stock: product.stock,
+      partner: product.partner,
     })
     track('AddToCart', {
       content_ids: [product.slug],

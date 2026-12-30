@@ -22,10 +22,12 @@ interface ProductCardProps {
   stock: number
   isNew?: boolean
   isBestseller?: boolean
+  /** Vendido por uma loja parceira */
+  partner?: boolean
 }
 
 export const ProductCard = memo(function ProductCard({
-  id, name, slug, brand, price, salePrice, images, stock, isNew, isBestseller,
+  id, name, slug, brand, price, salePrice, images, stock, isNew, isBestseller, partner,
 }: ProductCardProps) {
   const { addItem } = useCartStore()
   const { openCart } = useUIStore()
@@ -35,7 +37,7 @@ export const ProductCard = memo(function ProductCard({
   const soldOut = stock <= 0
 
   const handleAddToCart = useCallback(() => {
-    addItem({ id, productId: id, name, brand, slug, image, price, salePrice: salePrice ?? undefined, quantity: 1, stock })
+    addItem({ id, productId: id, name, brand, slug, image, price, salePrice: salePrice ?? undefined, quantity: 1, stock, partner })
     openCart()
     trackEvent('add_to_cart', { productId: id })
     track('AddToCart', {
@@ -46,7 +48,7 @@ export const ProductCard = memo(function ProductCard({
       value: salePrice ?? price,
       currency: CURRENCY,
     })
-  }, [id, name, brand, slug, image, price, salePrice, stock, addItem, openCart])
+  }, [id, name, brand, slug, image, price, salePrice, stock, partner, addItem, openCart])
 
   return (
     <article className="vn-card group relative flex flex-col p-2.5 sm:p-4 transition-shadow hover:shadow-lg">

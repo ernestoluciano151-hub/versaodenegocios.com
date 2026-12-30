@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   const [payouts, waiting] = await Promise.all([
     prisma.affiliatePayoutRequest.findMany({
       where,
-      include: { affiliate: { select: { code: true, balance: true, customer: { select: { name: true, email: true, phone: true } } } } },
+      include: { affiliate: { select: { customer: { select: { name: true, email: true, phone: true } } } } },
       // Pendentes: quem pediu primeiro aparece primeiro
       orderBy: done ? { processedAt: 'desc' } : { createdAt: 'asc' },
       take: 100,
@@ -30,7 +30,9 @@ export async function GET(req: NextRequest) {
   ])
 
   return NextResponse.json({
-    payouts,
+    payouts: payouts.map(({ affiliate: { customer }, ...p }) => ({
+      ...p, payee: { name: customer.name, contact: [customer.phone, customer.email].filter(Boolean).join(' · ') },
+    })),
     waiting: { count: waiting._count._all, amount: Number(waiting._sum.amount ?? 0) },
   })
 }

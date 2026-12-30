@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Heart, ShoppingCart, Share2, Trash2, Loader2 } from 'lucide-react'
+import { isPartner } from '@/lib/stores/partner'
 import { useCartStore } from '@/store/cart'
 import { formatCurrency } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -13,7 +14,7 @@ interface WishlistItem {
   productId: string
   product: {
     id: string; name: string; slug: string; brand: string
-    images: string[]; price: number; salePrice: number | null; stock: number
+    images: string[]; price: number; salePrice: number | null; stock: number; storeId: string | null
     category: { name: string }
   }
 }
@@ -103,7 +104,7 @@ export default function ContaFavoritosPage() {
                 <div className="flex gap-2">
                   <Button
                     size="sm"
-                    onClick={() => addItem({ id: p.id, productId: p.id, name: p.name, slug: p.slug, brand: p.brand, price: Number(p.price), salePrice: p.salePrice ? Number(p.salePrice) : undefined, image: p.images[0] ?? '', stock: p.stock, quantity: 1 })}
+                    onClick={() => addItem({ id: p.id, productId: p.id, name: p.name, slug: p.slug, brand: p.brand, price: Number(p.price), salePrice: p.salePrice ? Number(p.salePrice) : undefined, image: p.images[0] ?? '', stock: p.stock, quantity: 1, partner: isPartner(p.storeId) })}
                     disabled={p.stock === 0}
                     className="flex-1 bg-orange-500 hover:bg-orange-400 text-xs"
                   >

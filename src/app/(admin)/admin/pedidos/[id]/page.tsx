@@ -21,6 +21,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
       customer: true,
       items: { include: { product: { select: { name: true, slug: true, images: true } } } },
       payments: true,
+      storeSales: { include: { store: { select: { name: true, phone: true, address: true } } } },
     },
   })
 
@@ -86,6 +87,29 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                 </div>
               </div>
             </div>
+
+            {order.storeSales.length > 0 && (
+              <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+                <h2 className="px-5 py-4 border-b border-vn-border font-semibold text-vn-text">Recolher nas lojas parceiras</h2>
+                <ul className="divide-y divide-vn-border">
+                  {order.storeSales.map((sale) => (
+                    <li key={sale.id} className="px-5 py-4 flex flex-wrap items-start justify-between gap-3 text-sm">
+                      <div className="min-w-0">
+                        <p className="font-medium text-vn-text">{sale.store.name}</p>
+                        <p className="text-vn-muted">{(sale.items as { name: string; quantity: number }[]).map((i) => `${i.quantity} x ${i.name}`).join(', ')}</p>
+                        <p className="text-vn-muted">{[sale.store.address, sale.store.phone].filter(Boolean).join(' · ')}</p>
+                      </div>
+                      <div className="text-right ml-auto">
+                        <p className={sale.preparedAt ? 'font-medium text-green-700 dark:text-green-300' : 'text-vn-muted'}>
+                          {sale.status === 'cancelled' ? 'Anulada' : sale.status === 'approved' ? 'Entregue' : sale.preparedAt ? 'Pronto a recolher' : 'Ainda por preparar'}
+                        </p>
+                        <p className="text-vn-muted">A loja recebe {formatCurrency(Number(sale.net))}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* Payments */}
             <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">

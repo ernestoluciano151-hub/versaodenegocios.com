@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
+import { sendWelcomeEmail } from '@/lib/email'
+import { logError } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
 import { hashPassword } from '@/lib/password'
 import { rateLimit } from '@/lib/rate-limit'
@@ -31,6 +33,9 @@ export async function POST(req: NextRequest) {
     }
     throw err
   }
+
+  try { await sendWelcomeEmail(data.email, { customerName: data.name }) }
+  catch (err) { logError(err, 'register:welcome-email') }
 
   return NextResponse.json({ email: data.email, next: data.next }, { status: 201 })
 }

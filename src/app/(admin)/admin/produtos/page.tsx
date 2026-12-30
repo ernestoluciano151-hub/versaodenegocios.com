@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic'
 
 import { Suspense } from 'react'
+import { MAIN_STORE_ID, productsOfStore } from '@/lib/affiliate/stores'
 import { prisma } from '@/lib/prisma'
 import { TopBar } from '@/components/admin/TopBar'
 import { ProductsCatalog } from './ProductsCatalog'
@@ -53,7 +54,9 @@ export default async function ProdutosAdminPage({
   const ALLOWED_SORT = new Set(['name', 'price', 'stock', 'createdAt', 'updatedAt'])
   const orderBy = ALLOWED_SORT.has(sort) ? { [sort]: order } : { updatedAt: 'desc' as const }
 
-  const where = buildWhere({ q, categoryId, visibility, condition, stockStatus })
+  // Os produtos das lojas parceiras tratam-se em /admin/lojas
+  const OWN = productsOfStore(MAIN_STORE_ID)
+  const where = { AND: [OWN, buildWhere({ q, categoryId, visibility, condition, stockStatus })] }
 
   // ── "Low stock" filter needs JS-side filtering (field comparison) ──
   let productRows: ProductRow[]
@@ -84,15 +87,15 @@ export default async function ProdutosAdminPage({
 
   // ── Stats ────────────────────────────────────────────────────────────────
   const [totalAll, outOfStock, allForLowStock] = await Promise.all([
-    prisma.product.count(),
-    prisma.product.count({ where: { stock: 0 } }),
-    prisma.product.findMany({ select: { stock: true, minStock: true }, where: { stock: { gt: 0 } } }),
+    prisma.product.count({ where: OWN }),
+    prisma.product.count({ where: { AND: [OWN], stock: 0 } }),
+    prisma.product.findMany({ select: { stock: true, minStock: true }, where: { AND: [OWN], stock: { gt: 0 } } }),
   ])
   const lowStockCount = allForLowStock.filter(p => p.stock <= p.minStock).length
 
   // Archived — gracefully try in case enum not yet in DB
   let archived = 0
-  try { archived = await prisma.product.count({ where: { visibility: 'archived' as never } }) } catch { archived = 0 }
+  try { archived = await prisma.product.count({ where: { AND: [OWN], visibility: 'archived' as never } }) } catch { archived = 0 }
 
   const categories = await prisma.category.findMany({
     select: { id: true, name: true },

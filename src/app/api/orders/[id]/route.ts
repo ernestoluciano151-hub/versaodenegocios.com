@@ -4,7 +4,8 @@ import { prisma } from '@/lib/prisma'
 import { sendOrderShippedEmail } from '@/lib/email'
 import { logError } from '@/lib/logger'
 import { revokePointsForOrder } from '@/lib/loyalty'
-import { syncCommissionWithOrder } from '@/lib/affiliate'
+import { notifyStoresReady } from '@/lib/stores/notices'
+import { syncEarningsWithOrder } from '@/lib/orders/earnings'
 
 export const dynamic = 'force-dynamic'
 
@@ -135,9 +136,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (statusChanged && status === 'cancelled') {
     try { await revokePointsForOrder(id) } catch (err) { logError(err, 'orders:revoke-points') }
   }
-  // A comissão do afiliado acompanha o estado: conta quando é entregue
+  // Comissões e vendas das lojas parceiras acompanham o estado: contam na entrega
   if (statusChanged) {
-    try { await syncCommissionWithOrder(id) } catch (err) { logError(err, 'orders:sync-commission') }
+    try { await syncEarningsWithOrder(id) } catch (err) { logError(err, 'orders:sync-earnings') }
+    await notifyStoresReady(id)
   }
 
   // Audit log — record every status change
@@ -163,7 +165,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const tracking = (trackingNumber as string | undefined) ?? prevOrder?.trackingNumber ?? undefined
     if (toEmail) {
       try {
-        await sendOrderShippedEmail(toEmail, { customerName: toName, orderId: id, trackingNumber: tracking })
+        await sendOrderShippedEmail(toEmail, { 
+          customerName: toName, orderId: id, trackingNumber: tracking, hasAccount: !!prevOrder?.customer, total: Number(order.total),
+          address: order.shippingAddress as { name?: string; phone?: string; street?: string; city?: string; province?: string } | null,
+          items: (await prisma.orderItem.findMany({ where: { orderId: id }, select: { quantity: true, product: { select: { name: true } } } }))
+            .map((i) => ({ name: i.product.name, quantity: i.quantity })),
+        })
       } catch (err) { logError(err, 'orders:shipped-email') }
     }
   }

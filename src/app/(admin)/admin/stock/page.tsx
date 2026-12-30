@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import Link from 'next/link'
+import { MAIN_STORE_ID, productsOfStore } from '@/lib/affiliate/stores'
 import { prisma } from '@/lib/prisma'
 import { TopBar } from '@/components/admin/TopBar'
 import { Badge } from '@/components/ui/badge'
@@ -13,7 +14,7 @@ async function getStockData(filter?: string) {
   // product's own minStock rather than a hardcoded threshold.
   const [allProducts, movements] = await Promise.all([
     prisma.product.findMany({
-      where: { active: true },
+      where: { AND: [productsOfStore(MAIN_STORE_ID)], active: true },
       select: { id: true, name: true, brand: true, sku: true, stock: true, minStock: true, images: true, category: { select: { name: true } } },
       orderBy: { stock: 'asc' },
     }),

@@ -3,11 +3,12 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
+import { isPartner } from '@/lib/stores/partner'
 import { formatCurrency, calculateDiscount } from '@/lib/utils'
 import { ProductGrid } from '@/components/store/ProductGrid'
 import { AddToCartSection } from './AddToCartSection'
 import { ProductGallery } from './ProductGallery'
-import { Banknote, ChevronRight, Globe, ShieldCheck, Truck } from 'lucide-react'
+import { Banknote, ChevronRight, Globe, ShieldCheck, Store, Truck } from 'lucide-react'
 import { ProductReviews } from './ProductReviews'
 import { ProductViewTracker } from '@/components/store/ProductViewTracker'
 
@@ -26,7 +27,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params
   const product = await prisma.product.findUnique({
     where: { slug, active: true, visibility: 'visible', deletedAt: null },
-    include: { category: true },
+    include: { category: true, store: { select: { id: true, name: true, slug: true } } },
   })
 
   if (!product) notFound()
@@ -48,6 +49,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ...((product.technicalSpecs as Record<string, string> | null) ?? {}),
     Referência: product.sku,
   }).filter(([, value]) => value && String(value).trim())
+
+  const partner = isPartner(product.storeId) ? product.store : null
 
   const facts = [
     { icon: Truck, text: 'Entrega ao domicílio em Luanda' },
@@ -71,7 +74,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       priceCurrency: 'AOA',
       price: String(Number(product.salePrice ?? product.price)),
       availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      seller: { '@type': 'Organization', name: 'VN Commerce' },
+      seller: { '@type': 'Organization', name: partner?.name ?? 'VN Commerce' },
     },
   }
 
@@ -129,7 +132,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             salePrice: product.salePrice ? Number(product.salePrice) : undefined,
             images: product.images,
             stock: product.stock,
+            partner: !!partner,
           }} />
+
+          {partner && (
+            <p className="mt-4 flex items-center gap-2 text-sm text-vn-muted">
+              <Store className="w-4 h-4 flex-shrink-0 text-vn-accent" aria-hidden />
+              <span>Vendido por <Link href={`/lojas/${partner.slug}`} className="font-semibold text-vn-accent hover:underline">{partner.name}</Link>. A entrega e o pagamento são com a VN Commerce.</span>
+            </p>
+          )}
 
           <ul className="mt-6 pt-6 border-t border-vn-border grid sm:grid-cols-2 gap-x-6 gap-y-3.5">
             {facts.map(({ icon: Icon, text }) => (

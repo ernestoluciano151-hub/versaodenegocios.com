@@ -29,26 +29,29 @@ interface Row {
 const parse = (text: string) => (text.trim() === '' ? null : Number(text.trim().replace(',', '.')))
 const show = (rate: number | null) => (rate === null ? '' : String(rate).replace('.', ','))
 
-export function CommissionsPanel() {
+/** `api`: onde estão as comissões desta loja. `productHref`: onde se preenche o preço de custo. */
+export function CommissionsPanel({ api, productHref }: { api: string; productHref: (id: string) => string }) {
   const { addToast } = useToast()
   const [rows, setRows] = useState<Row[]>([])
   const [rules, setRules] = useState<(CommissionRules & { affiliatesOpen: boolean }) | null>(null)
+  const [feeRate, setFeeRate] = useState(0)
   const [draft, setDraft] = useState<Record<string, string>>({})
   const [state, setState] = useState<LoadState>('loading')
   const [saving, setSaving] = useState(false)
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/commissions')
+      const res = await fetch(`${api}/commissions`)
       if (!res.ok) throw new Error(String(res.status))
       const data = await res.json()
       setRows(data.products)
       setRules({ ...data.rules, affiliatesOpen: data.affiliatesOpen })
+      setFeeRate(data.feeRate)
       setState('ready')
     } catch {
       setState('error')
     }
-  }, [])
+  }, [api])
 
   useEffect(() => { void (async () => { await load() })() }, [load])
 
@@ -71,7 +74,7 @@ export function CommissionsPanel() {
   async function save() {
     setSaving(true)
     try {
-      const res = await fetch('/api/admin/commissions', {
+      const res = await fetch(`${api}/commissions`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ items: changed.map((r) => ({ productId: r.id, rate: parse(text(r)) })) }),
@@ -92,7 +95,7 @@ export function CommissionsPanel() {
 
   return (
     <div className="space-y-5">
-      <CommissionRulesCard key={JSON.stringify(rules)} rules={rules} onSaved={load} />
+      <CommissionRulesCard api={api} key={JSON.stringify(rules)} rules={rules} onSaved={load} />
 
       <section className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden" aria-labelledby="commissions-title">
         <div className="p-4 sm:p-5 border-b border-vn-border flex flex-wrap items-center justify-between gap-3">
@@ -100,6 +103,7 @@ export function CommissionsPanel() {
             <h2 id="commissions-title" className="font-semibold text-vn-text">Comissão de cada produto</h2>
             <p className="text-sm text-vn-muted mt-0.5">
               Campo vazio quer dizer que o produto não entra no programa.
+              {feeRate > 0 && ` A margem já desconta a taxa de ${formatRate(feeRate)} da VN Commerce.`}
               {missingCost > 0 && ` ${missingCost === 1 ? 'Falta o preço de custo num produto' : `Falta o preço de custo em ${missingCost} produtos`}, por isso aí a recomendação é só uma estimativa.`}
             </p>
           </div>
@@ -132,7 +136,7 @@ export function CommissionsPanel() {
                     <p className="text-sm text-vn-muted">{formatCurrency(row.price)}, {row.stock} em stock</p>
                     <p className="text-sm text-vn-muted mt-1">
                       {rec.reason}{' '}
-                      {rec.estimate && <Link href={`/admin/produtos/${row.id}`} className="font-medium text-vn-accent hover:underline">Preencher custo</Link>}
+                      {rec.estimate && <Link href={productHref(row.id)} className="font-medium text-vn-accent hover:underline">Preencher custo</Link>}
                     </p>
                   </div>
                 </div>

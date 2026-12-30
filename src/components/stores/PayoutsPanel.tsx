@@ -20,7 +20,7 @@ interface Payout {
   processedAt: string | null
   processedBy: string | null
   createdAt: string
-  affiliate: { code: string; balance: number | string; customer: { name: string; email: string; phone: string | null } }
+  payee: { name: string; contact: string }
 }
 
 type View = 'pendentes' | 'tratados'
@@ -28,7 +28,8 @@ type Action = 'pagar' | 'recusar'
 
 const day = (value: string) => new Date(value).toLocaleDateString('pt-AO', { day: '2-digit', month: 'short', year: 'numeric' })
 
-export function PayoutsPanel() {
+/** Pagamentos a fazer a afiliados ou a lojas parceiras, conforme a `api`. */
+export function PayoutsPanel({ api, empty }: { api: string; empty: string }) {
   const { addToast } = useToast()
   const [view, setView] = useState<View>('pendentes')
   const [payouts, setPayouts] = useState<Payout[]>([])
@@ -41,7 +42,7 @@ export function PayoutsPanel() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/admin/affiliate-payouts?estado=${view}`)
+      const res = await fetch(`${api}?estado=${view}`)
       if (!res.ok) throw new Error(String(res.status))
       const data = await res.json()
       setPayouts(data.payouts)
@@ -50,7 +51,7 @@ export function PayoutsPanel() {
     } catch {
       setState('error')
     }
-  }, [view])
+  }, [api, view])
 
   useEffect(() => { void (async () => { await load() })() }, [load])
 
@@ -63,7 +64,7 @@ export function PayoutsPanel() {
     if (!open) return
     setSaving(true)
     try {
-      const res = await fetch(`/api/admin/affiliate-payouts/${open.id}`, {
+      const res = await fetch(`${api}/${open.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: open.action, notes }),
@@ -113,7 +114,7 @@ export function PayoutsPanel() {
       {state === 'ready' && payouts.length === 0 && (
         <div className="p-10 text-center">
           <Wallet className="w-8 h-8 text-vn-muted/40 mx-auto mb-2" />
-          <p className="text-vn-muted text-sm">{view === 'pendentes' ? 'Quando um afiliado pedir para receber, aparece aqui.' : 'Ainda não há pedidos tratados.'}</p>
+          <p className="text-vn-muted text-sm">{view === 'pendentes' ? empty : 'Ainda não há pedidos tratados.'}</p>
         </div>
       )}
 
@@ -126,9 +127,9 @@ export function PayoutsPanel() {
               <li key={p.id} className="p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="font-medium text-vn-text">{p.affiliate.customer.name}</p>
+                    <p className="font-medium text-vn-text">{p.payee.name}</p>
                     <p className="text-sm text-vn-muted break-words">
-                      {[p.affiliate.customer.phone, p.affiliate.customer.email].filter(Boolean).join(' · ')}
+                      {p.payee.contact}
                     </p>
                     <p className="text-sm text-vn-muted mt-2">{payoutMethodLabel(p.method)}, pedido em {day(p.createdAt)}</p>
                     {p.details?.iban && (
@@ -167,8 +168,8 @@ export function PayoutsPanel() {
                   >
                     <p className="text-sm text-vn-text">
                       {active === 'pagar'
-                        ? <>Confirma que já entregou <strong>{formatCurrency(Number(p.amount))}</strong> a {p.affiliate.customer.name}? A loja só regista, não faz a transferência.</>
-                        : <>O valor volta ao saldo de {p.affiliate.customer.name}, que recebe o motivo na conta.</>}
+                        ? <>Confirma que já entregou <strong>{formatCurrency(Number(p.amount))}</strong> a {p.payee.name}? A loja só regista, não faz a transferência.</>
+                        : <>O valor volta ao saldo de {p.payee.name}, que recebe o motivo na conta.</>}
                     </p>
                     <div>
                       <label htmlFor={`note-${p.id}`} className="text-sm text-vn-muted block mb-1">

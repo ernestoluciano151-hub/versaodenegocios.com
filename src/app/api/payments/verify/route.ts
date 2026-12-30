@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getPaymentProvider, type PaymentMethodType } from '@/lib/payments'
+import { afterOrderConfirmed } from '@/lib/orders/confirmed'
 import { deductStockOnGpoPayment } from '@/lib/orders/stock'
 
 export const dynamic = 'force-dynamic'
@@ -71,6 +72,7 @@ export async function GET(req: NextRequest) {
             data: { status: 'processing' },
           })
         }
+        await afterOrderConfirmed(payment.orderId)
         return NextResponse.json({
           status: 'paid',
           orderId: payment.orderId,

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import crypto from 'crypto'
 import { prisma } from '@/lib/prisma'
 import { logError } from '@/lib/logger'
+import { afterOrderConfirmed } from '@/lib/orders/confirmed'
 import { deductStockOnGpoPayment } from '@/lib/orders/stock'
 import { cancelUnpaidOrder } from '@/lib/orders/cancel'
 import { getPaymentProvider } from '@/lib/payments'
@@ -284,6 +285,7 @@ export async function POST(req: NextRequest) {
           data: { status: 'processing' },
         })
       }
+      await afterOrderConfirmed(payment.orderId)
     } else if (['failed', 'cancelled'].includes(internalStatus)) {
       // Recusado / cancelado: cancela o pedido e desfaz cupão, estatísticas
       // do cliente, pontos e comissão (ver src/lib/orders/cancel.ts).

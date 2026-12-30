@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/admin-auth'
 import { logError } from '@/lib/logger'
 import { revokePointsForOrder } from '@/lib/loyalty'
-import { syncCommissionWithOrder } from '@/lib/affiliate'
+import { syncEarningsWithOrder } from '@/lib/orders/earnings'
 
 export const dynamic = 'force-dynamic'
 
@@ -85,7 +85,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // pode bloquear o cancelamento do pagamento em si.
   if (!orderWasAlreadyCancelled) {
     try { await revokePointsForOrder(order.id) } catch (err) { logError(err, 'payments:cancel:revoke-points') }
-    try { await syncCommissionWithOrder(order.id) } catch (err) { logError(err, 'payments:cancel:cancel-commission') }
+    try { await syncEarningsWithOrder(order.id) } catch (err) { logError(err, 'payments:cancel:cancel-commission') }
   }
 
   try {

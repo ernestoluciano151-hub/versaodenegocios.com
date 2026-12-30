@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { sendSupportTicketEmail } from '@/lib/email'
+import { logError } from '@/lib/logger'
 import { requireCustomer } from '@/lib/customer-auth'
 import { rateLimit } from '@/lib/rate-limit'
 import { sanitizeText } from '@/lib/sanitize'
@@ -38,5 +40,7 @@ export async function POST(req: NextRequest) {
   const ticket = await prisma.supportTicket.create({
     data: { customerId: session.id, subject, message },
   })
+  try { await sendSupportTicketEmail(session!.email, { customerName: session!.name, ticketId: ticket.id, subject }) }
+  catch (err) { logError(err, 'support:email') }
   return NextResponse.json(ticket, { status: 201 })
 }

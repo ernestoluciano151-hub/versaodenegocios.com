@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { sendPasswordChangedEmail } from '@/lib/email'
+import { logError } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
 import { requireCustomer } from '@/lib/customer-auth'
 import { rateLimit } from '@/lib/rate-limit'
@@ -46,5 +48,9 @@ export async function PATCH(req: NextRequest) {
   }
 
   const updated = await prisma.customer.update({ where: { id: session.id }, data: updateData })
+  if (updateData.password) {
+    try { await sendPasswordChangedEmail(updated.email, { customerName: updated.name }) }
+    catch (err) { logError(err, 'profile:password-email') }
+  }
   return NextResponse.json({ success: true, name: updated.name })
 }

@@ -1,10 +1,11 @@
 import { randomInt } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
-import { isBlocked } from '@/lib/affiliate/stores'
+import { affiliateLink, isBlocked, MAIN_STORE_ID } from '@/lib/affiliate/stores'
 import { requireCustomer } from '@/lib/customer-auth'
-import { logError } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
+import { notify } from '@/lib/stores'
+import { notifyStore } from '@/lib/stores/notices'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +17,6 @@ const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join('')
 
 async function getOrCreateProfile(customerId: string) {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncomerce.com'
   for (let attempt = 0; ; attempt++) {
     const existing = await prisma.affiliate.findUnique({ where: { customerId }, select: { id: true, status: true } })
     if (existing) return existing
@@ -24,7 +24,7 @@ async function getOrCreateProfile(customerId: string) {
     try {
       // Quem aprova é cada lojista; o perfil em si fica logo criado
       return await prisma.affiliate.create({
-        data: { customerId, code, link: `${baseUrl}?ref=${code}`, status: 'active' },
+        data: { customerId, code, link: affiliateLink(code), status: 'active' },
         select: { id: true, status: true },
       })
     } catch (err) {
@@ -47,6 +47,7 @@ export async function POST(req: NextRequest) {
   const store = await prisma.store.findUnique({ where: { id: storeId } })
   if (!store?.active) return NextResponse.json({ error: 'Loja não encontrada.' }, { status: 404 })
 
+  if (store.ownerId === customer.id) return NextResponse.json({ error: 'Esta loja é sua. Já ganha com as vendas dela.' }, { status: 403 })
   if (!store.affiliatesOpen) return NextResponse.json({ error: 'Esta loja não está a aceitar afiliados neste momento.' }, { status: 403 })
 
   const profile = await getOrCreateProfile(customer.id)
@@ -74,16 +75,9 @@ export async function POST(req: NextRequest) {
     throw err
   }
 
-  try {
-    await prisma.notification.create({
-      data: {
-        type: 'affiliate',
-        title: 'Novo pedido de afiliação',
-        message: `${customer.name} quer vender os produtos da ${store.name}.`,
-        data: { route: '/admin/afiliados' },
-      },
-    })
-  } catch (err) { logError(err, 'affiliation:notification') }
+  const notice = { title: 'Novo pedido de afiliação', message: `${customer.name} quer vender os produtos da ${store.name}.` }
+  if (store.id === MAIN_STORE_ID) await notify(null, 'affiliate', { ...notice, route: '/admin/afiliados' })
+  else await notifyStore(store.id, { ...notice, tab: 'afiliados', button: 'Ver pedido' })
 
   return NextResponse.json({ ok: true }, { status: 201 })
 }

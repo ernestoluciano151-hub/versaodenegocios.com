@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
 import { prisma } from '@/lib/prisma'
+import { isPartnerProduct, partnerProductError } from '@/lib/stores'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,6 +24,7 @@ export async function PATCH(
   if (authError) return authError
 
   const { id } = await params
+  if (await isPartnerProduct(id)) return partnerProductError()
   const body = await req.json()
 
   if (!validValues.includes(body.visibility)) {

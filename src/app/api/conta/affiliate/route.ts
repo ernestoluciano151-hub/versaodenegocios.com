@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireCustomer } from '@/lib/customer-auth'
-import { getMainStore, isBlocked, ON_SALE, productsOfStore } from '@/lib/affiliate/stores'
+import { affiliateLink, getMainStore, isBlocked, ON_SALE, productsOfStore } from '@/lib/affiliate/stores'
 import { logError } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
+import { notOwnedBy } from '@/lib/stores'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
           stores: { select: { storeId: true, status: true, reason: true, decidedAt: true, createdAt: true } },
         },
       }),
-      prisma.store.findMany({ where: { active: true }, select: { id: true, name: true, description: true, affiliatesOpen: true }, orderBy: { createdAt: 'asc' } }),
+      prisma.store.findMany({ where: { active: true, ...notOwnedBy(customer.id) }, select: { id: true, name: true, description: true, affiliatesOpen: true }, orderBy: { createdAt: 'asc' } }),
     ])
 
     const [counts, awaiting] = await Promise.all([
@@ -42,6 +43,8 @@ export async function GET(req: NextRequest) {
       profile: affiliate
         ? {
             ...profile,
+            // Montado sempre com o domínio actual: o que ficou gravado pode ser antigo
+            link: affiliateLink(affiliate.code),
             blocked: isBlocked(affiliate.status),
             // Encomendas ainda por entregar: não entram no saldo
             awaitingAmount: Number(awaiting?._sum.amount ?? 0),

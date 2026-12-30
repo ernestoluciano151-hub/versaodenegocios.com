@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { logError } from '@/lib/logger'
 import { revokePointsForOrder } from '@/lib/loyalty'
-import { syncCommissionWithOrder } from '@/lib/affiliate'
+import { syncEarningsWithOrder } from '@/lib/orders/earnings'
 
 /**
  * Cancela um pedido que NUNCA chegou a ser pago (pagamento online recusado,
@@ -65,7 +65,7 @@ export async function cancelUnpaidOrder(orderId: string): Promise<boolean> {
   // idempotentes e não podem bloquear o cancelamento em si).
   if (cancelled) {
     try { await revokePointsForOrder(orderId) } catch (err) { logError(err, 'orders:cancel-unpaid:revoke-points') }
-    try { await syncCommissionWithOrder(orderId) } catch (err) { logError(err, 'orders:cancel-unpaid:cancel-commission') }
+    try { await syncEarningsWithOrder(orderId) } catch (err) { logError(err, 'orders:cancel-unpaid:cancel-commission') }
   }
   return cancelled
 }

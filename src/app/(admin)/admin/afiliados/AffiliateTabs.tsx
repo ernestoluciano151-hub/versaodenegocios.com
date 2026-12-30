@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { AffiliationsPanel } from './AffiliationsPanel'
-import { CommissionsPanel } from './CommissionsPanel'
-import { PayoutsPanel } from './PayoutsPanel'
-import { Segmented } from './Segmented'
+import { AffiliationsPanel } from '@/components/stores/AffiliationsPanel'
+import { CommissionsPanel } from '@/components/stores/CommissionsPanel'
+import { PayoutsPanel } from '@/components/stores/PayoutsPanel'
+import { Segmented } from '@/components/stores/Segmented'
 
 const TABS = [
   { value: 'afiliados', label: 'Afiliados' },
@@ -17,9 +17,9 @@ export function AffiliateTabs() {
   return (
     <div className="space-y-5">
       <Segmented options={TABS} value={tab} onChange={setTab} />
-      {tab === 'afiliados' && <AffiliationsPanel />}
-      {tab === 'comissoes' && <CommissionsPanel />}
-      {tab === 'pagamentos' && <PayoutsPanel />}
+      {tab === 'afiliados' && <AffiliationsPanel api="/api/admin" />}
+      {tab === 'comissoes' && <CommissionsPanel api="/api/admin" productHref={(id) => `/admin/produtos/${id}`} />}
+      {tab === 'pagamentos' && <PayoutsPanel api="/api/admin/affiliate-payouts" empty="Quando um afiliado pedir para receber, aparece aqui." />}
     </div>
   )
 }

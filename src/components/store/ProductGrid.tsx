@@ -1,4 +1,5 @@
 import type { Product } from '@prisma/client'
+import { isPartner } from '@/lib/stores/partner'
 import { ProductCard, ProductCardSkeleton } from './ProductCard'
 
 const GRID = 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5'
@@ -20,6 +21,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
           stock={p.stock}
           isNew={p.isNew}
           isBestseller={p.isBestseller}
+          partner={isPartner(p.storeId)}
         />
       ))}
     </div>

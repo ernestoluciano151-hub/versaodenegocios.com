@@ -6,6 +6,11 @@ import { getCustomerSession } from '@/lib/customer-auth'
 import { sendOrderConfirmation, sendAdminNewOrder } from '@/lib/email'
 import { awardPurchasePoints } from '@/lib/loyalty'
 import { createCommissionForOrder } from '@/lib/affiliate'
+import { MAIN_STORE_ID, storeOf } from '@/lib/affiliate/stores'
+import { isPartner } from '@/lib/stores/partner'
+import { syncEarningsWithOrder } from '@/lib/orders/earnings'
+import { notifyStoresOfOrder } from '@/lib/stores/notices'
+import { createStoreSales } from '@/lib/stores/sales'
 import { checkoutSchema } from '@/lib/validations'
 import { rateLimit } from '@/lib/rate-limit'
 import { logError } from '@/lib/logger'
@@ -87,7 +92,7 @@ export async function POST(req: NextRequest) {
   const productIds = items.map((i) => i.productId)
   const products = await prisma.product.findMany({
     where: { id: { in: productIds }, active: true, visibility: 'visible', deletedAt: null },
-    select: { id: true, name: true, price: true, salePrice: true, stock: true },
+    select: { id: true, name: true, price: true, salePrice: true, stock: true, storeId: true, store: { select: { name: true } } },
   })
 
   const productMap = Object.fromEntries(products.map((p) => [p.id, p]))
@@ -111,10 +116,13 @@ export async function POST(req: NextRequest) {
 
   // Server-authoritative subtotal (ignore client-supplied prices)
   let subtotal = 0
+  // Os cupões são da VN Commerce: só descontam nos produtos dela
+  let ownSubtotal = 0
   for (const item of items) {
     const product = productMap[item.productId]
     const unitPrice = product.salePrice ? Number(product.salePrice) : Number(product.price)
     subtotal += unitPrice * item.quantity
+    if (storeOf(product) === MAIN_STORE_ID) ownSubtotal += unitPrice * item.quantity
   }
 
   // ── Validate coupon ───────────────────────────────────────────────────────
@@ -133,11 +141,14 @@ export async function POST(req: NextRequest) {
       if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) {
         return NextResponse.json({ error: 'Este cupão atingiu o limite de utilizações.' }, { status: 400 })
       }
-      if (coupon.minOrder && subtotal < Number(coupon.minOrder)) {
+      if (ownSubtotal === 0) {
+        return NextResponse.json({ error: 'Os cupões não descontam nos produtos das lojas parceiras. Retire o cupão para continuar.' }, { status: 400 })
+      }
+      if (coupon.minOrder && ownSubtotal < Number(coupon.minOrder)) {
         return NextResponse.json({ error: `O cupão ${coupon.code} é para compras a partir de ${formatCurrency(Number(coupon.minOrder))}.` }, { status: 400 })
       }
-      const rawDiscount = coupon.type === 'percentage' ? (subtotal * Number(coupon.value)) / 100 : Number(coupon.value)
-      couponDiscount = Math.min(subtotal, Math.round(rawDiscount * 100) / 100)
+      const rawDiscount = coupon.type === 'percentage' ? (ownSubtotal * Number(coupon.value)) / 100 : Number(coupon.value)
+      couponDiscount = Math.min(ownSubtotal, Math.round(rawDiscount * 100) / 100)
       couponId = coupon.id
     } else {
       return NextResponse.json({ error: 'Cupão inválido ou inativo.' }, { status: 400 })
@@ -215,6 +226,15 @@ export async function POST(req: NextRequest) {
           },
         },
       })
+
+      // 2b. Parte de cada loja parceira
+      await createStoreSales(tx, newOrder.id, items.map((item) => {
+        const product = productMap[item.productId]
+        return {
+          productId: product.id, name: product.name, storeId: product.storeId, quantity: item.quantity,
+          unitPrice: product.salePrice ? Number(product.salePrice) : Number(product.price),
+        }
+      }))
 
       // 3. Decrement stock atomically
       //    (deductStockNow é sempre false — mantido por segurança/clareza,
@@ -308,6 +328,7 @@ export async function POST(req: NextRequest) {
           },
         })
       })
+      await syncEarningsWithOrder(orderId)
     } catch (err) {
       logError(err, 'checkout:cancel-after-payment-failure')
     }
@@ -378,8 +399,11 @@ export async function POST(req: NextRequest) {
 
   // ── Comissão de afiliado (best-effort) ────────────────────────────────────
   try {
-    await createCommissionForOrder(req, { orderId: order.id, customerId, email, items, subtotal, discount: couponDiscount })
+    await createCommissionForOrder(req, { orderId: order.id, customerId, email, items, ownSubtotal, discount: couponDiscount })
   } catch (err) { logError(err, 'checkout:affiliate-commission') }
+
+  // ── Lojas parceiras com produtos nesta encomenda (best-effort) ────────────
+  await notifyStoresOfOrder(order.id)
 
   // ── Emails (best-effort) ──────────────────────────────────────────────────
   try {
@@ -395,11 +419,14 @@ export async function POST(req: NextRequest) {
         id: order.id,
         customerName: name,
         total,
+        discount: couponDiscount,
+        paymentMethod,
+        hasAccount: !!customerId,
         bankAccounts,
         items: items.map((i) => {
           const p = productMap[i.productId]
           const unitPrice = p.salePrice ? Number(p.salePrice) : Number(p.price)
-          return { name: p.name, quantity: i.quantity, price: unitPrice }
+          return { name: p.name, quantity: i.quantity, price: unitPrice, store: isPartner(p.storeId) ? p.store?.name : undefined }
         }),
       }),
       sendAdminNewOrder({ orderId: order.id, customerName: name, total }),

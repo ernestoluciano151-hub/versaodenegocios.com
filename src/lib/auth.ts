@@ -1,6 +1,7 @@
 import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import Google from 'next-auth/providers/google'
+import { sendWelcomeEmail } from '@/lib/email'
 import { prisma } from '@/lib/prisma'
 import { authConfig } from '@/auth.config'
 import { rateLimit } from '@/lib/rate-limit'
@@ -24,6 +25,8 @@ async function findOrCreateCustomer(profile: { email: string; name?: string | nu
         active: true,
       },
     })
+    try { await sendWelcomeEmail(email, { customerName: customer.name }) }
+    catch (err) { logError(err, 'google:welcome-email') }
   }
   return customer
 }

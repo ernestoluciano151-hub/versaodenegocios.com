@@ -1,9 +1,9 @@
 import type { NextRequest } from 'next/server'
-import type { CommissionStatus, OrderStatus, Prisma } from '@prisma/client'
+import type { CommissionStatus, Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { normalizeEmail } from '@/lib/registration'
 import { effectiveRate } from './commission'
-import { isBlocked, pricesOf, rulesOf, storeOf } from './stores'
+import { feeOf, isBlocked, MAIN_STORE_ID, pricesOf, rulesOf, storeOf } from './stores'
 
 export const AFFILIATE_COOKIE = 'vn_aff'
 
@@ -14,8 +14,9 @@ interface OrderForCommission {
   customerId?: string
   email?: string
   items: { productId: string; quantity: number }[]
-  subtotal: number
-  /** Desconto do cupão: divide-se pelos produtos na mesma proporção */
+  /** Soma dos produtos da loja principal, os únicos em que o cupão desconta */
+  ownSubtotal: number
+  /** Desconto do cupão: divide-se por esses produtos na mesma proporção */
   discount: number
 }
 
@@ -28,7 +29,7 @@ interface OrderForCommission {
  * percentagens do momento da compra.
  *
  * Nascem "pending": só entram no saldo quando a encomenda é entregue (ver
- * syncCommissionWithOrder).
+ * syncEarningsWithOrder). Nas lojas parceiras a comissão sai da parte da loja.
  */
 export async function createCommissionForOrder(req: NextRequest, order: OrderForCommission): Promise<void> {
   const code = req.cookies.get(AFFILIATE_COOKIE)?.value
@@ -52,11 +53,13 @@ export async function createCommissionForOrder(req: NextRequest, order: OrderFor
     where: { id: { in: order.items.map((i) => i.productId) } },
     select: { id: true, name: true, storeId: true, commissionRate: true, price: true, salePrice: true, purchasePrice: true },
   })
-  const paidShare = order.subtotal > 0 ? Math.max(0, 1 - order.discount / order.subtotal) : 0
 
   for (const { store } of affiliate.stores) {
+    // Ninguém ganha comissão por vender a sua própria loja
+    if (store.ownerId === affiliate.customerId) continue
+    const paidShare = store.id !== MAIN_STORE_ID ? 1 : order.ownSubtotal > 0 ? Math.max(0, 1 - order.discount / order.ownSubtotal) : 0
     const lines = products.filter((p) => storeOf(p) === store.id).flatMap((product) => {
-      const { price, cost } = pricesOf(product)
+      const { price, cost } = pricesOf(product, feeOf(store))
       const quantity = order.items.filter((i) => i.productId === product.id).reduce((sum, i) => sum + i.quantity, 0)
       // Com cupão a margem encolhe: o limite conta-se sobre o que foi mesmo pago
       const rate = effectiveRate(Number(product.commissionRate ?? 0), price * paidShare, cost, rulesOf(store))
@@ -68,58 +71,51 @@ export async function createCommissionForOrder(req: NextRequest, order: OrderFor
 
     const amount = cents(lines.reduce((sum, l) => sum + l.amount, 0))
     const base = lines.reduce((sum, l) => sum + l.base, 0)
-    await prisma.affiliateCommission.create({
-      data: {
-        affiliateId: affiliate.id, orderId: order.orderId, storeId: store.id,
-        amount, rate: cents((amount / base) * 100), items: lines, status: 'pending',
-      },
-    })
+    await prisma.$transaction([
+      prisma.affiliateCommission.create({
+        data: {
+          affiliateId: affiliate.id, orderId: order.orderId, storeId: store.id,
+          amount, rate: cents((amount / base) * 100), items: lines, status: 'pending',
+        },
+      }),
+      // A loja principal não tem venda registada aqui: não muda nada
+      prisma.storeSale.updateMany({
+        where: { orderId: order.orderId, storeId: store.id, status: 'pending' },
+        data: { affiliateAmount: { increment: amount }, net: { decrement: amount } },
+      }),
+    ])
   }
 }
 
-/** Estado da comissão conforme o estado da encomenda. */
-function commissionStatusFor(order: OrderStatus): CommissionStatus {
-  if (order === 'delivered') return 'approved'
-  if (order === 'cancelled' || order === 'returned') return 'cancelled'
-  return 'pending'
-}
-
 /**
- * Põe a comissão de acordo com o estado actual da encomenda e acerta o saldo
- * do afiliado: soma quando é entregue, desconta se depois for cancelada,
- * devolvida ou voltar atrás. Pode ser chamada as vezes que for preciso, mesmo
- * ao mesmo tempo: só mexe no saldo quem consegue mudar o estado da comissão.
+ * Acerta as comissões com o estado da encomenda (ver syncEarningsWithOrder):
+ * soma ao saldo quando é entregue, desconta se depois for cancelada, devolvida
+ * ou voltar atrás. Só mexe no saldo quem consegue mudar o estado da comissão.
  *
  * Se o dinheiro já tiver sido pago, o saldo fica negativo e é descontado das
  * comissões seguintes.
  */
-export async function syncCommissionWithOrder(orderId: string): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({ where: { id: orderId }, select: { status: true } })
-    if (!order) return
-    const status = commissionStatusFor(order.status)
+export async function syncCommissions(tx: Prisma.TransactionClient, orderId: string, status: CommissionStatus): Promise<void> {
+  const commissions = await tx.affiliateCommission.findMany({ where: { orderId, status: { not: status } } })
+  for (const commission of commissions) {
+    const counted = commission.status === 'approved' || commission.status === 'paid'
+    const counts = status === 'approved'
+    if (counted && counts) continue
 
-    const commissions = await tx.affiliateCommission.findMany({ where: { orderId, status: { not: status } } })
-    for (const commission of commissions) {
-      const counted = commission.status === 'approved' || commission.status === 'paid'
-      const counts = status === 'approved'
-      if (counted && counts) continue
+    const { count } = await tx.affiliateCommission.updateMany({
+      where: { id: commission.id, status: commission.status },
+      data: { status },
+    })
+    if (count === 0 || counted === counts) continue
 
-      const { count } = await tx.affiliateCommission.updateMany({
-        where: { id: commission.id, status: commission.status },
-        data: { status },
-      })
-      if (count === 0 || counted === counts) continue
-
-      const change = (value: Prisma.Decimal | number) => (counts ? { increment: value } : { decrement: value })
-      await tx.affiliate.update({
-        where: { id: commission.affiliateId },
-        data: {
-          totalSales: change(1) as { increment: number },
-          totalEarned: change(commission.amount),
-          balance: change(commission.amount),
-        },
-      })
-    }
-  })
+    const change = (value: Prisma.Decimal | number) => (counts ? { increment: value } : { decrement: value })
+    await tx.affiliate.update({
+      where: { id: commission.affiliateId },
+      data: {
+        totalSales: change(1) as { increment: number },
+        totalEarned: change(commission.amount),
+        balance: change(commission.amount),
+      },
+    })
+  }
 }

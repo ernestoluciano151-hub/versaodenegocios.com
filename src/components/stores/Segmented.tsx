@@ -1,5 +1,7 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
+
 interface Props<T extends string> {
   options: readonly { value: T; label: string; count?: number }[]
   value: T
@@ -8,8 +10,16 @@ interface Props<T extends string> {
 
 /** Botões lado a lado para escolher uma vista. */
 export function Segmented<T extends string>({ options, value, onChange }: Props<T>) {
+  const box = useRef<HTMLDivElement>(null)
+
+  // No telemóvel os botões não cabem todos: mostra sempre o que está escolhido
+  useEffect(() => {
+    const active = box.current?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (box.current && active) box.current.scrollLeft = active.offsetLeft - (box.current.clientWidth - active.clientWidth) / 2
+  }, [value])
+
   return (
-    <div className="inline-flex max-w-full gap-1 bg-vn-hover rounded-full p-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div ref={box} className="relative inline-flex max-w-full gap-1 bg-vn-hover rounded-full p-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {options.map((o) => (
         <button
           key={o.value}

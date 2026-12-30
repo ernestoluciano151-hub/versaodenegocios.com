@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { Suspense } from 'react'
 import { TopBar } from '@/components/admin/TopBar'
 import { StatsCard } from '@/components/admin/StatsCard'
+import { MAIN_STORE_ID, productsOfStore } from '@/lib/affiliate/stores'
 import { prisma } from '@/lib/prisma'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { OrderStatusBadge, PaymentStatusBadge } from '@/components/admin/OrderStatusBadge'
@@ -41,7 +42,7 @@ async function getDashboardData() {
 
   // Low stock (may fail if minStock field missing)
   const lowStockProducts = await prisma.product.findMany({
-    where: { active: true, stock: { lte: 5 } },
+    where: { AND: [productsOfStore(MAIN_STORE_ID)], active: true, stock: { lte: 5 } },
     select: { id: true, name: true, stock: true, minStock: true },
     take: 5,
   }).catch(() => [] as { id: string; name: string; stock: number; minStock: number }[])

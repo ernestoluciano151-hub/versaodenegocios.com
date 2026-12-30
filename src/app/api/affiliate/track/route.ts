@@ -22,16 +22,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'JSON inválido' }, { status: 400 })
   }
 
-  const code = body.code?.trim().toUpperCase()
+  const code = typeof body.code === 'string' ? body.code.trim().slice(0, 100) : ''
   if (!code) return NextResponse.json({ error: 'code obrigatório' }, { status: 400 })
 
-  const affiliate = await prisma.affiliate.findUnique({
-    where: { code },
-    select: { id: true, status: true, cookieDays: true, _count: { select: { stores: { where: { status: 'active' } } } } },
+  // Há códigos antigos com minúsculas: compara sem olhar a isso
+  const affiliate = await prisma.affiliate.findFirst({
+    where: { code: { equals: code.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' } },
+    select: { id: true, code: true, status: true, cookieDays: true, _count: { select: { stores: { where: { status: 'active' } } } } },
   }).catch(() => null)
 
   if (!affiliate || isBlocked(affiliate.status) || affiliate._count.stores === 0) {
-    // Código inválido, afiliado bloqueado ou ainda sem nenhum lojista — não regista, não define cookie
+    // Código inválido, afiliado bloqueado ou ainda sem nenhum lojista: não regista, não define cookie
     return NextResponse.json({ tracked: false })
   }
 
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
   ])
 
   const res = NextResponse.json({ tracked: true })
-  res.cookies.set(AFFILIATE_COOKIE, code, {
+  res.cookies.set(AFFILIATE_COOKIE, affiliate.code, {
     httpOnly: true,
     sameSite: 'lax',
     maxAge: 60 * 60 * 24 * affiliate.cookieDays,

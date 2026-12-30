@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { MAIN_STORE_ID, productsOfStore } from '@/lib/affiliate/stores'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/admin-auth'
 
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
       where: { createdAt: { gte: startOfMonth }, status: { not: 'cancelled' } },
     }),
     prisma.customer.count({ where: { active: true } }),
-    prisma.product.count({ where: { active: true, stock: { lte: 5 } } }),
+    prisma.product.count({ where: { AND: [productsOfStore(MAIN_STORE_ID)], active: true, stock: { lte: 5 } } }),
     prisma.orderItem.groupBy({
       by: ['productId'],
       _sum: { quantity: true },

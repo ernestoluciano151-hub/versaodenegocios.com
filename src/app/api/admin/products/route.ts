@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { MAIN_STORE_ID, productsOfStore } from '@/lib/affiliate/stores'
 import { requireAdmin, requirePermission } from '@/lib/admin-auth'
 
 export const dynamic = 'force-dynamic'
+
+// Os produtos das lojas parceiras tratam-se em /admin/lojas, com revisão própria
+const OWN = productsOfStore(MAIN_STORE_ID)
 
 // GET /api/admin/products
 // Params: q, categoryId, visibility, condition, stockStatus, page, limit, sort, order
@@ -24,7 +28,7 @@ export async function GET(req: NextRequest) {
 
     // ── Base where (mirrors original page — no deletedAt filter) ──
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const where: any = {}
+    const where: any = { AND: [OWN] }
 
     if (q) {
       where.OR = [
@@ -58,8 +62,8 @@ export async function GET(req: NextRequest) {
 
     // ── Stats (simple Prisma queries, no raw SQL) ──
     const [totalAll, outOfStock] = await Promise.all([
-      prisma.product.count(),
-      prisma.product.count({ where: { stock: 0 } }),
+      prisma.product.count({ where: OWN }),
+      prisma.product.count({ where: { AND: [OWN], stock: 0 } }),
     ])
 
     // Low-stock: stock > 0 AND stock <= minStock — fetch in JS for safety
@@ -68,7 +72,7 @@ export async function GET(req: NextRequest) {
     // Archived (if visibility enum exists in this DB version)
     let archived = 0
     try {
-      archived = await prisma.product.count({ where: { visibility: 'archived' as never } })
+      archived = await prisma.product.count({ where: { AND: [OWN], visibility: 'archived' as never } })
     } catch { archived = 0 }
 
     return NextResponse.json({
@@ -113,32 +117,32 @@ export async function PATCH(req: NextRequest) {
 
     switch (action) {
       case 'archive':
-        await prisma.product.updateMany({ where: { id: { in: ids } }, data: { visibility: 'archived' as never, active: false } })
+        await prisma.product.updateMany({ where: { AND: [OWN], id: { in: ids } }, data: { visibility: 'archived' as never, active: false } })
         break
       case 'unarchive':
-        await prisma.product.updateMany({ where: { id: { in: ids } }, data: { visibility: 'visible' as never, active: true } })
+        await prisma.product.updateMany({ where: { AND: [OWN], id: { in: ids } }, data: { visibility: 'visible' as never, active: true } })
         break
       case 'activate':
-        await prisma.product.updateMany({ where: { id: { in: ids } }, data: { active: true, visibility: 'visible' as never } })
+        await prisma.product.updateMany({ where: { AND: [OWN], id: { in: ids } }, data: { active: true, visibility: 'visible' as never } })
         break
       case 'deactivate':
-        await prisma.product.updateMany({ where: { id: { in: ids } }, data: { active: false } })
+        await prisma.product.updateMany({ where: { AND: [OWN], id: { in: ids } }, data: { active: false } })
         break
       case 'delete':
         // Soft delete — only mark as archived. Hard delete requires separate confirmation.
-        await prisma.product.updateMany({ where: { id: { in: ids } }, data: { visibility: 'archived' as never, active: false } })
+        await prisma.product.updateMany({ where: { AND: [OWN], id: { in: ids } }, data: { visibility: 'archived' as never, active: false } })
         break
       case 'visibility':
         if (!value || !VALID_VISIBILITY.has(value)) {
           return NextResponse.json({ error: 'Visibilidade inválida' }, { status: 400 })
         }
         await prisma.product.updateMany({
-          where: { id: { in: ids } },
+          where: { AND: [OWN], id: { in: ids } },
           data: { visibility: value as never, active: value === 'visible' },
         })
         break
       case 'featured':
-        await prisma.product.updateMany({ where: { id: { in: ids } }, data: { featured: value === 'true' } })
+        await prisma.product.updateMany({ where: { AND: [OWN], id: { in: ids } }, data: { featured: value === 'true' } })
         break
       default:
         return NextResponse.json({ error: 'Acção inválida' }, { status: 400 })

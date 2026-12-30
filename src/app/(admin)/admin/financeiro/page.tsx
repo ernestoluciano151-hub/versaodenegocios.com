@@ -20,6 +20,7 @@ export default async function FinanceiroPage() {
     recentExpenses,
     expensesByCategory,
     suppliers,
+    partnerSales,
   ] = await Promise.all([
     prisma.payment.aggregate({
       where: { paymentStatus: 'paid', createdAt: { gte: startOfMonth } },
@@ -50,12 +51,18 @@ export default async function FinanceiroPage() {
       orderBy: { _sum: { amount: 'desc' } },
     }),
     prisma.supplier.findMany({ where: { active: true }, orderBy: { name: 'asc' }, select: { id: true, name: true } }),
+    // Dinheiro que entrou este mês mas pertence às lojas parceiras
+    prisma.storeSale.aggregate({
+      where: { status: { not: 'cancelled' }, order: { payments: { some: { paymentStatus: 'paid', createdAt: { gte: startOfMonth } } } } },
+      _sum: { net: true },
+    }),
   ])
 
   const revenue = Number(revenueThisMonth._sum.amount ?? 0)
   const lastRevenue = Number(revenueLastMonth._sum.amount ?? 0)
   const expenses = Number(expensesThisMonth._sum.amount ?? 0)
-  const profit = revenue - expenses
+  const partners = Number(partnerSales._sum.net ?? 0)
+  const profit = revenue - partners - expenses
   const revenueChange = lastRevenue > 0 ? ((revenue - lastRevenue) / lastRevenue) * 100 : 0
 
   const expensesData = recentExpenses.map(e => ({
@@ -71,10 +78,11 @@ export default async function FinanceiroPage() {
       <TopBar title="Finanças" />
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
         {/* KPIs */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-4">
           {[
             { label: 'Receita (mês)', value: formatCurrency(revenue), icon: TrendingUp, change: `${revenueChange >= 0 ? '+' : ''}${revenueChange.toFixed(1)}% vs mês anterior`, positive: revenueChange >= 0 },
             { label: 'Despesas (mês)', value: formatCurrency(expenses), icon: TrendingDown, change: null, positive: false },
+            ...(partners > 0 ? [{ label: 'Das lojas parceiras (mês)', value: formatCurrency(partners), icon: TrendingDown, change: null, positive: false }] : []),
             { label: 'Lucro (mês)', value: formatCurrency(profit), icon: DollarSign, change: null, positive: profit >= 0 },
             { label: 'Margem', value: revenue > 0 ? `${((profit / revenue) * 100).toFixed(1)}%` : '-', icon: ShoppingCart, change: null, positive: profit >= 0 },
           ].map(({ label, value, icon: Icon, change, positive }) => (

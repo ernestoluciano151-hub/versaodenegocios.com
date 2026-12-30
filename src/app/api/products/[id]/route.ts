@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { isPartnerProduct, partnerProductError } from '@/lib/stores'
 import { PRIVATE_PRODUCT_FIELDS } from '@/lib/publicProduct'
 import { requireAdmin } from '@/lib/admin-auth'
 
@@ -27,6 +28,9 @@ function syncVisibility(body: any) {
   // A comissão tem regras próprias: só muda em /api/admin/commissions
   delete data.commissionRate
   delete data.storeId
+  delete data.reviewStatus
+  delete data.reviewReason
+  delete data.paused
   if (typeof data.active === 'boolean' && data.visibility === undefined) {
     if (data.active) {
       data.visibility = 'visible'
@@ -44,6 +48,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { error } = await requireAdmin(req)
   if (error) return error
   const { id } = await params
+  if (await isPartnerProduct(id)) return partnerProductError()
   const body = await req.json()
   const product = await prisma.product.update({ where: { id }, data: syncVisibility(body) })
   return NextResponse.json(product)
@@ -53,6 +58,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   const { error } = await requireAdmin(req)
   if (error) return error
   const { id } = await params
+  if (await isPartnerProduct(id)) return partnerProductError()
   const body = await req.json()
   const product = await prisma.product.update({ where: { id }, data: syncVisibility(body) })
   return NextResponse.json(product)
@@ -62,6 +68,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   const { error } = await requireAdmin(req)
   if (error) return error
   const { id } = await params
+  if (await isPartnerProduct(id)) return partnerProductError()
   await prisma.product.update({ where: { id }, data: { active: false, visibility: 'archived' } })
   return NextResponse.json({ success: true })
 }

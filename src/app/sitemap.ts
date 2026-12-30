@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { prisma } from '@/lib/prisma'
+import { OPEN_PARTNER } from '@/lib/stores'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncomerce.com'
 
@@ -12,7 +13,7 @@ export const dynamic = 'force-dynamic'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Mesmas condições das páginas de produto e de categoria, para nunca
   // listar endereços que respondem 404.
-  const [products, categories] = await Promise.all([
+  const [products, categories, stores] = await Promise.all([
     prisma.product.findMany({
       where: { active: true, visibility: 'visible', deletedAt: null },
       select: { slug: true, updatedAt: true },
@@ -23,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       select: { slug: true, updatedAt: true },
       orderBy: { displayOrder: 'asc' },
     }),
+    prisma.store.findMany({ where: OPEN_PARTNER, select: { slug: true } }),
   ])
 
   return [
@@ -31,6 +33,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/sobre` },
     { url: `${SITE_URL}/contacto` },
     ...categories.map((c) => ({ url: `${SITE_URL}/categoria/${encodeURIComponent(c.slug)}`, lastModified: c.updatedAt })),
+    ...(stores.length > 0 ? [{ url: `${SITE_URL}/lojas` }] : []),
+    ...stores.map((s) => ({ url: `${SITE_URL}/lojas/${encodeURIComponent(s.slug)}` })),
     ...products.map((p) => ({ url: `${SITE_URL}/produtos/${encodeURIComponent(p.slug)}`, lastModified: p.updatedAt })),
   ]
 }

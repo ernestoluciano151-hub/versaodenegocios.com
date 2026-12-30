@@ -54,6 +54,8 @@ export interface CartItem {
   quantity: number
   stock: number
   savedForLater?: boolean
+  /** Produto de uma loja parceira: os cupões não descontam nele */
+  partner?: boolean
 }
 
 export interface CartState {

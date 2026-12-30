@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { sendPasswordChangedEmail } from '@/lib/email'
+import { logError } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
 import { hashPassword } from '@/lib/password'
 import { rateLimit } from '@/lib/rate-limit'
@@ -26,7 +28,7 @@ export async function POST(req: NextRequest) {
 
   const hashed = await hashPassword(password)
 
-  await prisma.$transaction([
+  const [customer] = await prisma.$transaction([
     prisma.customer.update({
       where: { id: record.customerId },
       data: { password: hashed },
@@ -36,6 +38,10 @@ export async function POST(req: NextRequest) {
       data: { usedAt: new Date() },
     }),
   ])
+
+  // A palavra-passe já mudou: uma falha no email não pode dar erro ao cliente
+  try { await sendPasswordChangedEmail(customer.email, { customerName: customer.name }) }
+  catch (err) { logError(err, 'reset-password:email') }
 
   return NextResponse.json({ message: 'Palavra-passe alterada com sucesso!' })
 }

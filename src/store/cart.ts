@@ -87,9 +87,11 @@ export const useCartStore = create<CartStore>()(
           (sum, i) => sum + (i.salePrice ?? i.price) * i.quantity,
           0
         )
-        // Mesma conta que o servidor faz em /api/checkout, que é quem decide
-        const rawDiscount = !coupon ? 0 : coupon.type === 'percentage' ? (subtotal * coupon.value) / 100 : coupon.value
-        const discount = Math.min(subtotal, Math.round(rawDiscount * 100) / 100)
+        // Mesma conta que o servidor faz em /api/checkout, que é quem decide:
+        // o cupão só desconta nos produtos da VN Commerce
+        const ownSubtotal = activeItems.filter((i) => !i.partner).reduce((sum, i) => sum + (i.salePrice ?? i.price) * i.quantity, 0)
+        const rawDiscount = !coupon ? 0 : coupon.type === 'percentage' ? (ownSubtotal * coupon.value) / 100 : coupon.value
+        const discount = Math.min(ownSubtotal, Math.round(rawDiscount * 100) / 100)
         const itemCount = activeItems.reduce((sum, i) => sum + i.quantity, 0)
         return {
           subtotal,

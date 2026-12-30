@@ -42,7 +42,8 @@ const EMPTY: Record<View, string> = {
 
 const day = (value: string) => new Date(value).toLocaleDateString('pt-AO', { day: '2-digit', month: 'short', year: 'numeric' })
 
-export function AffiliationsPanel() {
+/** `api`: onde estão as afiliações desta loja (admin ou painel do lojista). */
+export function AffiliationsPanel({ api }: { api: string }) {
   const { addToast } = useToast()
   const [view, setView] = useState<View>('pendentes')
   const [list, setList] = useState<Affiliation[]>([])
@@ -54,7 +55,7 @@ export function AffiliationsPanel() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/admin/affiliations?estado=${view}`)
+      const res = await fetch(`${api}/affiliations?estado=${view}`)
       if (!res.ok) throw new Error(String(res.status))
       const data = await res.json()
       setList(data.affiliations)
@@ -63,14 +64,14 @@ export function AffiliationsPanel() {
     } catch {
       setState('error')
     }
-  }, [view])
+  }, [api, view])
 
   useEffect(() => { void (async () => { await load() })() }, [load])
 
   async function decide(id: string, action: Action, why = '') {
     setSaving(true)
     try {
-      const res = await fetch(`/api/admin/affiliations/${id}`, {
+      const res = await fetch(`${api}/affiliations/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, reason: why }),

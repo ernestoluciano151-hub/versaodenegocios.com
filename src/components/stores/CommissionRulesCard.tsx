@@ -17,7 +17,7 @@ const FIELDS: { key: keyof CommissionRules; label: string; help: string }[] = [
   { key: 'maxWithoutCost', label: 'Máximo sem preço de custo', help: 'Para produtos em que não se sabe a margem.' },
 ]
 
-export function CommissionRulesCard({ rules, onSaved }: { rules: Rules; onSaved: () => Promise<void> }) {
+export function CommissionRulesCard({ api, rules, onSaved }: { api: string; rules: Rules; onSaved: () => Promise<void> }) {
   const { addToast } = useToast()
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -31,7 +31,7 @@ export function CommissionRulesCard({ rules, onSaved }: { rules: Rules; onSaved:
     e.preventDefault()
     setSaving(true)
     try {
-      const res = await fetch('/api/admin/commissions/rules', {
+      const res = await fetch(`${api}/commissions/rules`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...parsed, affiliatesOpen }),

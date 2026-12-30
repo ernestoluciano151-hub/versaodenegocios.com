@@ -27,3 +27,21 @@ export function isValidIban(value: unknown): boolean {
 }
 
 export const formatIban = (iban: string) => cleanIban(iban).replace(/(.{4})(?=.)/g, '$1 ')
+
+type Payout = { amount: number; method: string; details?: { iban: string; holder: string } }
+
+/** Lê e valida um pedido de pagamento, de um afiliado ou de uma loja parceira. */
+export function readPayout(input: unknown): Payout | { error: string } {
+  const body = input as { amount?: unknown; method?: unknown; details?: { iban?: unknown; holder?: unknown } } | null
+  const amount = Math.round(Number(body?.amount) * 100) / 100
+  if (!Number.isFinite(amount) || amount <= 0) return { error: 'O montante deve ser superior a zero.' }
+  const method = body?.method
+  if (typeof method !== 'string' || !Object.hasOwn(PAYOUT_METHODS, method)) return { error: 'Escolha como quer receber.' }
+  if (method !== 'bank_transfer') return { amount, method }
+
+  // Para transferir é preciso saber para onde
+  const holder = String(body?.details?.holder ?? '').trim().slice(0, 120)
+  if (!isValidIban(body?.details?.iban)) return { error: 'O IBAN não está certo. Tem de começar por AO06 e ter 25 caracteres.' }
+  if (holder.length < 3) return { error: 'Escreva o nome do titular da conta.' }
+  return { amount, method, details: { iban: cleanIban(body?.details?.iban), holder } }
+}

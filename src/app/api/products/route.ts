@@ -48,6 +48,9 @@ export async function POST(req: NextRequest) {
   // A comissão tem regras próprias: só muda em /api/admin/commissions
   delete rest.commissionRate
   delete rest.storeId
+  delete rest.reviewStatus
+  delete rest.reviewReason
+  delete rest.paused
 
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 

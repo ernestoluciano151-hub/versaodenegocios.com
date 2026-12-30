@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
+import { isPartner } from '@/lib/stores/partner'
 import Link from 'next/link'
 import Image from 'next/image'
 import { prisma } from '@/lib/prisma'
@@ -30,6 +31,7 @@ export default async function AdminProductDetailPage({ params }: { params: Promi
   })
 
   if (!product) notFound()
+  if (isPartner(product.storeId)) redirect('/admin/lojas?aba=produtos')
 
   const categories = await prisma.category.findMany({ orderBy: { name: 'asc' } })
 
