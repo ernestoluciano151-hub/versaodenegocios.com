@@ -9,7 +9,6 @@ export default async function FinanceiroPage() {
   const now = new Date()
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
   const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1)
-  const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0)
 
   const [
     revenueThisMonth,
@@ -25,7 +24,7 @@ export default async function FinanceiroPage() {
       _sum: { amount: true },
     }),
     prisma.payment.aggregate({
-      where: { paymentStatus: 'paid', createdAt: { gte: startOfLastMonth, lte: endOfLastMonth } },
+      where: { paymentStatus: 'paid', createdAt: { gte: startOfLastMonth, lt: startOfMonth } },
       _sum: { amount: true },
     }),
     prisma.expense.aggregate({

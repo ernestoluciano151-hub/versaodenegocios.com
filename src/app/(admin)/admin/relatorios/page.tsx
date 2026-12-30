@@ -10,7 +10,7 @@ export default async function RelatoriosPage() {
   // Last 6 months labels
   const months = Array.from({ length: 6 }, (_, i) => {
     const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1)
-    return { label: d.toLocaleString('pt-AO', { month: 'short', year: '2-digit' }), start: d, end: new Date(d.getFullYear(), d.getMonth() + 1, 0) }
+    return { label: d.toLocaleString('pt-AO', { month: 'short', year: '2-digit' }), start: d, nextStart: new Date(d.getFullYear(), d.getMonth() + 1, 1) }
   })
 
   const [topProducts, topCustomers, categoryRevenue, ordersByMonth] = await Promise.all([
@@ -37,7 +37,7 @@ export default async function RelatoriosPage() {
     // Orders per month
     Promise.all(months.map(m =>
       prisma.order.aggregate({
-        where: { createdAt: { gte: m.start, lte: m.end } },
+        where: { createdAt: { gte: m.start, lt: m.nextStart } },
         _count: true,
         _sum: { total: true },
       }).then(r => ({ label: m.label, count: r._count, revenue: Number(r._sum.total ?? 0) }))
