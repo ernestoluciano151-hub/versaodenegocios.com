@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
   const id = new URL(req.url).searchParams.get('id')
   const ok = await unsubscribe(id)
   return new NextResponse(
-    htmlPage(ok ? 'Subscrição cancelada com sucesso. Já não vai receber emails da nossa newsletter.' : 'Não foi possível cancelar a subscrição — link inválido.'),
+    htmlPage(ok ? 'Subscrição cancelada com sucesso. Já não vai receber emails da nossa newsletter.' : 'Não foi possível cancelar a subscrição. O link não é válido.'),
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
   )
 }

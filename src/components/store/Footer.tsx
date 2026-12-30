@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { MapPin, Phone, Mail, MessageCircle } from 'lucide-react'
+import { Logo } from './Logo'
 import { WhatsAppContactLink } from './WhatsAppContactLink'
 import { prisma } from '@/lib/prisma'
 
@@ -17,6 +17,45 @@ export async function Footer() {
   // página de configurações existia no admin mas não tinha qualquer efeito
   // — o rodapé usava sempre estes valores fixos no código.
   const social = await prisma.socialSettings.findUnique({ where: { id: 'singleton' } }).catch(() => null)
+
+  const categories = await prisma.category
+    .findMany({
+      where: { active: true, isVisible: true, deletedAt: null, parentId: null },
+      orderBy: { displayOrder: 'asc' },
+      select: { name: true, slug: true },
+      take: 6,
+    })
+    .catch(() => [])
+
+  const columns = [
+    {
+      title: 'Loja',
+      links: [
+        { href: '/produtos', label: 'Todos os produtos' },
+        ...categories.map((c) => ({ href: `/categoria/${c.slug}`, label: c.name })),
+      ],
+    },
+    {
+      title: 'Descobrir',
+      links: [
+        { href: '/cursos', label: 'Cursos' },
+        { href: '/infoprodutos', label: 'Infoprodutos' },
+        { href: '/lojas', label: 'Lojas parceiras' },
+        { href: '/membros', label: 'Área de membros' },
+        { href: '/produtor', label: 'Painel de produtor' },
+        { href: '/conta/afiliado', label: 'Afiliados' },
+      ],
+    },
+    {
+      title: 'Ajuda',
+      links: [
+        { href: '/conta/pedidos', label: 'Os meus pedidos' },
+        { href: '/conta', label: 'A minha conta' },
+        { href: '/sobre', label: 'Sobre nós' },
+        { href: '/contacto', label: 'Contacto' },
+      ],
+    },
+  ]
 
   const whatsappUrl = social?.whatsapp || DEFAULT_WHATSAPP_URL
 
@@ -64,19 +103,16 @@ export async function Footer() {
   ]
 
   return (
-    <footer className="bg-gray-900 text-gray-300">
+    <footer className="bg-vn-ink text-gray-300 mt-12 pb-24 md:pb-0 dark:border-t dark:border-vn-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr] gap-8">
           {/* Brand */}
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
-                <Image src="/logo.svg" className="w-5 h-5" alt="VN Commerce" width={24} height={24} />
-              </div>
-              <span className="text-xl font-bold text-white">VN Commerce</span>
+          <div className="col-span-2 lg:col-span-1">
+            <div className="mb-4">
+              <Logo onDark />
             </div>
-            <p className="text-sm leading-relaxed mb-4">
-              Especialistas em produtos eletrónicos importados. Qualidade garantida, preços competitivos.
+            <p className="text-sm leading-relaxed mb-4 max-w-xs">
+              Produtos electrónicos importados, com preços justos e apoio de quem conhece o que vende.
             </p>
             {/* Social links */}
             <div className="flex gap-2 flex-wrap">
@@ -86,7 +122,7 @@ export async function Footer() {
                     key={s.label}
                     href={s.href}
                     aria-label={s.label}
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center text-white transition-opacity hover:opacity-80 ${s.bg}`}
+                    className={`w-9 h-9 rounded-full flex items-center justify-center text-white transition-opacity hover:opacity-80 ${s.bg}`}
                   >
                     {s.icon}
                   </WhatsAppContactLink>
@@ -97,7 +133,7 @@ export async function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center text-white transition-opacity hover:opacity-80 ${s.bg}`}
+                    className={`w-9 h-9 rounded-full flex items-center justify-center text-white transition-opacity hover:opacity-80 ${s.bg}`}
                   >
                     {s.icon}
                   </a>
@@ -106,41 +142,23 @@ export async function Footer() {
             </div>
           </div>
 
-          {/* Links */}
-          <div>
-            <h3 className="text-white font-semibold mb-4">Produtos</h3>
-            <ul className="space-y-2 text-sm">
-              {['Smartphones', 'Computadores', 'Áudio', 'TV & Vídeo', 'Gaming', 'Acessórios'].map((item) => (
-                <li key={item}>
-                  <Link href={`/produtos?categoria=${item.toLowerCase()}`} className="hover:text-orange-400 transition-colors">
-                    {item}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Help */}
-          <div>
-            <h3 className="text-white font-semibold mb-4">Ajuda</h3>
-            <ul className="space-y-2 text-sm">
-              {[
-                { href: '/conta/pedidos', label: 'Os Meus Pedidos' },
-                { href: '/conta', label: 'Minha Conta' },
-                { href: '/sobre', label: 'Sobre Nós' },
-                { href: '/contacto', label: 'Contacto' },
-              ].map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="hover:text-orange-400 transition-colors">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {columns.map((col) => (
+            <div key={col.title}>
+              <h3 className="text-white font-semibold mb-4">{col.title}</h3>
+              <ul className="space-y-2.5 text-sm">
+                {col.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="hover:text-orange-400 transition-colors">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
 
           {/* Contact */}
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <h3 className="text-white font-semibold mb-4">Contacto</h3>
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-2">
@@ -177,9 +195,9 @@ export async function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
-          <p>© {new Date().getFullYear()} VN Commerce. Todos os direitos reservados.</p>
+      <div className="border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
+          <p>© {new Date().getFullYear()} VN Commerce (vncomerce.com). Todos os direitos reservados.</p>
           <p>Desenvolvido em Angola 🇦🇴</p>
         </div>
       </div>

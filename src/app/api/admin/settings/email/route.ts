@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     await resend.emails.send({
       from: `${fromName} <${from}>`,
       to,
-      subject: 'Teste de Email — VN Commerce',
+      subject: 'Teste de email | VN Commerce',
       html: '<p>Se recebeste este email, as configurações estão a funcionar! ✅</p>',
     })
     return NextResponse.json({ ok: true, message: 'Email de teste enviado com sucesso.' })

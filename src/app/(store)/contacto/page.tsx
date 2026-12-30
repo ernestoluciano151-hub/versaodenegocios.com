@@ -52,7 +52,7 @@ export default function ContactoPage() {
               { icon: MapPin, title: 'Morada', lines: ['Luanda, Angola'] },
               { icon: Phone, title: 'Telefone / WhatsApp', lines: ['+244 923 000 000'] },
               { icon: Mail, title: 'Email', lines: ['info@vncomerce.com'] },
-              { icon: Clock, title: 'Horário de Atendimento', lines: ['Segunda a Sexta: 08h – 18h', 'Sábado: 09h – 13h'] },
+              { icon: Clock, title: 'Horário de Atendimento', lines: ['Segunda a sexta: das 08h às 18h', 'Sábado: das 09h às 13h'] },
             ].map(({ icon: Icon, title, lines }) => (
               <div key={title} className="flex gap-4">
                 <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center flex-shrink-0">

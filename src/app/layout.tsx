@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from 'next'
+import { Inter } from 'next/font/google'
 import './globals.css'
 import { prisma } from '@/lib/prisma'
+import { DARK_MODE_ENABLED, THEME_KEY } from '@/lib/theme'
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://vncomerce.com'
 
@@ -13,8 +17,8 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://vncomerce.com'
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await prisma.seoSettings.findUnique({ where: { id: 'singleton' } }).catch(() => null)
 
-  const title = seo?.siteTitle || 'VN Commerce — Produtos Electrónicos'
-  const description = seo?.siteDescription || 'Especialistas em produtos eletrónicos importados. Smartphones, computadores, áudio, TV e muito mais.'
+  const title = seo?.siteTitle || 'VN Commerce | Produtos electrónicos'
+  const description = seo?.siteDescription || 'Especialistas em produtos electrónicos importados. Smartphones, computadores, áudio, TV e muito mais.'
   const ogImage = seo?.ogImage || '/og-image.png'
   const keywords = seo?.keywords
     ? seo.keywords.split(',').map((k) => k.trim()).filter(Boolean)
@@ -24,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const follow = !robotsStr.includes('nofollow')
 
   return {
-    title: { default: title, template: `%s | ${title.split('—')[0].trim() || 'VN Commerce'}` },
+    title: { default: title, template: `%s | ${title.split(/\s[—–|-]\s/)[0].trim() || 'VN Commerce'}` },
     description,
     metadataBase: new URL(APP_URL),
     manifest: '/manifest.json',
@@ -65,7 +69,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#f97316',
+  themeColor: '#fe6801',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -73,14 +77,22 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-AO" className="h-full">
+    <html lang="pt-AO" className={`h-full ${inter.variable}`} suppressHydrationWarning>
       <head>
+        {/* Aplica o tema guardado antes de a página aparecer, para não piscar. */}
+        {DARK_MODE_ENABLED && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `try{if(localStorage.getItem('${THEME_KEY}')==='dark'&&!location.pathname.startsWith('/admin'))document.documentElement.classList.add('dark')}catch(e){}`,
+            }}
+          />
+        )}
         <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-192x192.png" />
         <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-72x72.png" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="msapplication-TileColor" content="#f97316" />
+        <meta name="msapplication-TileColor" content="#fe6801" />
         <meta name="msapplication-TileImage" content="/icons/icon-144x144.png" />
 
         {/* Google tag (gtag.js) — Google Ads (AW-18436390889). Script inline

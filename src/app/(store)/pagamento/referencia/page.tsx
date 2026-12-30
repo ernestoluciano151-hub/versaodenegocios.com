@@ -144,7 +144,7 @@ function ReferencePaymentContent() {
       </div>
 
       <p className="text-xs text-gray-400 mt-8">
-        Pode fechar esta página — o pedido será confirmado automaticamente assim que o pagamento entrar.
+        Pode fechar esta página. Confirmamos o pedido assim que o pagamento entrar.
       </p>
     </div>
   )

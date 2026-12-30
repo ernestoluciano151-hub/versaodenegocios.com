@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { Header } from '@/components/store/Header'
+import { BottomNav } from '@/components/store/BottomNav'
 import { Footer } from '@/components/store/Footer'
 import { CartDrawer } from '@/components/store/CartDrawer'
 import { SearchModal } from '@/components/store/SearchModal'
@@ -14,8 +15,8 @@ import { TopLoadingBar } from '@/components/store/TopLoadingBar'
 import { prisma } from '@/lib/prisma'
 
 export const metadata: Metadata = {
-  title: { default: 'VN Commerce — Produtos Eletrónicos', template: '%s | VN Commerce' },
-  description: 'Especialistas em produtos eletrónicos importados. Smartphones, computadores, áudio, TV e muito mais.',
+  title: { default: 'Produtos electrónicos em Angola', template: '%s | VN Commerce' },
+  description: 'Smartphones, computadores, áudio, TV e acessórios importados, com entrega em Luanda.',
   // openGraph vem do layout principal (src/app/layout.tsx) — repeti-lo aqui
   // apagava a imagem de partilha.
 }
@@ -32,7 +33,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const trackingSettings = await prisma.analyticsSettings.findUnique({ where: { id: 'singleton' } }).catch(() => null)
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="vn-canvas flex flex-col min-h-screen">
       <TrackingScripts settings={trackingSettings} />
       <Suspense fallback={null}>
         <TopLoadingBar />
@@ -40,6 +41,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />
+      <BottomNav />
       <CartDrawer />
       <SearchModal />
       <PWAInstaller />

@@ -85,7 +85,7 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
           <Image
             key={activeIndex}
             src={validImages[activeIndex]}
-            alt={`${name} — imagem ${activeIndex + 1}`}
+            alt={`${name}, imagem ${activeIndex + 1}`}
             fill
             className="object-contain p-8 transition-opacity duration-300"
             priority={activeIndex === 0}

@@ -107,7 +107,7 @@ export async function awardPurchasePoints(customerId: string, totalAOA: number, 
   const config = await getConfig()
   const points = Math.floor(totalAOA * Number(config.pointsPerKwanza))
   if (points <= 0) return
-  await addPoints(customerId, points, 'earned_purchase', `Compra #${orderId} — ${totalAOA} AOA`, orderId)
+  await addPoints(customerId, points, 'earned_purchase', `Compra #${orderId}, ${totalAOA} AOA`, orderId)
 }
 
 // ─── Reverter pontos de um pedido cancelado ───────────────────────────────────
@@ -144,7 +144,7 @@ export async function revokePointsForOrder(orderId: string): Promise<void> {
         loyaltyAccountId: account.id,
         type: 'adjusted',
         points: -earned.points,
-        description: `Pedido #${orderId} cancelado — pontos revertidos`,
+        description: `Pedido #${orderId} cancelado, pontos revertidos`,
         orderId,
       },
     }),

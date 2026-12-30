@@ -203,7 +203,7 @@ function McxPaymentContent() {
           <div className="bg-gradient-to-r from-orange-600 to-orange-500 px-5 py-4 text-white">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 flex-shrink-0" />
-              <h1 className="text-base font-bold">Pagamento seguro — MULTICAIXA Express</h1>
+              <h1 className="text-base font-bold">Pagamento seguro com MULTICAIXA Express</h1>
             </div>
             <p className="text-orange-50 text-xs mt-1">
               Introduza o seu número Express abaixo e aprove na app quando receber a notificação.
@@ -228,7 +228,7 @@ function McxPaymentContent() {
         <div className="max-w-[562px] mx-auto mt-3 text-center">
           <p className="text-xs text-gray-400 flex items-center justify-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5" />
-            Processado directamente pela EMIS — não guardamos os seus dados de pagamento.
+            O pagamento é processado pela EMIS. Não guardamos os seus dados de pagamento.
           </p>
           <p className="text-xs text-gray-400 mt-1">
             Não feche esta página. Ela actualiza automaticamente assim que o pagamento for confirmado.

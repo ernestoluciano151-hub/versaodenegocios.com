@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { X, Trash2, Plus, Minus, ShoppingBag } from 'lucide-react'
+import { useMounted } from '@/lib/useMounted'
 import { useCartStore } from '@/store/cart'
 import { useUIStore } from '@/store/ui'
 import { Button } from '@/components/ui/button'
@@ -12,7 +13,10 @@ export function CartDrawer() {
   const { items, removeItem, updateQuantity, getTotals } = useCartStore()
   const { cartOpen, closeCart } = useUIStore()
   const totals = getTotals()
-  const activeItems = items.filter((i) => !i.savedForLater)
+  // O carrinho vem do browser do cliente: só se mostra depois de a página arrancar,
+  // para bater certo com o que o servidor enviou.
+  const mounted = useMounted()
+  const activeItems = mounted ? items.filter((i) => !i.savedForLater) : []
 
   return (
     <>
@@ -34,7 +38,7 @@ export function CartDrawer() {
         <div className="flex items-center justify-between p-4 border-b border-gray-200">
           <h2 className="font-semibold text-gray-900 flex items-center gap-2">
             <ShoppingBag className="w-5 h-5" />
-            Carrinho ({totals.itemCount})
+            Carrinho ({mounted ? totals.itemCount : 0})
           </h2>
           <button onClick={closeCart} className="p-1.5 rounded-lg hover:bg-gray-100">
             <X className="w-5 h-5" />

@@ -9,7 +9,7 @@ import { Search, PackageOpen } from 'lucide-react'
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }): Promise<Metadata> {
   const { q } = await searchParams
   return {
-    title: q ? `"${q}" — Pesquisa | VN Commerce` : 'Pesquisa | VN Commerce',
+    title: q ? `Pesquisa por "${q}"` : 'Pesquisa',
     description: q ? `Resultados de pesquisa para "${q}" na VN Commerce.` : 'Pesquise produtos na VN Commerce.',
   }
 }

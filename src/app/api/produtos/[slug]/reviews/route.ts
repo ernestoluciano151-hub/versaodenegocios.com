@@ -57,7 +57,7 @@ export async function POST(
   const title      = sanitizeText(rawBody.title, 200) || null
   const guestName  = sanitizeText(rawBody.guestName, 100)
 
-  if (!rating || rating < 1 || rating > 5) return NextResponse.json({ error: 'Classificação inválida (1–5)' }, { status: 400 })
+  if (!rating || rating < 1 || rating > 5) return NextResponse.json({ error: 'Escolha uma classificação de 1 a 5' }, { status: 400 })
   if (!reviewBody || reviewBody.length < 10) return NextResponse.json({ error: 'Comentário muito curto (mínimo 10 caracteres)' }, { status: 400 })
 
   const session = await getCustomerSession(req).catch(() => null)

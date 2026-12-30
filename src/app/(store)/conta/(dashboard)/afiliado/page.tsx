@@ -229,7 +229,7 @@ export default function AfiliadoPage() {
           >
             {applying ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> A candidatar...</> : 'Candidatar-me como Afiliado'}
           </Button>
-          <p className="text-xs text-gray-400 mt-3">A candidatura será analisada em 24–48h</p>
+          <p className="text-xs text-gray-400 mt-3">Respondemos à sua candidatura em 24 a 48 horas</p>
         </div>
       </div>
     )
@@ -565,7 +565,7 @@ export default function AfiliadoPage() {
                       <td className="py-3 px-4 font-bold text-gray-900">
                         {Number(p.amount).toLocaleString('pt-AO')} AOA
                       </td>
-                      <td className="py-3 px-4 text-gray-600 text-xs">{p.method ?? '—'}</td>
+                      <td className="py-3 px-4 text-gray-600 text-xs">{p.method ?? 'Por definir'}</td>
                       <td className="py-3 px-4">
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${PAYOUT_STATUS_COLORS[p.status]}`}>
                           {PAYOUT_STATUS_LABELS[p.status]}

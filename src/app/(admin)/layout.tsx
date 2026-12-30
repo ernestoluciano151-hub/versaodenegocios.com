@@ -6,7 +6,7 @@ import { ToastProvider } from '@/components/ui/toast'
 import type { PermissionMap } from '@/lib/permissions'
 
 export const metadata: Metadata = {
-  title: { default: 'Admin — VN Commerce', template: '%s | Admin VN Commerce' },
+  title: { default: 'Admin | VN Commerce', template: '%s | Admin VN Commerce' },
   robots: 'noindex,nofollow',
 }
 

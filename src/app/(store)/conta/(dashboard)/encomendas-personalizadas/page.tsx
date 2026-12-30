@@ -778,7 +778,7 @@ export default function EncomendasPersonalizadasPage() {
           </div>
           <h3 className="font-semibold text-gray-900 mb-1">Sem encomendas personalizadas</h3>
           <p className="text-sm text-gray-400 mb-5">
-            Solicite produtos que não encontra na loja — importamos para si.
+            Não encontra um produto na loja? Peça-nos e importamos para si.
           </p>
           <button
             onClick={() => setShowForm(true)}

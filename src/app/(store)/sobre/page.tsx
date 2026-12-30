@@ -4,8 +4,8 @@ import Link from 'next/link'
 import { MapPin, Phone, Mail, Shield, Truck, CreditCard, Users } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Sobre Nós | VN Commerce',
-  description: 'Conheça a VN Commerce — especialistas em produtos eletrónicos importados em Angola.' }
+  title: 'Sobre nós',
+  description: 'Conheça a VN Commerce, a loja angolana de produtos electrónicos importados.' }
 
 export default function SobrePage() {
   return (
@@ -20,7 +20,7 @@ export default function SobrePage() {
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Sobre a VN Commerce</h1>
           <p className="text-lg text-gray-300 max-w-2xl mx-auto">
-            Especialistas em produtos eletrónicos importados, comprometidos em trazer tecnologia de qualidade a preços acessíveis para Angola.
+            Especialistas em produtos electrónicos importados, comprometidos em trazer tecnologia de qualidade a preços acessíveis para Angola.
           </p>
         </div>
       </section>
@@ -32,7 +32,7 @@ export default function SobrePage() {
             <div>
               <h2 className="text-3xl font-bold text-gray-900 mb-4">A Nossa Missão</h2>
               <p className="text-gray-600 leading-relaxed mb-4">
-                A VN Commerce nasceu com o objectivo de democratizar o acesso a produtos eletrónicos de qualidade em Angola. Importamos directamente da China, EUA, Portugal e Brasil, garantindo preços competitivos sem abrir mão da qualidade.
+                A VN Commerce nasceu com o objectivo de democratizar o acesso a produtos electrónicos de qualidade em Angola. Importamos directamente da China, EUA, Portugal e Brasil, garantindo preços competitivos sem abrir mão da qualidade.
               </p>
               <p className="text-gray-600 leading-relaxed">
                 Acreditamos que todos merecem ter acesso à melhor tecnologia. Por isso, trabalhamos diariamente para oferecer um catálogo diversificado, atendimento personalizado e entrega ágil em Luanda.
@@ -77,7 +77,7 @@ export default function SobrePage() {
       <section className="py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Pronto para explorar?</h2>
-          <p className="text-gray-600 mb-8">Descubra o nosso catálogo ou entre em contacto — estamos aqui para ajudar.</p>
+          <p className="text-gray-600 mb-8">Veja o nosso catálogo ou fale connosco. Estamos aqui para ajudar.</p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link href="/produtos" className="px-6 py-3 bg-orange-500 text-white rounded-xl font-medium hover:bg-orange-600 transition-colors">
               Ver Produtos

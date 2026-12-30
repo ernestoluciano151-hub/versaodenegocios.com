@@ -58,7 +58,7 @@ export function PWAInstaller() {
   if (!showBanner) return null
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 bg-white border border-gray-200 rounded-2xl shadow-xl p-4 z-50 flex items-start gap-3 animate-in slide-in-from-bottom-4">
+    <div className="fixed bottom-24 md:bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 bg-white border border-gray-200 rounded-2xl shadow-xl p-4 z-50 flex items-start gap-3 animate-in slide-in-from-bottom-4">
       <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center flex-shrink-0">
         <span className="text-white text-lg">⚡</span>
       </div>

@@ -138,7 +138,7 @@ export function ProductFilters({ categories, brands }: Props) {
             onBlur={() => applyFilters(localFilters)}
             className="w-full text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-500"
           />
-          <span className="text-gray-400 text-sm">–</span>
+          <span className="text-gray-400 text-sm">a</span>
           <input
             type="number"
             placeholder="Máx"

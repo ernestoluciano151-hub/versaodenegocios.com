@@ -63,7 +63,7 @@ function wrapEmail(bodyHtml: string, logoUrl: string): string {
         <img src="${logoUrl}" alt="${APP_NAME}" width="48" height="48" style="width:48px;height:48px;border-radius:10px;display:inline-block"/>
         <div style="font-weight:700;font-size:14px;color:#111;margin-top:6px">${APP_NAME}</div>
       </div>
-      <p style="color:#999;font-size:12px;text-align:center">${APP_NAME} — Produtos Eletrónicos</p>
+      <p style="color:#999;font-size:12px;text-align:center">${APP_NAME}, produtos electrónicos em Angola</p>
     </div>
   `
 }
@@ -132,7 +132,7 @@ export async function sendOrderConfirmation(to: string, order: {
   return sendEmail({
     to,
     replyTo: supportEmail,
-    subject: `Pedido #${order.id.slice(-8).toUpperCase()} recebido — ${APP_NAME}`,
+    subject: `Pedido #${order.id.slice(-8).toUpperCase()} recebido | ${APP_NAME}`,
     html: wrapEmail(`
       <h2 style="color:#111">Obrigado, ${order.customerName}!</h2>
       <p>O seu pedido <strong>#${order.id.slice(-8).toUpperCase()}</strong> foi recebido e está a ser processado.</p>
@@ -162,7 +162,7 @@ export async function sendOrderStatusUpdate(to: string, data: {
   return sendEmail({
     to,
     replyTo: supportEmail,
-    subject: `Actualização do pedido #${data.orderId.slice(-8).toUpperCase()} — ${APP_NAME}`,
+    subject: `Actualização do pedido #${data.orderId.slice(-8).toUpperCase()} | ${APP_NAME}`,
     html: wrapEmail(`
       <h2 style="color:#111">Olá, ${data.customerName}!</h2>
       <p>${data.message}</p>
@@ -177,11 +177,11 @@ export async function sendCartAbandonmentEmail(to: string, data: {
   recoverUrl: string
 }) {
   const { logoUrl } = await resolveEmailConfig()
-  const itemsHtml = data.cartItems.map(i => `<li style="margin-bottom:4px">${i.name} — Kz ${i.price.toFixed(2)}</li>`).join('')
+  const itemsHtml = data.cartItems.map(i => `<li style="margin-bottom:4px">${i.name}: Kz ${i.price.toFixed(2)}</li>`).join('')
 
   return sendEmail({
     to,
-    subject: `Esqueceu-se de algo? — ${APP_NAME}`,
+    subject: `Esqueceu-se de algo? | ${APP_NAME}`,
     html: wrapEmail(`
       <h2 style="color:#111">Olá, ${data.customerName}!</h2>
       <p>Deixou alguns artigos no carrinho:</p>
@@ -204,7 +204,7 @@ export async function sendContactEmail(to: string, data: {
   return sendEmail({
     to,
     replyTo: data.email,
-    subject: `[Contacto] ${data.subject?.trim() || 'Nova mensagem'} — ${data.name}`,
+    subject: `[Contacto] ${data.subject?.trim() || 'Nova mensagem'} de ${data.name}`,
     html: wrapEmail(`
       <h2 style="color:#111">Nova mensagem de contacto</h2>
       <p><strong>Nome:</strong> ${data.name}</p>
@@ -225,7 +225,7 @@ export async function sendOrderShippedEmail(to: string, data: {
   return sendEmail({
     to,
     replyTo: supportEmail,
-    subject: `Pedido #${data.orderId.slice(-8).toUpperCase()} enviado — ${APP_NAME}`,
+    subject: `Pedido #${data.orderId.slice(-8).toUpperCase()} enviado | ${APP_NAME}`,
     html: wrapEmail(`
       <h2 style="color:#111">O seu pedido foi enviado! 🚚</h2>
       <p>Olá, ${data.customerName}!</p>
@@ -248,7 +248,7 @@ export async function sendAdminNewOrder(data: {
 
   return sendEmail({
     to: adminEmail,
-    subject: `Novo pedido #${data.orderId.slice(-8).toUpperCase()} — Kz ${data.total.toFixed(2)}`,
+    subject: `Novo pedido #${data.orderId.slice(-8).toUpperCase()}: Kz ${data.total.toFixed(2)}`,
     html: wrapEmail(`
       <h2 style="color:#111">Novo pedido recebido!</h2>
       <p>Cliente: <strong>${data.customerName}</strong></p>
@@ -264,7 +264,7 @@ export async function sendPasswordResetEmail(to: string, data: {
   const { logoUrl } = await resolveEmailConfig()
   return sendEmail({
     to,
-    subject: `Recuperação de palavra-passe — ${APP_NAME}`,
+    subject: `Recuperação de palavra-passe | ${APP_NAME}`,
     html: wrapEmail(`
       <h2 style="color:#111">Recuperar palavra-passe</h2>
       <p>Olá, <strong>${data.customerName}</strong>!</p>

@@ -11,7 +11,7 @@ import { ProductFilters } from './ProductFilters'
 
 export const metadata: Metadata = {
   title: 'Catálogo de Produtos',
-  description: 'Explore o nosso catálogo completo de produtos eletrónicos.',
+  description: 'Explore o nosso catálogo completo de produtos electrónicos.',
 }
 
 interface SearchParams {

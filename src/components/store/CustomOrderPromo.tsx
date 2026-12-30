@@ -28,7 +28,7 @@ export function CustomOrderPromo() {
           </h2>
           <p className="text-sm sm:text-base text-gray-300 mb-6 max-w-xl leading-relaxed">
             Diga-nos que produto quer, envie uma foto ou link de referência, e nós
-            importamos por si — com orçamento personalizado e acompanhamento do
+            tratamos da importação. Recebe um orçamento à sua medida e acompanha o
             pedido do início ao fim.
           </p>
           <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">

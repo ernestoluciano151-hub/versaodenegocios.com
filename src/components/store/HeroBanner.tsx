@@ -65,7 +65,7 @@ export async function HeroBanner() {
                 )}
                 {banner.ctaLabel2 && banner.ctaUrl2 && (
                   <Link href={banner.ctaUrl2}>
-                    <Button size="lg" variant="outline" className="border-gray-600 text-white hover:bg-gray-800 hover:text-white">
+                    <Button size="lg" variant="outline" className="border-gray-600 bg-transparent text-white hover:bg-gray-800 hover:text-white">
                       {banner.ctaLabel2}
                     </Button>
                   </Link>
@@ -93,7 +93,7 @@ export async function HeroBanner() {
                 ao seu alcance
               </h1>
               <p className="text-lg text-gray-400 mb-8 leading-relaxed">
-                Produtos eletrónicos importados directamente da China, EUA, Portugal e Brasil.
+                Produtos electrónicos importados directamente da China, EUA, Portugal e Brasil.
                 Qualidade garantida, preços competitivos, entrega em Luanda.
               </p>
               <div className="flex flex-wrap gap-3">
@@ -103,7 +103,7 @@ export async function HeroBanner() {
                   </Button>
                 </Link>
                 <Link href="/produtos?destaque=true">
-                  <Button size="lg" variant="outline" className="border-gray-600 text-white hover:bg-gray-800 hover:text-white">
+                  <Button size="lg" variant="outline" className="border-gray-600 bg-transparent text-white hover:bg-gray-800 hover:text-white">
                     Ver Promoções
                   </Button>
                 </Link>
@@ -114,7 +114,7 @@ export async function HeroBanner() {
       )}
 
       {/* Trust badges */}
-      <div className="relative border-t border-gray-700/50 bg-gray-800/50">
+      <div className="relative border-t border-gray-700/50 bg-gray-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {TRUST_BADGES.map(({ icon: Icon, title, desc }) => (
