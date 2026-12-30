@@ -157,7 +157,12 @@ export function UsersTab({ users: initial }: Props) {
       if (!res.ok) throw new Error()
       setPwdOpen(false)
       setNewPwd('')
-      showToast('success', 'Palavra-passe redefinida.')
+      if ((await res.json()).self) {
+        // Mudar a palavra-passe fecha todas as sessões, incluindo esta
+        window.location.assign('/admin/login')
+        return
+      }
+      showToast('success', 'Palavra-passe mudada. Esta pessoa tem de voltar a entrar.')
     } catch {
       showToast('error', 'Erro ao redefinir palavra-passe.')
     } finally {

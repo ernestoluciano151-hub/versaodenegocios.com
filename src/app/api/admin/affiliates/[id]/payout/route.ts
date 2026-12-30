@@ -33,7 +33,8 @@ export async function POST(
   const body = await req.json()
   const { amount, method, details, notes } = body
 
-  if (!amount || parseFloat(amount) <= 0) {
+  const parsedAmount = Math.round(Number(amount) * 100) / 100
+  if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
     return NextResponse.json({ error: 'O montante deve ser superior a zero.' }, { status: 400 })
   }
 
@@ -43,17 +44,20 @@ export async function POST(
 
   const affiliate = await prisma.affiliate.findUnique({
     where: { id },
-    select: { id: true, totalPaid: true },
+    select: { id: true },
   })
 
   if (!affiliate) {
     return NextResponse.json({ error: 'Afiliado não encontrado.' }, { status: 404 })
   }
 
-  const parsedAmount = parseFloat(amount)
-
-  const [payout] = await prisma.$transaction([
-    prisma.affiliatePayoutRequest.create({
+  const payout = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.affiliate.updateMany({
+      where: { id, balance: { gte: parsedAmount } },
+      data: { totalPaid: { increment: parsedAmount }, balance: { decrement: parsedAmount } },
+    })
+    if (count === 0) return null
+    return tx.affiliatePayoutRequest.create({
       data: {
         affiliateId: id,
         amount: parsedAmount,
@@ -63,15 +67,12 @@ export async function POST(
         status: 'approved',
         processedAt: new Date(),
       },
-    }),
-    prisma.affiliate.update({
-      where: { id },
-      data: {
-        totalPaid: { increment: parsedAmount },
-        balance: { decrement: parsedAmount },
-      },
-    }),
-  ])
+    })
+  })
+
+  if (!payout) {
+    return NextResponse.json({ error: 'O afiliado não tem saldo suficiente.' }, { status: 400 })
+  }
 
   return NextResponse.json(payout, { status: 201 })
 }

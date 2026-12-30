@@ -305,3 +305,35 @@ export async function sendPasswordResetEmail(to: string, data: {
     `, logoUrl),
   })
 }
+
+const EMAIL_BUTTON = 'display:inline-block;background:#fe6801;color:#111827;padding:12px 28px;border-radius:999px;text-decoration:none;font-weight:600;margin:16px 0'
+
+export async function sendConfirmAccountEmail(to: string, data: { confirmUrl: string }) {
+  const { logoUrl } = await resolveEmailConfig()
+  return sendEmail({
+    to,
+    subject: `Confirme a sua conta | ${APP_NAME}`,
+    html: wrapEmail(`
+      <h2 style="color:#111">Falta um passo</h2>
+      <p>Recebemos um pedido para criar uma conta na ${APP_NAME} com este email.</p>
+      <p>Carregue no botão para confirmar que o email é seu e escolher a palavra-passe. O link vale durante <strong>24 horas</strong>.</p>
+      <a href="${esc(data.confirmUrl)}" style="${EMAIL_BUTTON}">Criar a minha conta</a>
+      <p style="color:#666;font-size:13px">Se não foi você, ignore este email. Nenhuma conta é criada.</p>
+    `, logoUrl),
+  })
+}
+
+export async function sendAccountExistsEmail(to: string, data: { loginUrl: string; recoverUrl: string }) {
+  const { logoUrl } = await resolveEmailConfig()
+  return sendEmail({
+    to,
+    subject: `Já tem conta connosco | ${APP_NAME}`,
+    html: wrapEmail(`
+      <h2 style="color:#111">Já tem conta connosco</h2>
+      <p>Alguém pediu para criar uma conta com este email, mas ele já tem uma. Pode entrar normalmente.</p>
+      <a href="${esc(data.loginUrl)}" style="${EMAIL_BUTTON}">Entrar</a>
+      <p>Não se lembra da palavra-passe? <a href="${esc(data.recoverUrl)}" style="color:#c2410c">Escolha uma nova</a>.</p>
+      <p style="color:#666;font-size:13px">Se não foi você, ignore este email. A sua conta continua igual.</p>
+    `, logoUrl),
+  })
+}

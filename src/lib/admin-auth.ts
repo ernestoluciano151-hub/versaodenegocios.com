@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 import { auth } from '@/lib/auth'
+import { isSessionCurrent } from '@/lib/session-guard'
 import { hasPermission, isSuperRole, type PermissionKey, type PermissionMap } from '@/lib/permissions'
 
 // ── Tipos ─────────────────────────────────────────────────────────────────────
@@ -44,7 +45,7 @@ async function readSession(req?: NextRequest): Promise<AdminSession | null> {
       secureCookie: isProd,
     })
 
-    if (!token) return null
+    if (!token || !(await isSessionCurrent(token))) return null
 
     return {
       user: {

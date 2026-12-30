@@ -9,7 +9,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { error } = await requirePermission('canManageUsers', request)
+  const { error, session } = await requirePermission('canManageUsers', request)
   if (error) return error
 
   try {
@@ -32,7 +32,7 @@ export async function POST(
       select: { id: true, email: true, mustChangePassword: true },
     })
 
-    return NextResponse.json({ success: true, user })
+    return NextResponse.json({ success: true, user, self: session?.user.id === id })
   } catch (err) {
     console.error('POST /api/admin/users/[id]/password error:', err)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

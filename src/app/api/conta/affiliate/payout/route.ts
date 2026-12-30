@@ -11,7 +11,8 @@ export async function POST(req: NextRequest) {
   const body = await req.json()
   const { amount, method, details } = body
 
-  if (!amount || parseFloat(amount) <= 0) {
+  const parsedAmount = Math.round(Number(amount) * 100) / 100
+  if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
     return NextResponse.json({ error: 'O montante deve ser superior a zero.' }, { status: 400 })
   }
 
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
 
   const affiliate = await prisma.affiliate.findUnique({
     where: { customerId: customer.id },
-    select: { id: true, balance: true, status: true },
+    select: { id: true, status: true },
   })
 
   if (!affiliate) {
@@ -35,33 +36,22 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const parsedAmount = parseFloat(amount)
+  // Verifica e desconta o saldo numa só operação: vários pedidos ao mesmo
+  // tempo nunca conseguem levantar mais do que existe.
+  const payout = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.affiliate.updateMany({
+      where: { id: affiliate.id, status: 'active', balance: { gte: parsedAmount } },
+      data: { pendingBalance: { increment: parsedAmount }, balance: { decrement: parsedAmount } },
+    })
+    if (count === 0) return null
+    return tx.affiliatePayoutRequest.create({
+      data: { affiliateId: affiliate.id, amount: parsedAmount, method, details: details ?? null, status: 'pending' },
+    })
+  })
 
-  if (parsedAmount > (affiliate.balance ?? 0)) {
-    return NextResponse.json(
-      { error: 'Saldo insuficiente. O montante solicitado é superior ao saldo disponível.' },
-      { status: 400 }
-    )
+  if (!payout) {
+    return NextResponse.json({ error: 'Saldo insuficiente. Pediu mais do que o saldo disponível.' }, { status: 400 })
   }
-
-  const [payout] = await prisma.$transaction([
-    prisma.affiliatePayoutRequest.create({
-      data: {
-        affiliateId: affiliate.id,
-        amount: parsedAmount,
-        method,
-        details: details ?? null,
-        status: 'pending',
-      },
-    }),
-    prisma.affiliate.update({
-      where: { id: affiliate.id },
-      data: {
-        pendingBalance: { increment: parsedAmount },
-        balance: { decrement: parsedAmount },
-      },
-    }),
-  ])
 
   return NextResponse.json(payout, { status: 201 })
 }

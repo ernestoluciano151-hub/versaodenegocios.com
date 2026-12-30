@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { signIn } from 'next-auth/react'
 import { User, Lock, Bell, Loader2, CheckCircle2, Eye, EyeOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -67,8 +68,12 @@ export default function ContaPerfilPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ currentPassword: pw.current, newPassword: pw.new }),
     })
-    if (res.ok) { flash('Palavra-passe alterada com sucesso!', 'ok'); setPw({ current: '', new: '', confirm: '' }) }
-    else { const d = await res.json(); flash(d.error ?? 'Erro ao alterar palavra-passe.', 'err') }
+    if (res.ok) {
+      // Mudar a palavra-passe fecha todas as sessões, incluindo esta: volta a entrar com a nova
+      const login = profile ? await signIn('customer-credentials', { email: profile.email, password: pw.new, redirect: false }) : null
+      if (!login || login.error) { window.location.assign('/conta/login'); return }
+      flash('Palavra-passe mudada. Os outros aparelhos ficaram sem acesso.', 'ok'); setPw({ current: '', new: '', confirm: '' })
+    } else { const d = await res.json(); flash(d.error ?? 'Erro ao alterar palavra-passe.', 'err') }
     setSavingPw(false)
   }
 

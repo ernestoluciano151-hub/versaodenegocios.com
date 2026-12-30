@@ -95,6 +95,7 @@ export const authConfig: NextAuthConfig = {
         pathname.startsWith('/conta') &&
         !pathname.startsWith('/conta/login') &&
         !pathname.startsWith('/conta/registar') &&
+        !pathname.startsWith('/conta/confirmar') &&
         !pathname.startsWith('/conta/recuperar-password') &&
         !pathname.startsWith('/conta/redefinir-password')
       ) {

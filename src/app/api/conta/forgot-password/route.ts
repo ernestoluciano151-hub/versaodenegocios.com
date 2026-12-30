@@ -5,6 +5,7 @@ import { logError } from '@/lib/logger'
 import crypto from 'crypto'
 import { rateLimit } from '@/lib/rate-limit'
 import { getClientIp } from '@/lib/client-ip'
+import { normalizeEmail } from '@/lib/registration'
 
 const SITE_URL = process.env.NEXTAUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncomerce.com'
 
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Demasiadas tentativas. Tente novamente mais tarde.' }, { status: 429 })
   }
 
-  const { email } = await req.json()
+  const email = normalizeEmail((await req.json()).email)
   if (!email) return NextResponse.json({ error: 'Email obrigatório' }, { status: 400 })
 
   const customer = await prisma.customer.findUnique({ where: { email } })

@@ -1,6 +1,5 @@
 'use client'
 import { useState, Suspense } from 'react'
-import { signIn } from 'next-auth/react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { safePath } from '@/lib/safePath'
@@ -8,39 +7,49 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { AuthShell } from '@/components/store/AuthShell'
-import { PasswordInput } from '@/components/store/PasswordInput'
 import { SocialLoginButtons } from '@/components/store/SocialLoginButtons'
 
 function RegisterForm() {
   const callbackUrl = safePath(useSearchParams().get('callbackUrl'))
-  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirm: '' })
+  const [form, setForm] = useState({ name: '', email: '', phone: '' })
+  const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (form.password !== form.confirm) { setError('As duas palavras-passe não são iguais.'); return }
-    if (form.password.length < 8) { setError('A palavra-passe tem de ter pelo menos 8 caracteres.'); return }
     setLoading(true)
     setError('')
-    const res = await fetch('/api/conta/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: form.name, email: form.email, phone: form.phone, password: form.password }) })
-    if (!res.ok) {
+    try {
+      const res = await fetch('/api/conta/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, next: callbackUrl }),
+      })
       const data = await res.json()
-      setError(data.error ?? 'Erro ao criar conta.')
+      if (!res.ok) throw new Error(data.error)
+      setSent(true)
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : 'Não conseguimos enviar o email. Tente outra vez.')
+    } finally {
       setLoading(false)
-      return
     }
-    // Auto-login after register
-    await signIn('customer-credentials', { email: form.email, password: form.password, redirect: false })
-    // Navegação completa: as páginas guardadas em memória ainda são as de quem não tinha entrado
-    window.location.assign(callbackUrl)
+  }
+
+  if (sent) {
+    return (
+      <AuthShell title="Veja o seu email" subtitle="Falta um passo para criar a conta.">
+        <p className="text-vn-text break-words">
+          Enviámos uma mensagem para <strong>{form.email}</strong>. Abra o link que lá está e escolha a sua palavra-passe. O link vale durante 24 horas.
+        </p>
+        <p className="text-sm text-vn-muted mt-3">Se não a encontrar, procure também no spam.</p>
+        <button type="button" onClick={() => setSent(false)} className="vn-btn-soft w-full mt-6">Corrigir o email ou enviar outra vez</button>
+      </AuthShell>
+    )
   }
 
   return (
-    <>
+    <AuthShell title="Criar conta" subtitle="Acompanhe as suas encomendas e guarde os seus favoritos.">
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && <div role="alert" className="bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-sm px-4 py-3 rounded-2xl">{error}</div>}
         <div>
@@ -55,16 +64,7 @@ function RegisterForm() {
           <Label htmlFor="phone">Telefone (opcional)</Label>
           <Input id="phone" type="tel" autoComplete="tel" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} placeholder="923 000 000" className="mt-1.5" />
         </div>
-        <div>
-          <Label htmlFor="password">Palavra-passe</Label>
-          <PasswordInput id="password" autoComplete="new-password" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} required />
-          <p className="text-sm text-vn-muted mt-1">Pelo menos 8 caracteres.</p>
-        </div>
-        <div>
-          <Label htmlFor="confirm">Repita a palavra-passe</Label>
-          <PasswordInput id="confirm" autoComplete="new-password" value={form.confirm} onChange={e => setForm(f => ({ ...f, confirm: e.target.value }))} required />
-        </div>
-        <Button type="submit" loading={loading} size="lg" className="w-full">Criar conta</Button>
+        <Button type="submit" loading={loading} size="lg" className="w-full">Continuar</Button>
       </form>
 
       <div className="mt-6">
@@ -75,16 +75,14 @@ function RegisterForm() {
         Já tem conta?{' '}
         <Link href="/conta/login" className="font-semibold text-vn-accent hover:underline">Entrar</Link>
       </p>
-    </>
+    </AuthShell>
   )
 }
 
 export default function ContaRegistarPage() {
   return (
-    <AuthShell title="Criar conta" subtitle="Acompanhe as suas encomendas e guarde os seus favoritos.">
-      <Suspense fallback={null}>
-        <RegisterForm />
-      </Suspense>
-    </AuthShell>
+    <Suspense fallback={null}>
+      <RegisterForm />
+    </Suspense>
   )
 }

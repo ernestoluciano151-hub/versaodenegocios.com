@@ -9,6 +9,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 import { auth } from './auth'
 import { prisma } from './prisma'
+import { isSessionCurrent } from './session-guard'
 
 export type CustomerSession = {
   id: string
@@ -31,6 +32,7 @@ async function readCustomerToken(req: NextRequest): Promise<CustomerSession | nu
   })
 
   if (!token || (token.type as string) !== 'customer') return null
+  if (!(await isSessionCurrent(token))) return null
 
   return {
     id: ((token.id ?? token.sub) as string | undefined) ?? '',

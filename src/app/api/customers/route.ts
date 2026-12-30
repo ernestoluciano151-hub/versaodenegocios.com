@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/admin-auth'
 import { hashPassword } from '@/lib/password'
+import { normalizeEmail } from '@/lib/registration'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,7 +35,8 @@ export async function POST(req: NextRequest) {
   const { error } = await requireAdmin(req)
   if (error) return error
 
-  const { name, email, phone, password } = await req.json()
+  const { name, email: rawEmail, phone, password } = await req.json()
+  const email = normalizeEmail(rawEmail)
   if (!name || !email) return NextResponse.json({ error: 'Nome e email obrigatórios.' }, { status: 400 })
 
   const exists = await prisma.customer.findUnique({ where: { email } })

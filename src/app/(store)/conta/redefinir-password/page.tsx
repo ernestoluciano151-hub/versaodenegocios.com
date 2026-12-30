@@ -56,7 +56,7 @@ function RedefinirForm() {
       <div className="text-center" role="status">
         <CircleCheck className="w-12 h-12 mx-auto mb-3 text-emerald-600 dark:text-emerald-400" aria-hidden />
         <p className="font-semibold text-vn-text">Palavra-passe mudada.</p>
-        <p className="text-sm text-vn-muted mt-1">Já pode entrar com a nova.</p>
+        <p className="text-sm text-vn-muted mt-1">Já pode entrar com a nova. Os aparelhos que estavam ligados à conta ficaram sem acesso.</p>
       </div>
     )
   }

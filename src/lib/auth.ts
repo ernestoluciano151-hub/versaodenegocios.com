@@ -7,14 +7,18 @@ import { rateLimit } from '@/lib/rate-limit'
 import { verifyPassword, hashPassword } from '@/lib/password'
 import { loadRolePermissions } from '@/lib/permissions.server'
 import { getClientIp } from '@/lib/client-ip'
+import { isSessionCurrent, passwordStamp } from '@/lib/session-guard'
+import { normalizeEmail } from '@/lib/registration'
+import { logError } from '@/lib/logger'
 
 async function findOrCreateCustomer(profile: { email: string; name?: string | null; image?: string | null }) {
-  let customer = await prisma.customer.findUnique({ where: { email: profile.email } })
+  const email = normalizeEmail(profile.email)
+  let customer = await prisma.customer.findUnique({ where: { email } })
   if (!customer) {
     customer = await prisma.customer.create({
       data: {
-        email: profile.email,
-        name: profile.name ?? profile.email.split('@')[0],
+        email,
+        name: profile.name ?? email.split('@')[0],
         avatar: profile.image ?? null,
         active: true,
       },
@@ -34,14 +38,27 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.role = (user as { role?: string }).role
         token.permissions = (user as { permissions?: unknown }).permissions ?? {}
         token.loginAt = Date.now()
+        token.pwd = (user as { pwd?: string }).pwd
       }
       // OAuth providers — always customer, and ensure we store the DB customer ID
       if (account?.provider && !['admin-credentials', 'customer-credentials'].includes(account.provider)) {
         token.type = 'customer'
-        const email = (user?.email ?? token.email) as string | undefined
+        const email = normalizeEmail(user?.email ?? token.email)
         if (email) {
           const customer = await prisma.customer.findUnique({ where: { email } })
-          if (customer) token.id = customer.id
+          if (customer) {
+            token.id = customer.id
+            token.pwd = passwordStamp(customer.password)
+          }
+        }
+      }
+      // Sessão já aberta: deixa de valer se a palavra-passe mudou ou a conta foi desactivada
+      if (!user) {
+        try {
+          if (!(await isSessionCurrent(token))) return null
+        } catch (err) {
+          // Uma falha momentânea da base de dados não deve pôr toda a gente fora
+          logError(err, 'auth:session-check')
         }
       }
       return token
@@ -52,6 +69,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
       async profile(profile) {
+        if (profile.email_verified === false) throw new Error('Email do Google por confirmar')
         const customer = await findOrCreateCustomer({
           email: profile.email,
           name: profile.name,
@@ -86,14 +104,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         // Migração transparente: re-hash com Argon2id na próxima autenticação bem-sucedida
         if (needsRehash) {
-          const newHash = await hashPassword(credentials.password as string)
-          await prisma.user.update({ where: { id: user.id }, data: { password: newHash } })
+          user.password = await hashPassword(credentials.password as string)
+          await prisma.user.update({ where: { id: user.id }, data: { password: user.password } })
         }
 
         // Carregar permissões do role para incluir no JWT
         const permissions = await loadRolePermissions(user.role)
 
-        return { id: user.id, name: user.name, email: user.email, role: user.role, image: user.avatar, type: 'admin', permissions }
+        return { id: user.id, name: user.name, email: user.email, role: user.role, image: user.avatar, type: 'admin', permissions, pwd: passwordStamp(user.password) }
       },
     }),
 
@@ -113,7 +131,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const rlEmail = rateLimit(`customer-login:email:${credentials.email}`, 10, 15 * 60_000)
         if (!rlIp.allowed || !rlEmail.allowed) return null
 
-        const customer = await prisma.customer.findUnique({ where: { email: credentials.email as string } })
+        const customer = await prisma.customer.findUnique({ where: { email: normalizeEmail(credentials.email) } })
         if (!customer || !customer.active || !customer.password) return null
 
         // Verificação com Argon2id (suporta migração transparente de bcrypt legado)
@@ -122,11 +140,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         // Migração transparente: re-hash com Argon2id na próxima autenticação bem-sucedida
         if (needsRehash) {
-          const newHash = await hashPassword(credentials.password as string)
-          await prisma.customer.update({ where: { id: customer.id }, data: { password: newHash } })
+          customer.password = await hashPassword(credentials.password as string)
+          await prisma.customer.update({ where: { id: customer.id }, data: { password: customer.password } })
         }
 
-        return { id: customer.id, name: customer.name, email: customer.email, image: customer.avatar, type: 'customer' }
+        return { id: customer.id, name: customer.name, email: customer.email, image: customer.avatar, type: 'customer', pwd: passwordStamp(customer.password) }
       },
     }),
   ],
