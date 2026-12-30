@@ -108,14 +108,21 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
           },
         })
       }
-      // Ajustar estatísticas do cliente
-      if (prevOrder.customerId) {
+    }
+
+    // Estatísticas do cliente: o checkout soma-as em TODAS as encomendas, por
+    // isso cancelar desconta sempre (com ou sem stock deduzido) e reactivar
+    // uma encomenda cancelada volta a somar.
+    if (statusChanged && prevOrder.customerId) {
+      if (status === 'cancelled') {
         await tx.customer.update({
           where: { id: prevOrder.customerId },
-          data: {
-            totalSpent: { decrement: prevOrder.total },
-            ordersCount: { decrement: 1 },
-          },
+          data: { totalSpent: { decrement: prevOrder.total }, ordersCount: { decrement: 1 } },
+        })
+      } else if (prevOrder.status === 'cancelled') {
+        await tx.customer.update({
+          where: { id: prevOrder.customerId },
+          data: { totalSpent: { increment: prevOrder.total }, ordersCount: { increment: 1 } },
         })
       }
     }

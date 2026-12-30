@@ -13,10 +13,14 @@ export default async function RelatoriosPage() {
     return { label: d.toLocaleString('pt-AO', { month: 'short', year: '2-digit' }), start: d, nextStart: new Date(d.getFullYear(), d.getMonth() + 1, 1) }
   })
 
+  // Encomendas canceladas não contam como vendas (igual ao Dashboard)
+  const naoCancelada = { status: { not: 'cancelled' as const } }
+
   const [topProducts, topCustomers, categoryRevenue, ordersByMonth] = await Promise.all([
     // Top products by quantity sold
     prisma.orderItem.groupBy({
       by: ['productId'],
+      where: { order: naoCancelada },
       _sum: { quantity: true },
       orderBy: { _sum: { quantity: 'desc' } },
       take: 10,
@@ -29,6 +33,7 @@ export default async function RelatoriosPage() {
     }),
     // Revenue by category — fetch items with product's category, aggregate in memory
     prisma.orderItem.findMany({
+      where: { order: naoCancelada },
       select: {
         price: true, quantity: true,
         product: { select: { category: { select: { name: true } } } },
@@ -37,7 +42,7 @@ export default async function RelatoriosPage() {
     // Orders per month
     Promise.all(months.map(m =>
       prisma.order.aggregate({
-        where: { createdAt: { gte: m.start, lt: m.nextStart } },
+        where: { createdAt: { gte: m.start, lt: m.nextStart }, ...naoCancelada },
         _count: true,
         _sum: { total: true },
       }).then(r => ({ label: m.label, count: r._count, revenue: Number(r._sum.total ?? 0) }))
