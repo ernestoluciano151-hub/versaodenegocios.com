@@ -2,16 +2,23 @@ import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { Pool } from 'pg'
 import bcrypt from 'bcryptjs'
+import { randomBytes } from 'node:crypto'
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL })
 const adapter = new PrismaPg(pool)
 const prisma = new PrismaClient({ adapter } as ConstructorParameters<typeof PrismaClient>[0])
 
+// Senha aleatória, para nenhuma ficar escrita no código (o repositório é público).
+// Só aparece no terminal, uma vez, quando a conta é criada.
+const novaSenha = () => randomBytes(15).toString('base64url')
+
 async function main() {
   console.log('🌱 A iniciar seed...')
 
   // ─── Admin user ───────────────────────────────────────────────────────────
-  const hashedAdminPassword = await bcrypt.hash('admin123', 12)
+  const adminExistente = await prisma.user.findUnique({ where: { email: 'admin@vncommerce.com' } })
+  const adminPassword = novaSenha()
+  const hashedAdminPassword = await bcrypt.hash(adminPassword, 12)
   const admin = await prisma.user.upsert({
     where: { email: 'admin@vncommerce.com' },
     update: {},
@@ -22,10 +29,17 @@ async function main() {
       role: 'SUPER_ADMIN',
     },
   })
-  console.log('✅ Admin criado:', admin.email)
+  if (adminExistente) {
+    console.log('✅ Admin já existia, senha não alterada:', admin.email)
+  } else {
+    console.log('✅ Admin criado:', admin.email)
+    console.log('   Senha (guarda-a agora, não volta a aparecer):', adminPassword)
+  }
 
   // ─── Test customer ────────────────────────────────────────────────────────
-  const hashedCustomerPassword = await bcrypt.hash('cliente123', 12)
+  const customerExistente = await prisma.customer.findUnique({ where: { email: 'cliente@vncommerce.com' } })
+  const customerPassword = novaSenha()
+  const hashedCustomerPassword = await bcrypt.hash(customerPassword, 12)
   const customer = await prisma.customer.upsert({
     where: { email: 'cliente@vncommerce.com' },
     update: {},
@@ -37,7 +51,12 @@ async function main() {
       active: true,
     },
   })
-  console.log('✅ Cliente de teste criado:', customer.email)
+  if (customerExistente) {
+    console.log('✅ Cliente de teste já existia, senha não alterada:', customer.email)
+  } else {
+    console.log('✅ Cliente de teste criado:', customer.email)
+    console.log('   Senha (guarda-a agora, não volta a aparecer):', customerPassword)
+  }
 
   // ─── Payment methods ──────────────────────────────────────────────────────
   await prisma.paymentMethod.upsert({
@@ -841,13 +860,11 @@ async function main() {
 
   // ─── Summary ──────────────────────────────────────────────────────────────
   console.log('\n🎉 Seed concluído com sucesso!')
-  console.log('\n📋 Credenciais de acesso:')
+  console.log('\n📋 Contas (as senhas novas aparecem acima, no momento da criação):')
   console.log('   ─── Admin ──────────────────────')
   console.log('   Email: admin@vncommerce.com')
-  console.log('   Senha: admin123')
   console.log('   ─── Cliente de Teste ───────────')
   console.log('   Email: cliente@vncommerce.com')
-  console.log('   Senha: cliente123')
   console.log('   Nome:  João Silva')
   console.log('   ─── Cupões ─────────────────────')
   console.log('   BEMVINDO10 → 10% off (min. 50.000 AOA)')
