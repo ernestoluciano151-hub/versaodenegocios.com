@@ -51,47 +51,48 @@ export function SearchModal() {
   return (
     <div className="fixed inset-0 z-50">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeSearch} />
-      <div className="relative max-w-2xl mx-auto mt-16 mx-4 sm:mx-auto">
-        <div className="bg-white rounded-xl shadow-2xl overflow-hidden">
+      <div className="relative max-w-2xl mt-16 mx-4 sm:mx-auto">
+        <div className="bg-vn-solid border border-vn-border rounded-3xl shadow-2xl overflow-hidden">
           {/* Input */}
-          <div className="flex items-center gap-3 p-4 border-b border-gray-200">
-            <Search className="w-5 h-5 text-gray-400 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-4 border-b border-vn-border">
+            <Search className="w-5 h-5 text-vn-muted flex-shrink-0" />
             <input
               autoFocus
               type="text"
-              placeholder="Pesquisar produtos, marcas..."
+              placeholder="Pesquisar produtos"
+              aria-label="Pesquisar produtos"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="flex-1 text-gray-900 placeholder:text-gray-400 focus:outline-none text-base"
+              className="flex-1 bg-transparent text-vn-text placeholder:text-vn-muted focus:outline-none text-base"
             />
-            {loading && <Loader2 className="w-4 h-4 text-gray-400 animate-spin" />}
-            <button onClick={closeSearch} className="p-1 rounded hover:bg-gray-100">
+            {loading && <Loader2 className="w-4 h-4 text-vn-muted animate-spin" />}
+            <button onClick={closeSearch} className="p-1 rounded hover:bg-vn-hover text-vn-muted" aria-label="Fechar pesquisa">
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Results */}
           {results.length > 0 && (
-            <ul className="max-h-80 overflow-y-auto divide-y divide-gray-100">
+            <ul className="max-h-80 overflow-y-auto divide-y divide-vn-border">
               {results.map((product) => (
                 <li key={product.id}>
                   <Link
                     href={`/produtos/${product.slug}`}
                     onClick={closeSearch}
-                    className="flex items-center gap-3 p-3 hover:bg-gray-50 transition-colors"
+                    className="flex items-center gap-3 p-3 hover:bg-vn-hover transition-colors"
                   >
-                    <div className="w-12 h-12 relative bg-gray-100 rounded-lg flex-shrink-0 overflow-hidden">
+                    <div className="w-12 h-12 relative bg-white rounded-lg flex-shrink-0 overflow-hidden">
                       <Image
-                        src={product.images[0] ?? '/placeholder-product.jpg'}
+                        src={product.images[0] ?? '/logo-vidro.png'}
                         alt={product.name}
                         fill
                         className="object-contain p-1"
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-400">{product.brand}</p>
-                      <p className="text-sm font-medium text-gray-900 truncate">{product.name}</p>
-                      <p className="text-sm font-bold text-orange-500">
+                      <p className="text-xs text-vn-muted">{product.brand}</p>
+                      <p className="text-sm font-medium text-vn-text truncate">{product.name}</p>
+                      <p className="text-sm font-bold text-vn-text">
                         {formatCurrency(product.salePrice ?? product.price)}
                       </p>
                     </div>
@@ -102,19 +103,19 @@ export function SearchModal() {
           )}
 
           {query.length >= 2 && !loading && results.length === 0 && (
-            <div className="p-6 text-center text-sm text-gray-500">
-              Nenhum produto encontrado para "{query}"
+            <div className="p-6 text-center text-sm text-vn-muted">
+              Não encontrámos &quot;{query}&quot;
             </div>
           )}
 
           {results.length > 0 && (
-            <div className="p-3 border-t border-gray-100">
+            <div className="p-3 border-t border-vn-border">
               <Link
                 href={`/produtos?search=${encodeURIComponent(query)}`}
                 onClick={closeSearch}
-                className="block text-center text-sm text-orange-500 hover:underline"
+                className="block text-center text-sm font-semibold text-vn-accent hover:underline"
               >
-                Ver todos os resultados para "{query}"
+                Ver todos os resultados para &quot;{query}&quot;
               </Link>
             </div>
           )}

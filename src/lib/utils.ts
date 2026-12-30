@@ -10,7 +10,9 @@ export function formatCurrency(amount: number | string, currency = 'AOA') {
   return new Intl.NumberFormat('pt-AO', {
     style: 'currency',
     currency,
-    minimumFractionDigits: 2,
+    // 649 900 Kz em vez de 649 900,00 Kz; os cêntimos só aparecem se existirem
+    minimumFractionDigits: Number.isInteger(num) ? 0 : 2,
+    maximumFractionDigits: 2,
   }).format(num)
 }
 

@@ -2,9 +2,9 @@ export const dynamic = 'force-dynamic'
 
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
-import { ProductCard } from '@/components/store/ProductCard'
+import Link from 'next/link'
+import { ProductGrid } from '@/components/store/ProductGrid'
 import { SearchInput } from './SearchInput'
-import { Search, PackageOpen } from 'lucide-react'
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }): Promise<Metadata> {
   const { q } = await searchParams
@@ -31,48 +31,36 @@ export default async function PesquisaPage({ searchParams }: { searchParams: Pro
             { sku: { contains: query, mode: 'insensitive' } },
           ],
         },
-        include: { category: { select: { name: true, slug: true } } },
         orderBy: { isBestseller: 'desc' },
         take: 48,
       })
     : []
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Search bar */}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
       <div className="max-w-2xl mx-auto mb-10">
-        <h1 className="text-2xl font-bold text-gray-900 mb-4 text-center">Pesquisar Produtos</h1>
-        <SearchInput initialValue={query} />
+        <h1 className="text-3xl font-extrabold tracking-tight text-vn-text mb-5 text-center">O que procura?</h1>
+        <SearchInput key={query} initialValue={query} />
       </div>
 
-      {/* Results */}
-      {query.length >= 2 ? (
-        <>
-          <p className="text-sm text-gray-500 mb-6">
-            {products.length === 0
-              ? `Nenhum resultado para "${query}"`
-              : `${products.length} resultado${products.length !== 1 ? 's' : ''} para "${query}"`}
-          </p>
-
-          {products.length === 0 ? (
-            <div className="text-center py-20">
-              <PackageOpen className="w-16 h-16 text-gray-200 mx-auto mb-4" />
-              <p className="text-gray-400 mb-2">Nenhum produto encontrado.</p>
-              <p className="text-sm text-gray-400">Tente outros termos ou navegue pelas categorias.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product as Parameters<typeof ProductCard>[0]['product']} />
-              ))}
-            </div>
-          )}
-        </>
-      ) : (
-        <div className="text-center py-20">
-          <Search className="w-16 h-16 text-gray-200 mx-auto mb-4" />
-          <p className="text-gray-400">Escreva pelo menos 2 caracteres para pesquisar.</p>
+      {query.length < 2 ? (
+        <p className="text-center text-vn-muted">Escreva o nome ou a marca do produto.</p>
+      ) : products.length === 0 ? (
+        <div className="vn-card max-w-2xl mx-auto px-6 py-14 text-center">
+          <p className="text-lg font-bold text-vn-text mb-1">Não encontrámos &quot;{query}&quot;</p>
+          <p className="text-sm text-vn-muted mb-6">Tente outra palavra. Se não tivermos, podemos encomendar por si.</p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link href="/produtos" className="vn-btn">Ver todos os produtos</Link>
+            <Link href="/conta/encomendas-personalizadas" className="vn-btn-soft">Pedir um produto</Link>
+          </div>
         </div>
+      ) : (
+        <>
+          <p className="text-sm text-vn-muted mb-5">
+            {products.length === 1 ? '1 resultado' : `${products.length} resultados`} para &quot;{query}&quot;
+          </p>
+          <ProductGrid products={products} />
+        </>
       )}
     </div>
   )

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { PRIVATE_PRODUCT_FIELDS } from '@/lib/publicProduct'
 import { requireAdmin } from '@/lib/admin-auth'
 
 export const dynamic = 'force-dynamic'
@@ -7,7 +8,8 @@ export const dynamic = 'force-dynamic'
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const product = await prisma.product.findUnique({
-    where: { id },
+    where: { id, active: true, visibility: 'visible', deletedAt: null },
+    omit: PRIVATE_PRODUCT_FIELDS,
     include: { category: true },
   })
   if (!product) return NextResponse.json({ error: 'Não encontrado' }, { status: 404 })

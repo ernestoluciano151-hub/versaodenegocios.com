@@ -10,10 +10,15 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { SocialLoginButtons } from '@/components/store/SocialLoginButtons'
 
+/** Só aceita caminhos da própria loja, para o endereço de regresso não levar a outro site. */
+function safePath(url: string | null) {
+  return url && /^\/(?![\/\\])/.test(url) ? url : '/conta'
+}
+
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const callbackUrl = searchParams.get('callbackUrl') ?? '/conta'
+  const callbackUrl = safePath(searchParams.get('callbackUrl'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPw, setShowPw] = useState(false)

@@ -35,7 +35,7 @@ export function NewsletterForm() {
   if (status === 'success') {
     return (
       <div className="max-w-md mx-auto text-center">
-        <div className="bg-green-500/20 border border-green-500/30 text-green-300 rounded-lg px-6 py-4">
+        <div className="bg-green-500/20 border border-green-500/30 text-green-300 rounded-2xl px-6 py-4">
           <p className="font-medium">{message}</p>
         </div>
       </div>
@@ -50,14 +50,15 @@ export function NewsletterForm() {
         onChange={(e) => setEmail(e.target.value)}
         placeholder="O seu email"
         required
-        className="flex-1 px-4 py-2.5 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder:text-gray-500 focus:outline-none focus:border-orange-500"
+        aria-label="O seu email"
+        className="sm:flex-1 h-12 flex-shrink-0 sm:flex-shrink px-5 rounded-full bg-white/10 border border-white/20 text-white placeholder:text-gray-400 focus:outline-none focus:border-orange-500"
       />
       <button
         type="submit"
         disabled={status === 'loading'}
-        className="px-6 py-2.5 bg-orange-500 text-white rounded-lg font-medium hover:bg-orange-600 transition-colors disabled:opacity-60"
+        className="vn-btn"
       >
-        {status === 'loading' ? 'A subscrever...' : 'Subscrever'}
+        {status === 'loading' ? 'A enviar...' : 'Quero receber'}
       </button>
       {status === 'error' && (
         <p className="w-full text-sm text-red-400 text-center mt-1">{message}</p>

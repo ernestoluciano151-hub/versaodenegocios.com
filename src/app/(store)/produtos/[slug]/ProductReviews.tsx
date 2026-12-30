@@ -19,7 +19,10 @@ function Stars({ rating, interactive = false, onChange }: { rating: number; inte
       {[1, 2, 3, 4, 5].map((s) => (
         <button
           key={s}
-          type={interactive ? 'button' : undefined}
+          type="button"
+          tabIndex={interactive ? 0 : -1}
+          aria-label={interactive ? `${s} de 5 estrelas` : undefined}
+          aria-hidden={!interactive}
           onClick={() => interactive && onChange?.(s)}
           onMouseEnter={() => interactive && setHovered(s)}
           onMouseLeave={() => interactive && setHovered(0)}
@@ -27,7 +30,7 @@ function Stars({ rating, interactive = false, onChange }: { rating: number; inte
         >
           <Star
             className={`w-5 h-5 transition-colors ${
-              s <= (hovered || rating) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 fill-gray-200'
+              s <= (hovered || rating) ? 'text-amber-500 fill-amber-500' : 'text-vn-border fill-vn-border'
             }`}
           />
         </button>
@@ -52,14 +55,15 @@ export function ProductReviews({ slug }: { slug: string }) {
 
   useEffect(() => {
     fetch(`/api/produtos/${slug}/reviews`)
-      .then(r => r.json())
+      .then(r => (r.ok ? r.json() : Promise.reject()))
       .then(d => { setReviews(d.reviews); setAverage(d.average); setTotal(d.total) })
+      .catch(() => {})
       .finally(() => setLoading(false))
   }, [slug])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (rating === 0) { setError('Selecione uma classificação.'); return }
+    if (rating === 0) { setError('Escolha de 1 a 5 estrelas.'); return }
     setSubmitting(true)
     setError('')
     const res = await fetch(`/api/produtos/${slug}/reviews`, {
@@ -76,21 +80,21 @@ export function ProductReviews({ slug }: { slug: string }) {
   }
 
   return (
-    <section className="mt-12 border-t border-gray-200 pt-10">
-      <div className="flex items-center justify-between mb-6">
+    <section className="mt-14">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Avaliações</h2>
+          <h2 className="vn-title">Avaliações</h2>
           {total > 0 && (
             <div className="flex items-center gap-2 mt-1">
               <Stars rating={Math.round(average)} />
-              <span className="text-sm text-gray-500">{average.toFixed(1)} · {total} avaliação{total !== 1 ? 'ões' : ''}</span>
+              <span className="text-sm text-vn-muted">{average.toFixed(1)} · {total === 1 ? '1 avaliação' : `${total} avaliações`}</span>
             </div>
           )}
         </div>
         {!showForm && (
           <button
             onClick={() => setShowForm(true)}
-            className="px-4 py-2 text-sm font-medium text-orange-500 border border-orange-200 rounded-lg hover:bg-orange-50 transition-colors"
+            className="vn-btn-soft"
           >
             Escrever avaliação
           </button>
@@ -98,53 +102,56 @@ export function ProductReviews({ slug }: { slug: string }) {
       </div>
 
       {success && (
-        <div className="bg-green-50 border border-green-200 text-green-700 rounded-xl p-4 text-sm mb-6">{success}</div>
+        <div className="bg-emerald-500/10 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 rounded-2xl p-4 text-sm mb-6">{success}</div>
       )}
 
       {showForm && (
-        <form onSubmit={handleSubmit} className="bg-gray-50 rounded-xl border border-gray-200 p-6 mb-8 space-y-4">
-          <h3 className="font-semibold text-gray-900">A sua avaliação</h3>
+        <form onSubmit={handleSubmit} className="vn-card p-5 sm:p-6 mb-8 space-y-4">
+          <h3 className="font-semibold text-vn-text">A sua avaliação</h3>
           <div>
-            <p className="text-sm text-gray-600 mb-2">Classificação *</p>
+            <p className="text-sm text-vn-muted mb-2">Quantas estrelas dá?</p>
             <Stars rating={rating} interactive onChange={setRating} />
           </div>
           <div>
             <input
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="vn-input"
               placeholder="Nome (opcional)"
+              aria-label="Nome"
               value={guestName}
               onChange={e => setGuestName(e.target.value)}
             />
           </div>
           <div>
             <input
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="vn-input"
               placeholder="Título (opcional)"
+              aria-label="Título"
               value={title}
               onChange={e => setTitle(e.target.value)}
             />
           </div>
           <div>
             <textarea
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none"
-              placeholder="Partilhe a sua experiência com este produto... *"
+              className="vn-input resize-none"
+              placeholder="O que achou do produto?"
+              aria-label="A sua opinião"
               rows={4}
               value={body}
               onChange={e => setBody(e.target.value)}
               required
             />
           </div>
-          {error && <p className="text-sm text-red-500">{error}</p>}
+          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
           <div className="flex gap-2">
             <button
               type="submit"
               disabled={submitting}
-              className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
+              className="vn-btn"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               Enviar
             </button>
-            <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">
+            <button type="button" onClick={() => setShowForm(false)} className="vn-btn-soft">
               Cancelar
             </button>
           </div>
@@ -153,28 +160,28 @@ export function ProductReviews({ slug }: { slug: string }) {
 
       {loading ? (
         <div className="space-y-4">
-          {[1, 2].map(i => <div key={i} className="h-20 bg-gray-100 rounded-xl animate-pulse" />)}
+          {[1, 2].map(i => <div key={i} className="skeleton h-20 rounded-3xl" />)}
         </div>
       ) : reviews.length === 0 ? (
-        <div className="text-center py-10 text-gray-400">
-          <Star className="w-10 h-10 mx-auto mb-2 text-gray-200" />
-          <p>Ainda não há avaliações. Seja o primeiro!</p>
+        <div className="vn-card text-center px-6 py-10 text-vn-muted">
+          <Star className="w-10 h-10 mx-auto mb-2" aria-hidden />
+          <p>Ainda ninguém avaliou este produto. Já o comprou? Conte como correu.</p>
         </div>
       ) : (
         <div className="space-y-4">
           {reviews.map((r) => (
-            <div key={r.id} className="bg-white rounded-xl border border-gray-200 p-5">
+            <div key={r.id} className="vn-card p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <Stars rating={r.rating} />
-                  {r.title && <p className="font-medium text-gray-900 mt-1">{r.title}</p>}
+                  {r.title && <p className="font-medium text-vn-text mt-1">{r.title}</p>}
                 </div>
-                <div className="text-right text-xs text-gray-400 flex-shrink-0">
+                <div className="text-right text-xs text-vn-muted flex-shrink-0">
                   <p>{r.customer?.name ?? r.guestName ?? 'Anónimo'}</p>
                   <p>{new Date(r.createdAt).toLocaleDateString('pt-PT')}</p>
                 </div>
               </div>
-              <p className="text-sm text-gray-600 mt-2 leading-relaxed">{r.body}</p>
+              <p className="text-sm text-vn-muted mt-2 leading-relaxed">{r.body}</p>
             </div>
           ))}
         </div>

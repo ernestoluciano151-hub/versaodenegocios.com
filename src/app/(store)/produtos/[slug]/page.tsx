@@ -4,18 +4,17 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { formatCurrency, calculateDiscount } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
-import { ProductCard } from '@/components/store/ProductCard'
+import { ProductGrid } from '@/components/store/ProductGrid'
 import { AddToCartSection } from './AddToCartSection'
 import { ProductGallery } from './ProductGallery'
-import { Shield, Truck, Globe, Tag, ChevronRight, Home } from 'lucide-react'
+import { Banknote, ChevronRight, Globe, ShieldCheck, Truck } from 'lucide-react'
 import { ProductReviews } from './ProductReviews'
 import { ProductViewTracker } from '@/components/store/ProductViewTracker'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const product = await prisma.product.findUnique({ where: { slug } })
-  if (!product) return { title: 'Produto não encontrado' }
+  if (!product || !product.active || product.visibility !== 'visible' || product.deletedAt) return { title: 'Produto não encontrado' }
   return {
     title: product.name,
     description: product.description.slice(0, 160),
@@ -34,11 +33,28 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   const related = await prisma.product.findMany({
     where: { active: true, visibility: 'visible', deletedAt: null, categoryId: product.categoryId, id: { not: product.id } },
+    orderBy: [{ stock: 'desc' }, { updatedAt: 'desc' }],
     take: 4,
   })
 
   const discount = product.salePrice ? calculateDiscount(Number(product.price), Number(product.salePrice)) : 0
-  const specs = (product.technicalSpecs as Record<string, string> | null) ?? {}
+  // Ficha técnica: o que foi escrito no admin, mais os campos próprios do produto
+  const specs = Object.entries({
+    Marca: product.brand,
+    Modelo: product.model,
+    Estado: product.condition,
+    Cor: product.color,
+    Capacidade: product.capacity,
+    ...((product.technicalSpecs as Record<string, string> | null) ?? {}),
+    Referência: product.sku,
+  }).filter(([, value]) => value && String(value).trim())
+
+  const facts = [
+    { icon: Truck, text: 'Entrega ao domicílio em Luanda' },
+    { icon: Banknote, text: 'Pague na entrega ou por transferência' },
+    product.warranty && { icon: ShieldCheck, text: `Garantia: ${product.warranty.trim()}${/^\d+$/.test(product.warranty.trim()) ? ' dias' : ''}` },
+    product.originCountry && { icon: Globe, text: `Origem: ${product.originCountry}` },
+  ].filter(Boolean) as { icon: typeof Truck; text: string }[]
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncomerce.com'
   const jsonLd = {
@@ -60,78 +76,50 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-1.5 text-sm text-gray-500 mb-6 flex-wrap">
-        <Link href="/" className="flex items-center gap-1 hover:text-orange-500 transition-colors">
-          <Home className="w-3.5 h-3.5" />
-          Início
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5 text-gray-300" />
-        <Link href="/produtos" className="hover:text-orange-500 transition-colors">Produtos</Link>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <ProductViewTracker
+        contentId={product.slug}
+        name={product.name}
+        category={product.category?.name ?? null}
+        value={Number(product.salePrice ?? product.price)}
+      />
+
+      <nav className="flex items-center gap-1.5 text-sm text-vn-muted mb-5 whitespace-nowrap" aria-label="Está em">
+        <Link href="/" className="hover:text-vn-accent">Início</Link>
+        <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" aria-hidden />
         {product.category && (
           <>
-            <ChevronRight className="w-3.5 h-3.5 text-gray-300" />
-            <Link href={`/categoria/${product.category.slug}`} className="hover:text-orange-500 transition-colors">
-              {product.category.name}
-            </Link>
+            <Link href={`/categoria/${product.category.slug}`} className="hover:text-vn-accent">{product.category.name}</Link>
+            <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" aria-hidden />
           </>
         )}
-        <ChevronRight className="w-3.5 h-3.5 text-gray-300" />
-        <span className="text-gray-900 font-medium truncate max-w-[200px]">{product.name}</span>
+        <span className="font-semibold text-vn-text truncate">{product.name}</span>
       </nav>
 
-      <div className="lg:grid lg:grid-cols-2 lg:gap-12">
-        {/* Images */}
-        <div className="mb-8 lg:mb-0 relative">
-          {discount > 0 && (
-            <div className="absolute top-4 left-4 z-10">
-              <Badge variant="destructive" className="text-sm px-3 py-1">-{discount}%</Badge>
-            </div>
-          )}
+      <div className="lg:grid lg:grid-cols-2 lg:gap-12 lg:items-start">
+        <div className="mb-7 lg:mb-0 lg:sticky lg:top-24">
           <ProductGallery images={product.images} name={product.name} />
         </div>
 
-        {/* Info */}
         <div>
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            {product.category && <Badge variant="secondary">{product.category.name}</Badge>}
-            {product.isNew && <Badge variant="success">Novo</Badge>}
-            {product.isBestseller && <Badge variant="default">Mais Vendido</Badge>}
-            {product.stock === 0 && <Badge variant="destructive">Esgotado</Badge>}
-            {product.stock > 0 && product.stock <= product.minStock && (
-              <Badge variant="warning">Últimas unidades</Badge>
+          <p className="text-sm font-semibold text-vn-muted">{product.brand}</p>
+          <h1 className="mt-1 text-2xl md:text-4xl font-extrabold tracking-tight leading-tight text-vn-text text-balance">{product.name}</h1>
+
+          <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <p className="text-3xl md:text-4xl font-bold text-vn-text">{formatCurrency(Number(product.salePrice ?? product.price))}</p>
+            {discount > 0 && (
+              <p className="flex items-center gap-2 text-lg text-vn-muted">
+                <span className="line-through">{formatCurrency(Number(product.price))}</span>
+                <span className="rounded-full bg-orange-500 text-vn-ink text-sm font-bold px-3 py-0.5">-{discount}%</span>
+              </p>
             )}
           </div>
 
-          <p className="text-sm text-gray-400 uppercase tracking-wide mb-1">{product.brand}</p>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">{product.name}</h1>
+          <p className={`mt-3 mb-6 text-sm font-semibold ${product.stock > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+            {product.stock <= 0 ? 'Esgotado' : product.stock === 1 ? 'Em stock, resta 1' : product.stock <= 3 ? `Em stock, restam ${product.stock}` : 'Em stock'}
+          </p>
 
-          {/* Price */}
-          <div className="flex items-end gap-3 mb-6">
-            {product.salePrice ? (
-              <>
-                <p className="text-3xl font-bold text-orange-500">{formatCurrency(Number(product.salePrice))}</p>
-                <p className="text-lg text-gray-400 line-through">{formatCurrency(Number(product.price))}</p>
-                <Badge variant="destructive">Poupa {formatCurrency(Number(product.price) - Number(product.salePrice))}</Badge>
-              </>
-            ) : (
-              <p className="text-3xl font-bold text-gray-900">{formatCurrency(Number(product.price))}</p>
-            )}
-          </div>
-
-          {/* SKU */}
-          <p className="text-xs text-gray-400 mb-4">SKU: {product.sku} {product.internalCode && `· Ref: ${product.internalCode}`}</p>
-
-          <ProductViewTracker
-            contentId={product.slug}
-            name={product.name}
-            category={product.category?.name ?? null}
-            value={Number(product.salePrice ?? product.price)}
-          />
-
-          {/* Add to cart */}
           <AddToCartSection product={{
             id: product.id,
             name: product.name,
@@ -143,71 +131,43 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             stock: product.stock,
           }} />
 
-          {/* Details */}
-          <div className="grid grid-cols-2 gap-3 mt-6">
-            {[
-              { icon: Globe, label: 'Origem', value: product.originCountry },
-              { icon: Shield, label: 'Garantia', value: product.warranty ?? 'Consultar' },
-              { icon: Truck, label: 'Entrega', value: 'Luanda' },
-              { icon: Tag, label: 'SKU', value: product.sku },
-            ].map(({ icon: Icon, label, value }) => (
-              <div key={label} className="flex items-start gap-2 p-3 bg-gray-50 rounded-lg">
-                <Icon className="w-4 h-4 text-orange-500 mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="text-xs text-gray-400">{label}</p>
-                  <p className="text-sm font-medium text-gray-700">{value}</p>
-                </div>
+          <ul className="mt-6 pt-6 border-t border-vn-border grid sm:grid-cols-2 gap-x-6 gap-y-3.5">
+            {facts.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-3 text-sm text-vn-text">
+                <Icon className="w-5 h-5 flex-shrink-0 text-vn-accent" aria-hidden />
+                {text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="mt-14 grid lg:grid-cols-2 gap-10 lg:gap-12">
+        <section>
+          <h2 className="vn-title mb-4">Descrição</h2>
+          <p className="text-vn-text leading-relaxed whitespace-pre-wrap break-words max-w-prose">{product.description}</p>
+        </section>
+
+        <section>
+          <h2 className="vn-title mb-4">Ficha técnica</h2>
+          <dl className="vn-card px-5 py-1 divide-y divide-vn-border">
+            {specs.map(([key, value]) => (
+              <div key={key} className="flex justify-between gap-6 py-3 text-sm">
+                <dt className="text-vn-muted first-letter:uppercase">{key}</dt>
+                <dd className="font-semibold text-vn-text text-right break-words min-w-0">{String(value)}</dd>
               </div>
             ))}
-          </div>
-        </div>
+          </dl>
+        </section>
       </div>
 
-      {/* Description + Specs */}
-      <div className="mt-12 grid md:grid-cols-2 gap-8">
-        <div>
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Descrição</h2>
-          <div className="prose prose-sm text-gray-600 max-w-none whitespace-pre-wrap">{product.description}</div>
-        </div>
-
-        {Object.keys(specs).length > 0 && (
-          <div>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Especificações Técnicas</h2>
-            <div className="border border-gray-200 rounded-xl overflow-hidden">
-              {Object.entries(specs).map(([key, val], i) => (
-                <div key={key} className={`flex ${i % 2 === 0 ? 'bg-gray-50' : 'bg-white'}`}>
-                  <span className="w-1/2 px-4 py-2.5 text-sm font-medium text-gray-700 border-r border-gray-200">{key}</span>
-                  <span className="w-1/2 px-4 py-2.5 text-sm text-gray-600">{val}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Related */}
-      {/* Reviews */}
       <ProductReviews slug={slug} />
 
       {related.length > 0 && (
-        <div className="mt-12">
-          <h2 className="text-xl font-bold text-gray-900 mb-6">Produtos Relacionados</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {related.map((p) => (
-              <ProductCard
-                key={p.id}
-                id={p.id}
-                name={p.name}
-                slug={p.slug}
-                brand={p.brand}
-                price={Number(p.price)}
-                salePrice={p.salePrice ? Number(p.salePrice) : null}
-                images={p.images}
-                stock={p.stock}
-              />
-            ))}
-          </div>
-        </div>
+        <section className="mt-14">
+          <h2 className="vn-title mb-5">Também lhe pode interessar</h2>
+          <ProductGrid products={related} />
+        </section>
       )}
     </div>
   )

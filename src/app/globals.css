@@ -28,6 +28,7 @@
   --foreground: #171717;
   --brand: #fe6801;
   --brand-dark: #ea580c;
+  --brand-hover: #ff8126;
 
   --vn-bg: #f9f9ff;
   --vn-solid: #ffffff;
@@ -76,6 +77,46 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* ─── Peças comuns da loja ───────────────────────────────────────────────────── */
+@layer components {
+  .vn-card {
+    background: var(--vn-solid);
+    border: 1px solid var(--vn-border);
+    border-radius: 1.5rem;
+  }
+  .vn-btn,
+  .vn-btn-soft {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.625rem 1.5rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .vn-btn { background: var(--brand); color: #111827; }
+  .vn-btn:hover { background: var(--brand-hover); }
+  .vn-btn-soft { background: var(--vn-solid); color: var(--vn-text); border: 1px solid var(--vn-border); }
+  .vn-btn-soft:hover { border-color: var(--brand); color: var(--vn-accent); }
+  .vn-btn:disabled,
+  .vn-btn-soft:disabled { opacity: 0.45; cursor: not-allowed; }
+  .vn-input {
+    width: 100%;
+    background: var(--vn-solid);
+    color: var(--vn-text);
+    border: 1px solid var(--vn-border);
+    border-radius: 1rem;
+    padding: 0.625rem 0.875rem;
+    font-size: 1rem;
+  }
+  .vn-input::placeholder { color: var(--vn-muted); opacity: 0.8; }
+  .vn-input:focus { outline: 2px solid var(--brand); outline-offset: 0; }
+  .vn-title { font-size: 1.5rem; line-height: 2rem; font-weight: 800; letter-spacing: -0.01em; color: var(--vn-text); }
 }
 
 /* Fundo da loja, com brilho laranja suave. São gradientes e não desfoques,
@@ -128,7 +169,6 @@ a, button, [role="button"] {
 :focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 /* ─── CLS prevention ─────────────────────────────────────────────────────────── */
@@ -184,7 +224,7 @@ img[width][height] {
   100% { background-position:  200% 0; }
 }
 .skeleton {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background: linear-gradient(90deg, var(--vn-hover) 25%, var(--vn-border) 50%, var(--vn-hover) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }

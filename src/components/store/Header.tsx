@@ -7,6 +7,7 @@ import { memo, useEffect, useState } from 'react'
 import { useMounted } from '@/lib/useMounted'
 import { useCartStore } from '@/store/cart'
 import { useUIStore } from '@/store/ui'
+import { useWishlistStore } from '@/store/wishlist'
 import { Logo } from './Logo'
 import { ThemeToggle } from './ThemeToggle'
 import { SECTION_LINKS, isActive, type NavLink } from './navLinks'
@@ -52,7 +53,10 @@ export const Header = memo(function Header() {
     fetch('/api/auth/session')
       .then((r) => (r.ok ? r.json() : null))
       .then((s: { user?: { type?: string } } | null) => {
-        if (!cancelled) setSignedIn(s?.user?.type === 'customer')
+        if (cancelled) return
+        const customer = s?.user?.type === 'customer'
+        setSignedIn(customer)
+        useWishlistStore.getState().sync(customer)
       })
       .catch(() => {})
     return () => {

@@ -15,13 +15,13 @@ const ITEMS = [
   { href: '/conta', label: 'Conta', icon: User },
 ]
 
-/** Barra inferior do telemóvel. Não aparece no pagamento, para não distrair nem tapar botões. */
+/** Barra inferior do telemóvel. Não aparece no pagamento nem na página de produto, que tem a sua barra de compra. */
 export function BottomNav() {
   const pathname = usePathname()
   const { getItemCount } = useCartStore()
   const mounted = useMounted()
 
-  if (isActive(pathname, '/checkout') || isActive(pathname, '/pagamento')) return null
+  if (isActive(pathname, '/checkout') || isActive(pathname, '/pagamento') || pathname.startsWith('/produtos/')) return null
   const itemCount = mounted ? getItemCount() : 0
 
   return (

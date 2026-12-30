@@ -1,108 +1,34 @@
-// VN Commerce Service Worker v1.0
+// VN Commerce Service Worker v2.0
 
-const CACHE_VERSION = 'vn-commerce-v1'
-const STATIC_CACHE = `${CACHE_VERSION}-static`
-const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`
-const IMAGE_CACHE = `${CACHE_VERSION}-images`
+const STATIC_CACHE = 'vn-commerce-v2-static'
+const OFFLINE_URL = '/offline.html'
 
-// Assets to cache on install
-const STATIC_ASSETS = [
-  '/',
-  '/produtos',
-  '/offline',
-  '/manifest.json',
-]
-
-// ─── Install ──────────────────────────────────────────────────────────────────
+// ─── Instalar ─────────────────────────────────────────────────────────────────
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => cache.addAll(STATIC_ASSETS))
-  )
+  event.waitUntil(caches.open(STATIC_CACHE).then((cache) => cache.addAll([OFFLINE_URL, '/icons/icon-192x192.png'])))
   self.skipWaiting()
 })
 
-// ─── Activate ─────────────────────────────────────────────────────────────────
+// ─── Activar: apaga o que ficou de versões antigas ────────────────────────────
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((k) => k.startsWith('vn-commerce-') && k !== STATIC_CACHE && k !== DYNAMIC_CACHE && k !== IMAGE_CACHE)
-          .map((k) => caches.delete(k))
-      )
+      Promise.all(keys.filter((k) => k.startsWith('vn-commerce-') && k !== STATIC_CACHE).map((k) => caches.delete(k)))
     )
   )
   self.clients.claim()
 })
 
-// ─── Fetch ────────────────────────────────────────────────────────────────────
+// ─── Pedidos ──────────────────────────────────────────────────────────────────
+// Só trata da abertura de páginas: vai sempre à internet e, sem ligação, mostra
+// a página de aviso. Preços, stock, carrinho e conta nunca ficam guardados aqui,
+// para o cliente não ver dados antigos.
 
 self.addEventListener('fetch', (event) => {
-  const { request } = event
-  const url = new URL(request.url)
-
-  // Skip non-GET and chrome-extension requests
-  if (request.method !== 'GET' || url.protocol === 'chrome-extension:') return
-
-  // API calls — network first, no cache
-  if (url.pathname.startsWith('/api/')) {
-    event.respondWith(
-      fetch(request).catch(() => new Response(JSON.stringify({ error: 'offline' }), {
-        status: 503,
-        headers: { 'Content-Type': 'application/json' },
-      }))
-    )
-    return
-  }
-
-  // Images — cache first
-  if (request.destination === 'image' || url.pathname.match(/\.(png|jpg|jpeg|gif|webp|svg|ico)$/)) {
-    event.respondWith(
-      caches.open(IMAGE_CACHE).then((cache) =>
-        cache.match(request).then((cached) => {
-          if (cached) return cached
-          return fetch(request).then((response) => {
-            if (response.ok) cache.put(request, response.clone())
-            return response
-          }).catch(() => cached ?? new Response('', { status: 404 }))
-        })
-      )
-    )
-    return
-  }
-
-  // Navigation — network first with offline fallback
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            caches.open(DYNAMIC_CACHE).then((c) => c.put(request, response.clone()))
-          }
-          return response
-        })
-        .catch(() =>
-          caches.match(request)
-            .then((cached) => cached ?? caches.match('/offline'))
-        )
-    )
-    return
-  }
-
-  // Static assets — stale while revalidate
-  event.respondWith(
-    caches.open(DYNAMIC_CACHE).then((cache) =>
-      cache.match(request).then((cached) => {
-        const fetchPromise = fetch(request).then((response) => {
-          if (response.ok) cache.put(request, response.clone())
-          return response
-        })
-        return cached ?? fetchPromise
-      })
-    )
-  )
+  if (event.request.mode !== 'navigate') return
+  event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE_URL)))
 })
 
 // ─── Push Notifications ───────────────────────────────────────────────────────

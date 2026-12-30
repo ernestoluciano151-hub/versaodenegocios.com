@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { ShoppingCart, Heart, Zap, Minus, Plus } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { useRouter } from 'next/navigation'
+import { ShoppingCart, Minus, Plus } from 'lucide-react'
+import { WishlistButton } from '@/components/store/WishlistButton'
 import { useCartStore } from '@/store/cart'
 import { useUIStore } from '@/store/ui'
+import { formatCurrency } from '@/lib/utils'
 import { track, CURRENCY } from '@/lib/metaPixel'
 
 interface Product {
@@ -22,15 +24,19 @@ export function AddToCartSection({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1)
   const { addItem } = useCartStore()
   const { openCart } = useUIStore()
+  const router = useRouter()
 
-  function handleAddToCart() {
+  const inStock = product.stock > 0
+  const unitPrice = product.salePrice ?? product.price
+
+  function add() {
     addItem({
       id: product.id,
       productId: product.id,
       name: product.name,
       brand: product.brand,
       slug: product.slug,
-      image: product.images[0] ?? '/placeholder-product.jpg',
+      image: product.images[0] ?? '/logo-vidro.png',
       price: product.price,
       salePrice: product.salePrice,
       quantity,
@@ -41,59 +47,84 @@ export function AddToCartSection({ product }: { product: Product }) {
       content_type: 'product',
       content_name: product.name,
       contents: [{ id: product.slug, quantity }],
-      value: (product.salePrice ?? product.price) * quantity,
+      value: unitPrice * quantity,
       currency: CURRENCY,
     })
+  }
+
+  function handleAddToCart() {
+    add()
     openCart()
   }
 
+  // O InitiateCheckout é registado ao chegar a /checkout, por isso aqui só
+  // conta como adicionado ao carrinho.
   function handleBuyNow() {
-    // Dispara AddToCart aqui; InitiateCheckout dispara ao chegar a /checkout
-    // (mesma lógica que cobre quem passou pelo carrinho normal) — assim
-    // evitamos disparar InitiateCheckout duas vezes para este fluxo.
-    handleAddToCart()
-    window.location.href = '/checkout'
+    add()
+    router.push('/checkout')
   }
 
-  const inStock = product.stock > 0
-
   return (
-    <div className="space-y-3">
-      {/* Quantity */}
-      <div className="flex items-center gap-3">
-        <span className="text-sm text-gray-500">Quantidade:</span>
-        <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
-          <button
-            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            className="w-9 h-9 flex items-center justify-center hover:bg-gray-100 transition-colors"
-          >
-            <Minus className="w-3 h-3" />
-          </button>
-          <span className="w-10 text-center text-sm font-medium">{quantity}</span>
-          <button
-            onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-            disabled={!inStock}
-            className="w-9 h-9 flex items-center justify-center hover:bg-gray-100 transition-colors disabled:opacity-40"
-          >
-            <Plus className="w-3 h-3" />
-          </button>
+    <>
+      {inStock ? (
+        <div className="flex items-center gap-3 mb-5">
+          <span className="text-sm font-semibold text-vn-text">Quantidade</span>
+          <div className="flex items-center rounded-full border border-vn-border bg-vn-solid text-vn-text">
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              disabled={quantity <= 1}
+              className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-vn-hover disabled:opacity-40"
+              aria-label="Menos um"
+            >
+              <Minus className="w-4 h-4" aria-hidden />
+            </button>
+            <span className="w-8 text-center font-bold" aria-live="polite">{quantity}</span>
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
+              disabled={quantity >= product.stock}
+              className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-vn-hover disabled:opacity-40"
+              aria-label="Mais um"
+            >
+              <Plus className="w-4 h-4" aria-hidden />
+            </button>
+          </div>
         </div>
-        <span className="text-xs text-gray-400">{product.stock} em stock</span>
+      ) : (
+        <p className="mb-5 text-sm text-vn-muted">Este produto esgotou. Guarde-o nos favoritos ou peça-nos para o encomendar.</p>
+      )}
+
+      <div className="hidden md:flex flex-wrap gap-3">
+        <button type="button" onClick={handleBuyNow} disabled={!inStock} className="vn-btn flex-1 whitespace-nowrap">
+          Comprar agora
+        </button>
+        <button type="button" onClick={handleAddToCart} disabled={!inStock} className="vn-btn-soft flex-1 whitespace-nowrap">
+          <ShoppingCart className="w-4 h-4" aria-hidden /> Adicionar ao carrinho
+        </button>
       </div>
 
-      {/* Buttons */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <Button onClick={handleBuyNow} disabled={!inStock} size="lg" className="flex-1 gap-2">
-          <Zap className="w-4 h-4" /> Comprar Agora
-        </Button>
-        <Button onClick={handleAddToCart} disabled={!inStock} variant="outline" size="lg" className="flex-1 gap-2">
-          <ShoppingCart className="w-4 h-4" /> Adicionar ao Carrinho
-        </Button>
-      </div>
+      <WishlistButton
+        productId={product.id}
+        withLabel
+        className="mt-3 inline-flex items-center gap-2 py-2 text-sm font-semibold text-vn-muted hover:text-vn-accent"
+      />
 
-      <Button variant="ghost" size="sm" className="gap-2 text-gray-500">
-        <Heart className="w-4 h-4" /> Adicionar aos Favoritos
-      </Button>
-    </div>
+      {/* Telemóvel: a compra fica sempre à mão, no lugar da barra de navegação */}
+      <div className="md:hidden fixed inset-x-3 bottom-3 z-30 vn-glass rounded-full p-1.5 flex gap-2 mb-[env(safe-area-inset-bottom)]">
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          disabled={!inStock}
+          className="vn-btn-soft w-14 flex-shrink-0 px-0"
+          aria-label="Adicionar ao carrinho"
+        >
+          <ShoppingCart className="w-5 h-5" aria-hidden />
+        </button>
+        <button type="button" onClick={handleBuyNow} disabled={!inStock} className="vn-btn flex-1 px-3 whitespace-nowrap">
+          {inStock ? `Comprar agora · ${formatCurrency(unitPrice * quantity)}` : 'Esgotado'}
+        </button>
+      </div>
+    </>
   )
 }

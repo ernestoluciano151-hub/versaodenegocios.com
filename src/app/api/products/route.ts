@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
 import { prisma } from '@/lib/prisma'
+import { PRIVATE_PRODUCT_FIELDS } from '@/lib/publicProduct'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const w = where as any
   const [products, total] = await Promise.all([
-    prisma.product.findMany({ where: w, include: { category: { select: { name: true, slug: true } } }, orderBy: { createdAt: 'desc' }, skip, take: limit }),
+    prisma.product.findMany({ where: w, omit: PRIVATE_PRODUCT_FIELDS, include: { category: { select: { name: true, slug: true } } }, orderBy: { createdAt: 'desc' }, skip, take: limit }),
     prisma.product.count({ where: w }),
   ])
 
