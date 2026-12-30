@@ -100,19 +100,19 @@ export function CampaignManager({ initialCampaigns }: { initialCampaigns: Campai
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-      <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-        <h2 className="font-semibold text-gray-900">Campanhas de Email</h2>
+    <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+      <div className="px-5 py-4 border-b border-vn-border flex items-center justify-between">
+        <h2 className="font-semibold text-vn-text">Campanhas de Email</h2>
         <Button size="sm" onClick={openNew} className="gap-1">
           <Plus className="w-4 h-4" /> Nova Campanha
         </Button>
       </div>
 
       {showForm && (
-        <div className="p-5 border-b border-gray-100 bg-gray-50">
+        <div className="p-5 border-b border-vn-border bg-vn-hover">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-medium text-gray-900">{editId ? 'Editar Campanha' : 'Nova Campanha'}</h3>
-            <button onClick={cancelForm}><X className="w-4 h-4 text-gray-400" /></button>
+            <h3 className="font-medium text-vn-text">{editId ? 'Editar Campanha' : 'Nova Campanha'}</h3>
+            <button onClick={cancelForm}><X className="w-4 h-4 text-vn-muted" /></button>
           </div>
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
@@ -143,11 +143,11 @@ export function CampaignManager({ initialCampaigns }: { initialCampaigns: Campai
               />
             </div>
             <div>
-              <Label>Agendado para <span className="text-gray-400 font-normal">(opcional)</span></Label>
+              <Label>Agendado para <span className="text-vn-muted font-normal">(opcional)</span></Label>
               <Input type="datetime-local" value={form.scheduledAt} onChange={e => setForm(f => ({ ...f, scheduledAt: e.target.value }))} />
             </div>
           </div>
-          {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
+          {error && <p className="text-sm text-red-700 dark:text-red-300 mt-2">{error}</p>}
           <div className="flex gap-2 mt-4">
             <Button onClick={handleSave} disabled={saving}>
               {saving && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}
@@ -159,32 +159,32 @@ export function CampaignManager({ initialCampaigns }: { initialCampaigns: Campai
       )}
 
       {campaigns.length === 0 ? (
-        <p className="px-5 py-8 text-sm text-gray-400">Nenhuma campanha criada.</p>
+        <p className="px-5 py-8 text-sm text-vn-muted">Nenhuma campanha criada.</p>
       ) : (
-        <ul className="divide-y divide-gray-100">
+        <ul className="divide-y divide-vn-border">
           {campaigns.map((c) => (
             <li key={c.id} className="px-5 py-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-gray-900 truncate">{c.name}</p>
-                  <p className="text-xs text-gray-400 mt-0.5 truncate">{c.subject}</p>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="font-medium text-vn-text truncate">{c.name}</p>
+                  <p className="text-xs text-vn-muted mt-0.5 truncate">{c.subject}</p>
+                  <p className="text-xs text-vn-muted mt-1">
                     {c.sentAt ? `Enviado: ${new Date(c.sentAt).toLocaleDateString('pt-AO')}` : c.scheduledAt ? `Agendado: ${new Date(c.scheduledAt).toLocaleDateString('pt-AO')}` : new Date(c.createdAt).toLocaleDateString('pt-AO')}
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <Badge variant={STATUS_VARIANTS[c.status]}>{STATUS_LABELS[c.status]}</Badge>
-                  {c.recipientCount > 0 && <span className="text-xs text-gray-400">{c.recipientCount} dest.</span>}
+                  {c.recipientCount > 0 && <span className="text-xs text-vn-muted">{c.recipientCount} dest.</span>}
                   <div className="flex items-center gap-1">
-                    <button onClick={() => openEdit(c)} className="p-1.5 rounded hover:bg-gray-100 text-gray-500" title="Editar">
+                    <button onClick={() => openEdit(c)} className="p-1.5 rounded hover:bg-vn-hover text-vn-muted" title="Editar">
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
                     {c.status !== 'sent' && (
-                      <button onClick={() => sendNow(c)} disabled={sendingId === c.id} className="p-1.5 rounded hover:bg-orange-50 text-orange-500" title="Enviar agora">
+                      <button onClick={() => sendNow(c)} disabled={sendingId === c.id} className="p-1.5 rounded hover:bg-orange-500/10 text-vn-accent" title="Enviar agora">
                         {sendingId === c.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                       </button>
                     )}
-                    <button onClick={() => deleteCampaign(c.id)} disabled={deletingId === c.id} className="p-1.5 rounded hover:bg-red-50 text-red-400" title="Eliminar">
+                    <button onClick={() => deleteCampaign(c.id)} disabled={deletingId === c.id} className="p-1.5 rounded hover:bg-red-500/10 text-red-400" title="Eliminar">
                       {deletingId === c.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                     </button>
                   </div>

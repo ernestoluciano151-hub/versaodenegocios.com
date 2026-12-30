@@ -13,10 +13,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Settings2, ChevronUp, ChevronDown, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
 
 const STATUS_BADGE: Record<string, string> = {
-  active: 'bg-green-100 text-green-700',
-  inactive: 'bg-red-100 text-red-700',
-  maintenance: 'bg-orange-100 text-orange-700',
-  coming_soon: 'bg-yellow-100 text-yellow-700',
+  active: 'bg-green-500/15 text-green-700 dark:text-green-300',
+  inactive: 'bg-red-500/15 text-red-700 dark:text-red-300',
+  maintenance: 'bg-orange-500/15 text-vn-accent',
+  coming_soon: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300',
 }
 const STATUS_LABELS: Record<string, string> = {
   active: 'Activo',
@@ -111,26 +111,26 @@ export function PaymentsTab({ paymentMethods: initial }: Props) {
   return (
     <div className="max-w-3xl space-y-4">
       {toast && (
-        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-500/10 text-green-700 dark:text-green-300 border border-green-500/30' : 'bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30'}`}>
           {toast.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
           {toast.message}
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <h2 className="font-semibold text-gray-900">Métodos de Pagamento</h2>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+        <div className="px-5 py-4 border-b border-vn-border">
+          <h2 className="font-semibold text-vn-text">Métodos de Pagamento</h2>
         </div>
-        <div className="divide-y divide-gray-100">
+        <div className="divide-y divide-vn-border">
           {methods.map((m, idx) => (
             <div key={m.id} className="px-5 py-4 flex items-center gap-4">
               <div className="flex flex-col gap-0.5">
-                <button onClick={() => moveOrder(m.id, 'up')} disabled={idx === 0} className="text-gray-300 hover:text-gray-600 disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
-                <button onClick={() => moveOrder(m.id, 'down')} disabled={idx === methods.length - 1} className="text-gray-300 hover:text-gray-600 disabled:opacity-30"><ChevronDown className="w-4 h-4" /></button>
+                <button onClick={() => moveOrder(m.id, 'up')} disabled={idx === 0} className="text-vn-muted/40 hover:text-vn-muted disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
+                <button onClick={() => moveOrder(m.id, 'down')} disabled={idx === methods.length - 1} className="text-vn-muted/40 hover:text-vn-muted disabled:opacity-30"><ChevronDown className="w-4 h-4" /></button>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-gray-900 text-sm">{m.name}</p>
-                <p className="text-xs text-gray-400 font-mono">{m.type}</p>
+                <p className="font-medium text-vn-text text-sm">{m.name}</p>
+                <p className="text-xs text-vn-muted font-mono">{m.type}</p>
               </div>
               <Select value={m.status} onValueChange={(v) => patchMethod(m.id, { status: v })}>
                 <SelectTrigger className="w-36 h-8 text-xs">
@@ -142,7 +142,7 @@ export function PaymentsTab({ paymentMethods: initial }: Props) {
                   ))}
                 </SelectContent>
               </Select>
-              <div className="flex items-center gap-2 text-xs text-gray-500">
+              <div className="flex items-center gap-2 text-xs text-vn-muted">
                 <Switch checked={m.showInStore} onCheckedChange={(c) => patchMethod(m.id, { showInStore: c })} />
                 <span>Mostrar</span>
               </div>
@@ -153,7 +153,7 @@ export function PaymentsTab({ paymentMethods: initial }: Props) {
             </div>
           ))}
           {methods.length === 0 && (
-            <p className="px-5 py-8 text-sm text-gray-400 text-center">Nenhum método de pagamento configurado.</p>
+            <p className="px-5 py-8 text-sm text-vn-muted text-center">Nenhum método de pagamento configurado.</p>
           )}
         </div>
       </div>
@@ -188,8 +188,8 @@ export function PaymentsTab({ paymentMethods: initial }: Props) {
             ) : selected?.type === 'cash_on_delivery' ? (
               <>
                 <div><Label>Regiões (separadas por vírgula)</Label><Textarea className="mt-1" rows={3} value={codForm.regions} onChange={(e) => setCodForm((f) => ({ ...f, regions: e.target.value }))} /></div>
-                <div><Label>Valor Mínimo (AOA)</Label><Input className="mt-1" type="number" value={codForm.minValue} onChange={(e) => setCodForm((f) => ({ ...f, minValue: e.target.value }))} /></div>
-                <div><Label>Valor Máximo (AOA)</Label><Input className="mt-1" type="number" value={codForm.maxValue} onChange={(e) => setCodForm((f) => ({ ...f, maxValue: e.target.value }))} /></div>
+                <div><Label>Valor Mínimo (Kz)</Label><Input className="mt-1" type="number" value={codForm.minValue} onChange={(e) => setCodForm((f) => ({ ...f, minValue: e.target.value }))} /></div>
+                <div><Label>Valor Máximo (Kz)</Label><Input className="mt-1" type="number" value={codForm.maxValue} onChange={(e) => setCodForm((f) => ({ ...f, maxValue: e.target.value }))} /></div>
               </>
             ) : (
               <div>
@@ -200,7 +200,7 @@ export function PaymentsTab({ paymentMethods: initial }: Props) {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setConfigOpen(false)}>Cancelar</Button>
-            <Button onClick={saveConfig} disabled={loading} className="bg-orange-500 hover:bg-orange-600 text-white">
+            <Button onClick={saveConfig} disabled={loading}>
               {loading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}Guardar
             </Button>
           </div>

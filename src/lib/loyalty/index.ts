@@ -18,10 +18,10 @@ export const TIER_LABELS: Record<LoyaltyTier, string> = {
 }
 
 export const TIER_COLORS: Record<LoyaltyTier, string> = {
-  bronze: 'bg-amber-100 text-amber-800',
-  silver: 'bg-gray-100 text-gray-700',
-  gold: 'bg-yellow-100 text-yellow-800',
-  platinum: 'bg-purple-100 text-purple-800',
+  bronze: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  silver: 'bg-vn-hover text-vn-text',
+  gold: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300',
+  platinum: 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
 }
 
 // ─── Get or create loyalty account ────────────────────────────────────────────
@@ -107,7 +107,7 @@ export async function awardPurchasePoints(customerId: string, totalAOA: number, 
   const config = await getConfig()
   const points = Math.floor(totalAOA * Number(config.pointsPerKwanza))
   if (points <= 0) return
-  await addPoints(customerId, points, 'earned_purchase', `Compra #${orderId}, ${totalAOA} AOA`, orderId)
+  await addPoints(customerId, points, 'earned_purchase', `Compra #${orderId.slice(-8).toUpperCase()}`, orderId)
 }
 
 // ─── Reverter pontos de um pedido cancelado ───────────────────────────────────

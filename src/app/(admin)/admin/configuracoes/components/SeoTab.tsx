@@ -52,29 +52,29 @@ export function SeoTab({ data }: Props) {
   return (
     <div className="max-w-3xl space-y-6">
       {toast && (
-        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-500/10 text-green-700 dark:text-green-300 border border-green-500/30' : 'bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30'}`}>
           {toast.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
           {toast.message}
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
-        <h2 className="font-semibold text-gray-900">Informações Básicas</h2>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-5">
+        <h2 className="font-semibold text-vn-text">Informações Básicas</h2>
         <div className="space-y-4">
           <div>
             <Label>Título do Site</Label>
             <Input className="mt-1" value={form.siteTitle} onChange={(e) => set('siteTitle', e.target.value)} placeholder="VN Commerce - Loja Online Angola" />
-            <p className="text-xs text-gray-400 mt-1">{form.siteTitle.length}/60 caracteres recomendados</p>
+            <p className="text-xs text-vn-muted mt-1">{form.siteTitle.length}/60 caracteres recomendados</p>
           </div>
           <div>
             <Label>Descrição</Label>
             <Textarea className="mt-1" rows={3} value={form.siteDescription} onChange={(e) => set('siteDescription', e.target.value)} placeholder="Descrição do site para mecanismos de pesquisa..." />
-            <p className="text-xs text-gray-400 mt-1">{form.siteDescription.length}/160 caracteres recomendados</p>
+            <p className="text-xs text-vn-muted mt-1">{form.siteDescription.length}/160 caracteres recomendados</p>
           </div>
           <div>
             <Label>Palavras-chave</Label>
             <Input className="mt-1" value={form.keywords} onChange={(e) => set('keywords', e.target.value)} placeholder="loja online, angola, compras, electrónica" />
-            <p className="text-xs text-gray-400 mt-1">Separadas por vírgulas</p>
+            <p className="text-xs text-vn-muted mt-1">Separadas por vírgulas</p>
           </div>
           <div>
             <Label>Imagem Open Graph (URL)</Label>
@@ -95,8 +95,8 @@ export function SeoTab({ data }: Props) {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
-        <h2 className="font-semibold text-gray-900">Verificações & Meta Tags</h2>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-5">
+        <h2 className="font-semibold text-vn-text">Verificações & Meta Tags</h2>
         <div className="space-y-4">
           <div>
             <Label>Google Verification</Label>
@@ -114,7 +114,7 @@ export function SeoTab({ data }: Props) {
       </div>
 
       <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={loading} className="bg-orange-500 hover:bg-orange-600 text-white gap-2">
+        <Button onClick={handleSave} disabled={loading} className="gap-2">
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Guardar SEO
         </Button>

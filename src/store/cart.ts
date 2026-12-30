@@ -4,10 +4,16 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { CartItem, CartTotals } from '@/types'
 
+/** Guarda-se a regra e não o valor, para o desconto acompanhar as mudanças no carrinho. */
+interface Coupon {
+  code: string
+  type: 'percentage' | 'fixed'
+  value: number
+}
+
 interface CartStore {
   items: CartItem[]
-  couponCode?: string
-  couponDiscount: number
+  coupon?: Coupon
   shipping: number
 
   addItem: (item: Omit<CartItem, 'quantity'> & { quantity?: number }) => void
@@ -15,7 +21,7 @@ interface CartStore {
   updateQuantity: (productId: string, quantity: number) => void
   toggleSavedForLater: (productId: string) => void
   clearCart: () => void
-  applyCoupon: (code: string, discount: number) => void
+  applyCoupon: (coupon: Coupon) => void
   removeCoupon: () => void
   getTotals: () => CartTotals
   getItemCount: () => number
@@ -25,8 +31,7 @@ export const useCartStore = create<CartStore>()(
   persist(
     (set, get): CartStore => ({
       items: [],
-      couponCode: undefined,
-      couponDiscount: 0,
+      coupon: undefined,
       shipping: 0,
 
       addItem: (item) => {
@@ -69,25 +74,28 @@ export const useCartStore = create<CartStore>()(
         }))
       },
 
-      clearCart: () => set({ items: [], couponCode: undefined, couponDiscount: 0 }),
+      clearCart: () => set({ items: [], coupon: undefined }),
 
-      applyCoupon: (code, discount) => set({ couponCode: code, couponDiscount: discount }),
+      applyCoupon: (coupon) => set({ coupon }),
 
-      removeCoupon: () => set({ couponCode: undefined, couponDiscount: 0 }),
+      removeCoupon: () => set({ coupon: undefined }),
 
       getTotals: (): CartTotals => {
-        const { items, couponDiscount, shipping } = get()
+        const { items, coupon, shipping } = get()
         const activeItems = items.filter((i) => !i.savedForLater)
         const subtotal = activeItems.reduce(
           (sum, i) => sum + (i.salePrice ?? i.price) * i.quantity,
           0
         )
+        // Mesma conta que o servidor faz em /api/checkout, que é quem decide
+        const rawDiscount = !coupon ? 0 : coupon.type === 'percentage' ? (subtotal * coupon.value) / 100 : coupon.value
+        const discount = Math.min(subtotal, Math.round(rawDiscount * 100) / 100)
         const itemCount = activeItems.reduce((sum, i) => sum + i.quantity, 0)
         return {
           subtotal,
-          discount: couponDiscount,
+          discount,
           shipping,
-          total: Math.max(0, subtotal - couponDiscount + shipping),
+          total: Math.max(0, subtotal - discount + shipping),
           itemCount,
         }
       },

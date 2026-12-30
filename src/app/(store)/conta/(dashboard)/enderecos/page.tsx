@@ -68,18 +68,18 @@ export default function ContaEnderecosPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Endereços</h1>
-          <p className="text-gray-500 text-sm mt-1">{addresses.length} endereço{addresses.length !== 1 ? 's' : ''} guardado{addresses.length !== 1 ? 's' : ''}</p>
+          <h1 className="text-2xl font-bold text-vn-text">Endereços</h1>
+          <p className="text-vn-muted text-sm mt-1">{addresses.length} endereço{addresses.length !== 1 ? 's' : ''} guardado{addresses.length !== 1 ? 's' : ''}</p>
         </div>
-        <Button onClick={startNew} className="bg-orange-500 hover:bg-orange-600 gap-2">
+        <Button onClick={startNew} className="gap-2">
           <Plus className="w-4 h-4" /> Novo endereço
         </Button>
       </div>
 
       {/* Form */}
       {showForm && (
-        <div className="bg-white rounded-xl border border-orange-300 p-6">
-          <h2 className="font-semibold text-gray-900 mb-4">{editing ? 'Editar endereço' : 'Novo endereço'}</h2>
+        <div className="bg-vn-solid rounded-3xl border border-orange-500/40 p-6">
+          <h2 className="font-semibold text-vn-text mb-4">{editing ? 'Editar endereço' : 'Novo endereço'}</h2>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label>Etiqueta</Label>
@@ -87,7 +87,7 @@ export default function ContaEnderecosPage() {
             </div>
             <div>
               <Label>Província</Label>
-              <select value={form.province} onChange={e => setForm(f => ({ ...f, province: e.target.value }))} className="w-full h-9 px-3 text-sm border border-gray-300 rounded-md mt-1 focus:outline-none focus:ring-2 focus:ring-orange-500">
+              <select value={form.province} onChange={e => setForm(f => ({ ...f, province: e.target.value }))} className="w-full h-9 px-3 text-sm border border-vn-border rounded-md mt-1 focus:outline-none focus:ring-2 focus:ring-orange-500">
                 {PROVINCES.map(p => <option key={p} value={p}>{p}</option>)}
               </select>
             </div>
@@ -113,7 +113,7 @@ export default function ContaEnderecosPage() {
             </div>
           </div>
           <div className="flex gap-3 mt-4">
-            <Button onClick={handleSave} disabled={saving || !form.street} className="bg-orange-500 hover:bg-orange-600">
+            <Button onClick={handleSave} disabled={saving || !form.street}>
               {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
               {editing ? 'Guardar alterações' : 'Adicionar endereço'}
             </Button>
@@ -124,39 +124,39 @@ export default function ContaEnderecosPage() {
 
       {/* List */}
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-orange-500" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-vn-accent" /></div>
       ) : addresses.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 py-16 text-center">
-          <MapPin className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-          <p className="text-gray-500 font-medium">Nenhum endereço guardado</p>
+        <div className="bg-vn-solid rounded-3xl border border-vn-border py-16 text-center">
+          <MapPin className="w-12 h-12 text-vn-muted/40 mx-auto mb-3" />
+          <p className="text-vn-muted font-medium">Nenhum endereço guardado</p>
         </div>
       ) : (
         <div className="grid gap-4">
           {addresses.map((a) => (
-            <div key={a.id} className={`bg-white rounded-xl border p-4 ${a.isDefault ? 'border-orange-300' : 'border-gray-200'}`}>
+            <div key={a.id} className={`bg-vn-solid rounded-3xl border p-4 ${a.isDefault ? 'border-orange-500/40' : 'border-vn-border'}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                  <MapPin className="w-5 h-5 text-vn-accent flex-shrink-0 mt-0.5" />
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <p className="font-semibold text-gray-900">{a.label}</p>
+                      <p className="font-semibold text-vn-text">{a.label}</p>
                       {a.isDefault && <Badge variant="success" className="text-xs">Principal</Badge>}
                     </div>
-                    <p className="text-sm text-gray-600">{a.street}</p>
-                    <p className="text-sm text-gray-500">{[a.district, a.municipality ?? a.city, a.province].filter(Boolean).join(', ')}</p>
-                    {a.reference && <p className="text-xs text-gray-400 mt-0.5">Ref: {a.reference}</p>}
+                    <p className="text-sm text-vn-muted">{a.street}</p>
+                    <p className="text-sm text-vn-muted">{[a.district, a.municipality ?? a.city, a.province].filter(Boolean).join(', ')}</p>
+                    {a.reference && <p className="text-xs text-vn-muted mt-0.5">Ref: {a.reference}</p>}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {!a.isDefault && (
-                    <button onClick={() => setDefault(a.id)} className="p-1.5 rounded-lg hover:bg-orange-50 text-gray-400 hover:text-orange-500" title="Definir como principal">
+                    <button onClick={() => setDefault(a.id)} className="p-1.5 rounded-lg hover:bg-orange-500/10 text-vn-muted hover:text-vn-accent" title="Definir como principal">
                       <Star className="w-4 h-4" />
                     </button>
                   )}
-                  <button onClick={() => startEdit(a)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600">
+                  <button onClick={() => startEdit(a)} className="p-1.5 rounded-lg hover:bg-vn-hover text-vn-muted hover:text-vn-muted">
                     <Pencil className="w-4 h-4" />
                   </button>
-                  <button onClick={() => handleDelete(a.id)} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500">
+                  <button onClick={() => handleDelete(a.id)} className="p-1.5 rounded-lg hover:bg-red-500/10 text-vn-muted hover:text-red-700 dark:hover:text-red-300">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>

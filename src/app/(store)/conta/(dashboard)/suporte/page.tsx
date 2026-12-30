@@ -56,23 +56,23 @@ export default function ContaSuportePage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Suporte</h1>
-          <p className="text-gray-500 text-sm mt-1">Precisa de ajuda? Envie-nos uma mensagem.</p>
+          <h1 className="text-2xl font-bold text-vn-text">Suporte</h1>
+          <p className="text-vn-muted text-sm mt-1">Precisa de ajuda? Envie-nos uma mensagem.</p>
         </div>
-        <Button onClick={() => setShowForm(v => !v)} className="bg-orange-500 hover:bg-orange-600 gap-2">
+        <Button onClick={() => setShowForm(v => !v)} className="bg-orange-500 hover:bg-orange-400 gap-2">
           <Plus className="w-4 h-4" /> Novo pedido
         </Button>
       </div>
 
       {success && (
-        <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl flex items-center gap-2">
+        <div className="bg-green-500/10 border border-green-500/30 text-green-700 dark:text-green-300 px-4 py-3 rounded-xl flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4" /> Pedido de suporte enviado com sucesso! Responderemos em breve.
         </div>
       )}
 
       {showForm && (
-        <div className="bg-white rounded-xl border border-orange-300 p-6">
-          <h2 className="font-semibold text-gray-900 mb-4">Novo Pedido de Suporte</h2>
+        <div className="bg-vn-solid rounded-3xl border border-orange-500/40 p-6">
+          <h2 className="font-semibold text-vn-text mb-4">Novo Pedido de Suporte</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <Label>Assunto</Label>
@@ -91,11 +91,11 @@ export default function ContaSuportePage() {
                 placeholder="Descreva o seu problema em detalhe..."
                 rows={5}
                 required
-                className="w-full mt-1 px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 resize-y"
+                className="w-full mt-1 px-3 py-2 text-sm border border-vn-border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 resize-y"
               />
             </div>
             <div className="flex gap-3">
-              <Button type="submit" disabled={sending} className="bg-orange-500 hover:bg-orange-600">
+              <Button type="submit" disabled={sending}>
                 {sending && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
                 Enviar pedido
               </Button>
@@ -107,35 +107,35 @@ export default function ContaSuportePage() {
 
       {/* Tickets */}
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-orange-500" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-vn-accent" /></div>
       ) : tickets.length === 0 && !showForm ? (
-        <div className="bg-white rounded-xl border border-gray-200 py-16 text-center">
-          <HelpCircle className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-          <p className="text-gray-500 font-medium">Sem pedidos de suporte</p>
-          <p className="text-gray-400 text-sm mt-1">Clique em "Novo pedido" para entrar em contacto connosco</p>
+        <div className="bg-vn-solid rounded-3xl border border-vn-border py-16 text-center">
+          <HelpCircle className="w-12 h-12 text-vn-muted/40 mx-auto mb-3" />
+          <p className="text-vn-muted font-medium">Sem pedidos de suporte</p>
+          <p className="text-vn-muted text-sm mt-1">Clique em "Novo pedido" para entrar em contacto connosco</p>
         </div>
       ) : (
         <div className="space-y-4">
           {tickets.map((t) => (
-            <div key={t.id} className="bg-white rounded-xl border border-gray-200 p-5">
+            <div key={t.id} className="bg-vn-solid rounded-3xl border border-vn-border p-5">
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <MessageCircle className="w-4 h-4 text-orange-500" />
-                    <p className="font-semibold text-gray-900">{t.subject}</p>
+                    <MessageCircle className="w-4 h-4 text-vn-accent" />
+                    <p className="font-semibold text-vn-text">{t.subject}</p>
                   </div>
-                  <p className="text-xs text-gray-400">{new Date(t.createdAt).toLocaleDateString('pt-AO', { dateStyle: 'medium' })}</p>
+                  <p className="text-xs text-vn-muted">{new Date(t.createdAt).toLocaleDateString('pt-AO', { dateStyle: 'medium' })}</p>
                 </div>
                 <Badge variant={STATUS_VARIANTS[t.status]}>{STATUS_LABELS[t.status]}</Badge>
               </div>
-              <div className="bg-gray-50 rounded-lg p-3 text-sm text-gray-600 mb-3">
+              <div className="bg-vn-hover rounded-lg p-3 text-sm text-vn-muted mb-3">
                 {t.message}
               </div>
               {t.adminReply && (
-                <div className="border-l-4 border-orange-500 pl-4 bg-orange-50 rounded-r-lg p-3">
-                  <p className="text-xs font-semibold text-orange-600 mb-1">Resposta da equipa VN Commerce</p>
-                  <p className="text-sm text-gray-700">{t.adminReply}</p>
-                  {t.repliedAt && <p className="text-xs text-gray-400 mt-1">{new Date(t.repliedAt).toLocaleDateString('pt-AO', { dateStyle: 'medium' })}</p>}
+                <div className="border-l-4 border-orange-500 pl-4 bg-orange-500/10 rounded-r-lg p-3">
+                  <p className="text-xs font-semibold text-vn-accent mb-1">Resposta da equipa VN Commerce</p>
+                  <p className="text-sm text-vn-text">{t.adminReply}</p>
+                  {t.repliedAt && <p className="text-xs text-vn-muted mt-1">{new Date(t.repliedAt).toLocaleDateString('pt-AO', { dateStyle: 'medium' })}</p>}
                 </div>
               )}
             </div>

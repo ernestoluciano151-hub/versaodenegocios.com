@@ -3,27 +3,11 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { signOut } from 'next-auth/react'
 import { useState, useEffect, useRef } from 'react'
-import {
-  LayoutDashboard, ShoppingBag, Heart, MapPin, CreditCard,
-  User, Bell, HelpCircle, LogOut, ChevronRight, Star, Users, ClipboardList, Menu, X,
-} from 'lucide-react'
+import { Bell, LogOut, Menu, X } from 'lucide-react'
+import { CUSTOMER_NAV } from './customerNav'
 import { getInitials } from '@/lib/utils'
 import { useUIStore } from '@/store/ui'
 import { getCustomerRoute, NotificationData } from '@/lib/notification-routes'
-
-const navItems = [
-  { href: '/conta', label: 'Painel', icon: LayoutDashboard, exact: true },
-  { href: '/conta/pedidos', label: 'Pedidos', icon: ShoppingBag },
-  { href: '/conta/favoritos', label: 'Favoritos', icon: Heart },
-  { href: '/conta/enderecos', label: 'Endereços', icon: MapPin },
-  { href: '/conta/pagamentos', label: 'Pagamentos', icon: CreditCard },
-  { href: '/conta/encomendas-personalizadas', label: 'Encomendas Custom', icon: ClipboardList },
-  { href: '/conta/perfil', label: 'Perfil', icon: User },
-  { href: '/conta/fidelizacao', label: 'Pontos & Níveis', icon: Star },
-  { href: '/conta/afiliado', label: 'Programa Afiliado', icon: Users },
-  { href: '/conta/notificacoes', label: 'Notificações', icon: Bell },
-  { href: '/conta/suporte', label: 'Suporte', icon: HelpCircle },
-]
 
 interface Props {
   customer: { name: string; email: string; image?: string | null }
@@ -121,70 +105,70 @@ export function CustomerSidebar({ customer }: Props) {
   return (
     <div className="w-full lg:w-64 flex-shrink-0">
       {/* ── Mobile header (only visible on small screens) ── */}
-      <div className="flex lg:hidden items-center justify-between mb-4 bg-white rounded-xl border border-gray-200 px-4 py-3">
+      <div className="flex lg:hidden items-center justify-between mb-4 bg-vn-solid rounded-3xl border border-vn-border px-4 py-3">
         <button
           onClick={openMobileMenu}
           aria-label="Abrir menu"
-          className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-orange-500 transition-colors"
+          className="flex items-center gap-2 text-sm font-medium text-vn-text hover:text-vn-accent transition-colors"
         >
           <Menu className="w-5 h-5" />
           Menu
         </button>
 
-        <h2 className="font-bold text-gray-900 text-sm">Minha Conta</h2>
+        <p className="font-bold text-vn-text text-sm">A minha conta</p>
 
         {/* Notification bell */}
         <div className="relative" ref={bellRef}>
           <button
             onClick={() => setBellOpen(prev => !prev)}
             aria-label="Notificações"
-            className="relative p-2 text-gray-600 hover:text-orange-500 transition-colors"
+            className="relative p-2 text-vn-muted hover:text-vn-accent transition-colors"
           >
             <Bell className="w-5 h-5" />
             {unreadCount > 0 && (
-              <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 bg-orange-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
+              <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 bg-orange-500 text-vn-ink text-[10px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
           </button>
 
           {bellOpen && (
-            <div className="absolute right-0 top-full mt-2 w-[min(320px,calc(100vw-2rem))] bg-white rounded-xl shadow-xl border border-gray-200 z-50 overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-                <span className="font-semibold text-sm text-gray-900">Notificações</span>
+            <div className="absolute right-0 top-full mt-2 w-[min(320px,calc(100vw-2rem))] bg-vn-solid rounded-3xl shadow-xl border border-vn-border z-50 overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-vn-border">
+                <span className="font-semibold text-sm text-vn-text">Notificações</span>
                 <div className="flex items-center gap-2">
                   {unreadCount > 0 && (
-                    <button onClick={markAllRead} className="text-xs text-orange-500 hover:underline">
+                    <button onClick={markAllRead} className="text-xs text-vn-accent hover:underline">
                       Marcar todas como lidas
                     </button>
                   )}
-                  <button onClick={() => setBellOpen(false)} className="text-gray-400 hover:text-gray-600">
+                  <button onClick={() => setBellOpen(false)} className="text-vn-muted hover:text-vn-muted">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
               </div>
               {notifications.length === 0 ? (
-                <div className="px-4 py-8 text-center text-sm text-gray-400">
-                  <Bell className="w-8 h-8 text-gray-200 mx-auto mb-2" />
+                <div className="px-4 py-8 text-center text-sm text-vn-muted">
+                  <Bell className="w-8 h-8 text-vn-muted/40 mx-auto mb-2" />
                   Sem notificações
                 </div>
               ) : (
-                <ul className="divide-y divide-gray-50 max-h-64 overflow-y-auto">
+                <ul className="divide-y divide-vn-border max-h-64 overflow-y-auto">
                   {notifications.map(n => (
                     <li
                       key={n.id}
-                      className={`px-4 py-3 cursor-pointer hover:bg-gray-50 transition-colors ${!n.read ? 'bg-orange-50' : ''}`}
+                      className={`px-4 py-3 cursor-pointer hover:bg-vn-hover transition-colors ${!n.read ? 'bg-orange-500/10' : ''}`}
                       onClick={() => handleNotifClick(n)}
                     >
-                      <p className={`text-sm font-medium ${!n.read ? 'text-gray-900' : 'text-gray-600'}`}>{n.title}</p>
-                      <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{n.message}</p>
+                      <p className={`text-sm font-medium ${!n.read ? 'text-vn-text' : 'text-vn-muted'}`}>{n.title}</p>
+                      <p className="text-xs text-vn-muted mt-0.5 line-clamp-1">{n.message}</p>
                     </li>
                   ))}
                 </ul>
               )}
-              <div className="px-4 py-2 border-t border-gray-100">
-                <Link href="/conta/notificacoes" onClick={() => setBellOpen(false)} className="text-xs text-orange-500 hover:underline font-medium">
-                  Ver todas as notificações →
+              <div className="px-4 py-2 border-t border-vn-border">
+                <Link href="/conta/notificacoes" onClick={() => setBellOpen(false)} className="text-xs text-vn-accent hover:underline font-medium">
+                  Ver todas as notificações
                 </Link>
               </div>
             </div>
@@ -195,58 +179,50 @@ export function CustomerSidebar({ customer }: Props) {
       {/* ── Desktop sidebar (only visible on lg+) ── */}
       <aside className="w-full lg:w-64 flex-shrink-0 hidden lg:block">
         {/* Profile card */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 mb-4">
+        <div className="bg-vn-solid rounded-3xl border border-vn-border p-5 mb-4">
           <div className="flex items-center gap-3">
             {customer.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={customer.image} alt={customer.name} className="w-12 h-12 rounded-full object-cover" />
             ) : (
-              <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+              <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center text-vn-ink font-bold text-lg flex-shrink-0">
                 {getInitials(customer.name)}
               </div>
             )}
             <div className="min-w-0">
-              <p className="font-semibold text-gray-900 truncate">{customer.name}</p>
-              <p className="text-xs text-gray-400 truncate">{customer.email}</p>
+              <p className="font-semibold text-vn-text truncate">{customer.name}</p>
+              <p className="text-xs text-vn-muted truncate">{customer.email}</p>
             </div>
           </div>
         </div>
 
-        {/* Nav */}
-        <nav className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-          <ul>
-            {navItems.map((item, i) => {
-              const active = isActive(item.href, item.exact)
-              const Icon = item.icon
-              const isNotif = item.href === '/conta/notificacoes'
+        <nav className="vn-card p-2" aria-label="A minha conta">
+          <ul className="space-y-0.5">
+            {CUSTOMER_NAV.map(({ href, label, icon: Icon, exact }) => {
+              const active = isActive(href, exact)
               return (
-                <li key={item.href} className={i > 0 ? 'border-t border-gray-100' : ''}>
+                <li key={href}>
                   <Link
-                    href={item.href}
-                    className={`flex items-center justify-between px-4 py-3 text-sm transition-colors ${active ? 'bg-orange-50 text-orange-600 font-semibold' : 'text-gray-700 hover:bg-gray-50'}`}
+                    href={href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold ${active ? 'bg-orange-500 text-vn-ink' : 'text-vn-text hover:bg-vn-hover'}`}
                   >
-                    <div className="flex items-center gap-3">
-                      <Icon className={`w-4 h-4 ${active ? 'text-orange-500' : 'text-gray-400'}`} />
-                      {item.label}
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {isNotif && unreadCount > 0 && (
-                        <span className="min-w-[18px] h-[18px] bg-orange-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none">
-                          {unreadCount > 9 ? '9+' : unreadCount}
-                        </span>
-                      )}
-                      <ChevronRight className={`w-4 h-4 ${active ? 'text-orange-400' : 'text-gray-300'}`} />
-                    </div>
+                    <Icon className={`w-4 h-4 ${active ? '' : 'text-vn-muted'}`} aria-hidden />
+                    {label}
+                    {href === '/conta/notificacoes' && unreadCount > 0 && (
+                      <span className="ml-auto rounded-full bg-orange-500 px-2 text-xs font-bold text-vn-ink">{unreadCount > 9 ? '9+' : unreadCount}</span>
+                    )}
                   </Link>
                 </li>
               )
             })}
-            <li className="border-t border-gray-100">
+            <li className="border-t border-vn-border pt-1 mt-1">
               <button
+                type="button"
                 onClick={() => signOut({ callbackUrl: '/' })}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-500 hover:bg-red-50 transition-colors"
+                className="w-full flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold text-red-700 dark:text-red-300 hover:bg-red-500/10"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-4 h-4" aria-hidden />
                 Sair
               </button>
             </li>

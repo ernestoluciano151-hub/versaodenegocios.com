@@ -50,8 +50,8 @@ export function AdminCustomerActions({ customerId, email, isSuspended, isBanned,
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-5">
-      <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+    <div className="bg-vn-solid rounded-3xl border border-vn-border p-5">
+      <h3 className="text-sm font-semibold text-vn-text mb-3 flex items-center gap-2">
         <Shield className="w-4 h-4" /> Acções Admin
       </h3>
       <div className="space-y-2">
@@ -61,7 +61,7 @@ export function AdminCustomerActions({ customerId, email, isSuspended, isBanned,
             <Button
               size="sm"
               variant="outline"
-              className="w-full justify-start text-xs text-green-700 border-green-200 hover:bg-green-50"
+              className="w-full justify-start text-xs text-green-700 dark:text-green-300 border-green-500/30 hover:bg-green-500/10"
               onClick={() => doAction('unsuspend')}
               disabled={!!loading}
             >
@@ -72,7 +72,7 @@ export function AdminCustomerActions({ customerId, email, isSuspended, isBanned,
             <Button
               size="sm"
               variant="outline"
-              className="w-full justify-start text-xs text-yellow-700 border-yellow-200 hover:bg-yellow-50"
+              className="w-full justify-start text-xs text-yellow-700 dark:text-yellow-300 border-yellow-500/30 hover:bg-yellow-500/10"
               onClick={() => doAction('suspend')}
               disabled={!!loading}
             >
@@ -87,7 +87,7 @@ export function AdminCustomerActions({ customerId, email, isSuspended, isBanned,
           <Button
             size="sm"
             variant="outline"
-            className="w-full justify-start text-xs text-green-700 border-green-200 hover:bg-green-50"
+            className="w-full justify-start text-xs text-green-700 dark:text-green-300 border-green-500/30 hover:bg-green-500/10"
             onClick={() => doAction('unban')}
             disabled={!!loading}
           >
@@ -98,7 +98,7 @@ export function AdminCustomerActions({ customerId, email, isSuspended, isBanned,
           <Button
             size="sm"
             variant="outline"
-            className="w-full justify-start text-xs text-red-700 border-red-200 hover:bg-red-50"
+            className="w-full justify-start text-xs text-red-700 dark:text-red-300 border-red-500/30 hover:bg-red-500/10"
             onClick={() => doAction('ban')}
             disabled={!!loading}
           >
@@ -112,7 +112,7 @@ export function AdminCustomerActions({ customerId, email, isSuspended, isBanned,
           <Button
             size="sm"
             variant="outline"
-            className="w-full justify-start text-xs text-green-700 border-green-200 hover:bg-green-50"
+            className="w-full justify-start text-xs text-green-700 dark:text-green-300 border-green-500/30 hover:bg-green-500/10"
             onClick={() => doAction('unblock_login')}
             disabled={!!loading}
           >
@@ -123,7 +123,7 @@ export function AdminCustomerActions({ customerId, email, isSuspended, isBanned,
           <Button
             size="sm"
             variant="outline"
-            className="w-full justify-start text-xs text-orange-700 border-orange-200 hover:bg-orange-50"
+            className="w-full justify-start text-xs text-vn-accent border-orange-500/40 hover:bg-orange-500/10"
             onClick={() => doAction('block_login')}
             disabled={!!loading}
           >
@@ -137,7 +137,7 @@ export function AdminCustomerActions({ customerId, email, isSuspended, isBanned,
           <Button
             size="sm"
             variant="outline"
-            className="w-full justify-start text-xs text-blue-700 border-blue-200 hover:bg-blue-50"
+            className="w-full justify-start text-xs text-blue-700 dark:text-blue-300 border-blue-500/30 hover:bg-blue-500/10"
           >
             <Mail className="w-3.5 h-3.5 mr-2" />
             Enviar Email

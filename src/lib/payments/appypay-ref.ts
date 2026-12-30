@@ -77,7 +77,7 @@ export class AppyPayRefProvider implements PaymentGateway {
       body: JSON.stringify({
         amount: intent.amount,
         currency: intent.currency ?? 'AOA',
-        description: `VN Commerce — Pedido ${intent.orderId}`.slice(0, 100),
+        description: `VN Commerce, encomenda ${intent.orderId}`.slice(0, 100),
         merchantTransactionId,
         paymentMethod: `REF_${this.refKey}`,
       }),

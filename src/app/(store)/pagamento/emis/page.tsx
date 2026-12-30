@@ -117,10 +117,10 @@ function McxPaymentContent() {
   if (!orderId) {
     return (
       <div className="max-w-lg mx-auto px-4 py-24 text-center">
-        <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <XCircle className="w-8 h-8 text-red-600" />
+        <div className="w-16 h-16 bg-red-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+          <XCircle className="w-8 h-8 text-red-700 dark:text-red-300" />
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Pedido não encontrado</h1>
+        <h1 className="text-2xl font-bold text-vn-text mb-2">Pedido não encontrado</h1>
         <Button onClick={() => router.push('/produtos')} className="mt-4">Voltar à loja</Button>
       </div>
     )
@@ -129,14 +129,14 @@ function McxPaymentContent() {
   if (status === 'paid') {
     return (
       <div className="max-w-lg mx-auto px-4 py-24 text-center">
-        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CheckCircle className="w-8 h-8 text-green-600" />
+        <div className="w-16 h-16 bg-green-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+          <CheckCircle className="w-8 h-8 text-green-700 dark:text-green-300" />
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Pagamento Confirmado!</h1>
-        <p className="text-gray-600 mb-6">
-          O seu pedido <span className="font-medium text-gray-900">#{orderId.slice(-8).toUpperCase()}</span> foi pago com sucesso via Multicaixa Express.
+        <h1 className="text-2xl font-bold text-vn-text mb-2">Pagamento Confirmado!</h1>
+        <p className="text-vn-muted mb-6">
+          O seu pedido <span className="font-medium text-vn-text">#{orderId.slice(-8).toUpperCase()}</span> foi pago com sucesso via Multicaixa Express.
         </p>
-        <Button onClick={() => router.push(`/conta/pedidos/${orderId}?novo=1`)} size="lg">
+        <Button onClick={() => router.push(`/checkout/confirmado?pedido=${orderId}`)} size="lg">
           Ver Pedido
         </Button>
       </div>
@@ -146,13 +146,13 @@ function McxPaymentContent() {
   if (status === 'failed' || status === 'timeout') {
     return (
       <div className="max-w-lg mx-auto px-4 py-24 text-center">
-        <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <XCircle className="w-8 h-8 text-red-600" />
+        <div className="w-16 h-16 bg-red-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+          <XCircle className="w-8 h-8 text-red-700 dark:text-red-300" />
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">
+        <h1 className="text-2xl font-bold text-vn-text mb-2">
           {status === 'timeout' ? 'Tempo Esgotado' : 'Pagamento Não Concluído'}
         </h1>
-        <p className="text-gray-600 mb-6">
+        <p className="text-vn-muted mb-6">
           {status === 'timeout'
             ? 'Não recebemos a confirmação do pagamento. Se já aprovou na app, o estado do pedido será actualizado automaticamente em breve.'
             : 'O pagamento foi recusado, cancelado ou expirou. Pode tentar novamente.'}
@@ -161,7 +161,7 @@ function McxPaymentContent() {
           <Button variant="outline" onClick={() => router.push('/checkout')}>
             Voltar ao Checkout
           </Button>
-          <Button onClick={() => router.push(`/conta/pedidos/${orderId}`)}>
+          <Button onClick={() => router.push(`/checkout/confirmado?pedido=${orderId}`)}>
             Ver Pedido
           </Button>
         </div>
@@ -185,20 +185,20 @@ function McxPaymentContent() {
         {/* Indicador de progresso — dá continuidade ao checkout que o
             cliente acabou de preencher, antes de "saltar" para a EMIS. */}
         <div className="flex items-center justify-center gap-2 mb-6 text-xs font-medium">
-          <span className="flex items-center gap-1.5 text-green-600">
+          <span className="flex items-center gap-1.5 text-green-700 dark:text-green-300">
             <CheckCircle className="w-4 h-4" /> Carrinho
           </span>
-          <span className="w-6 h-px bg-gray-300" />
-          <span className="flex items-center gap-1.5 text-green-600">
+          <span className="w-6 h-px bg-vn-border" />
+          <span className="flex items-center gap-1.5 text-green-700 dark:text-green-300">
             <CheckCircle className="w-4 h-4" /> Dados
           </span>
-          <span className="w-6 h-px bg-gray-300" />
-          <span className="flex items-center gap-1.5 text-orange-600">
-            <span className="w-4 h-4 rounded-full bg-orange-600 text-white flex items-center justify-center text-[10px]">3</span> Pagamento
+          <span className="w-6 h-px bg-vn-border" />
+          <span className="flex items-center gap-1.5 text-vn-accent">
+            <span className="w-4 h-4 rounded-full bg-orange-600 text-vn-ink flex items-center justify-center text-[10px]">3</span> Pagamento
           </span>
         </div>
 
-        <div className="rounded-2xl shadow-sm overflow-hidden bg-white mx-auto border border-gray-200" style={{ maxWidth: 562 }}>
+        <div className="rounded-3xl shadow-sm overflow-hidden bg-vn-solid mx-auto border border-vn-border" style={{ maxWidth: 562 }}>
           {/* Cabeçalho — inteiramente nosso, sem seam visível para a iframe */}
           <div className="bg-gradient-to-r from-orange-600 to-orange-500 px-5 py-4 text-white">
             <div className="flex items-center gap-2">
@@ -218,7 +218,7 @@ function McxPaymentContent() {
           />
         </div>
 
-        <div className="max-w-[562px] mx-auto mt-4 flex items-center justify-center gap-2 text-gray-500 text-sm">
+        <div className="max-w-[562px] mx-auto mt-4 flex items-center justify-center gap-2 text-vn-muted text-sm">
           <Loader2 className="w-4 h-4 animate-spin" />
           <span>{checkingNow ? 'A verificar o estado do pagamento…' : 'A aguardar confirmação…'}</span>
         </div>
@@ -226,21 +226,21 @@ function McxPaymentContent() {
         {/* Rodapé de confiança — reforça que os dados vão directo para a
             EMIS, nunca passam pelos nossos servidores. */}
         <div className="max-w-[562px] mx-auto mt-3 text-center">
-          <p className="text-xs text-gray-400 flex items-center justify-center gap-1.5">
+          <p className="text-xs text-vn-muted flex items-center justify-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5" />
             O pagamento é processado pela EMIS. Não guardamos os seus dados de pagamento.
           </p>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-vn-muted mt-1">
             Não feche esta página. Ela actualiza automaticamente assim que o pagamento for confirmado.
           </p>
         </div>
 
         <div className="max-w-[562px] mx-auto mt-5 flex items-center justify-center gap-4 text-xs">
-          <Link href="/checkout" className="flex items-center gap-1 text-gray-500 hover:text-gray-700">
+          <Link href="/checkout" className="flex items-center gap-1 text-vn-muted hover:text-vn-text">
             <ArrowLeft className="w-3.5 h-3.5" /> Voltar ao checkout
           </Link>
-          <span className="text-gray-300">·</span>
-          <Link href="/contacto" className="text-gray-500 hover:text-gray-700">
+          <span className="text-vn-muted/40">·</span>
+          <Link href="/contacto" className="text-vn-muted hover:text-vn-text">
             Precisa de ajuda?
           </Link>
         </div>
@@ -253,25 +253,25 @@ function McxPaymentContent() {
   return (
     <div className="max-w-lg mx-auto px-4 py-24 text-center">
       <div className="relative w-20 h-20 mx-auto mb-6">
-        <div className="absolute inset-0 rounded-full bg-orange-100 animate-ping opacity-40" />
-        <div className="relative w-20 h-20 rounded-full bg-orange-50 border-2 border-orange-200 flex items-center justify-center">
-          <Smartphone className="w-9 h-9 text-orange-600" />
+        <div className="absolute inset-0 rounded-full bg-orange-500/15 animate-ping opacity-40" />
+        <div className="relative w-20 h-20 rounded-full bg-orange-500/10 border-2 border-orange-500/40 flex items-center justify-center">
+          <Smartphone className="w-9 h-9 text-vn-accent" />
         </div>
       </div>
 
-      <h1 className="text-2xl font-bold text-gray-900">Confirme na app Multicaixa Express</h1>
-      <p className="text-gray-600 mt-2">
+      <h1 className="text-2xl font-bold text-vn-text">Confirme na app Multicaixa Express</h1>
+      <p className="text-vn-muted mt-2">
         Enviámos um pedido de pagamento para o seu telemóvel. Abra a app{' '}
         <strong>Multicaixa Express</strong> e aprove a transacção.
       </p>
 
       {secondsLeft > 0 ? (
         <div className="mt-8 max-w-xs mx-auto">
-          <div className="flex items-center justify-center gap-2 text-orange-700 font-semibold">
+          <div className="flex items-center justify-center gap-2 text-vn-accent font-semibold">
             <Clock className="w-4 h-4" />
             <span>{secondsLeft}s para aprovar</span>
           </div>
-          <div className="mt-3 h-2 rounded-full bg-gray-100 overflow-hidden">
+          <div className="mt-3 h-2 rounded-full bg-vn-hover overflow-hidden">
             <div
               className="h-full bg-orange-500 rounded-full transition-all duration-1000"
               style={{ width: `${pct}%` }}
@@ -279,13 +279,13 @@ function McxPaymentContent() {
           </div>
         </div>
       ) : (
-        <div className="mt-8 flex items-center justify-center gap-2 text-gray-500">
+        <div className="mt-8 flex items-center justify-center gap-2 text-vn-muted">
           <Loader2 className="w-4 h-4 animate-spin" />
           <span>A verificar o estado do pagamento…</span>
         </div>
       )}
 
-      <p className="text-xs text-gray-400 mt-10">
+      <p className="text-xs text-vn-muted mt-10">
         Não feche esta página. Ela actualiza automaticamente assim que o pagamento for confirmado.
       </p>
     </div>
@@ -297,7 +297,7 @@ export default function McxPaymentPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center min-h-[60vh]">
-          <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-vn-accent" />
         </div>
       }
     >

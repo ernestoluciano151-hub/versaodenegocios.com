@@ -89,7 +89,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       ok: sent > 0,
       sent,
       failedBatches,
-      warning: `${failedBatches} lote(s) falharam ao enviar — ver logs para detalhes.`,
+      warning: `${failedBatches} lote(s) falharam ao enviar. Veja os registos do servidor.`,
       campaign: updated,
     })
   }

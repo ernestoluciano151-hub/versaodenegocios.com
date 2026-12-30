@@ -10,9 +10,12 @@ import { checkoutSchema } from '@/lib/validations'
 import { rateLimit } from '@/lib/rate-limit'
 import { logError } from '@/lib/logger'
 import { getClientIp } from '@/lib/client-ip'
+import { formatCurrency } from '@/lib/utils'
 
 // Shipping cost (server-authoritative — never trust the client)
 const SHIPPING_COST = 0
+
+class StockError extends Error {}
 
 export async function POST(req: NextRequest) {
   // ── Rate limiting ─────────────────────────────────────────────────────────
@@ -70,11 +73,11 @@ export async function POST(req: NextRequest) {
   if (idempotencyKey) {
     const existing = await prisma.order.findUnique({
       where: { idempotencyKey },
-      select: { id: true },
+      select: { id: true, total: true },
     })
     if (existing) {
       return NextResponse.json(
-        { orderId: existing.id, duplicate: true },
+        { orderId: existing.id, total: Number(existing.total), duplicate: true },
         { status: 200 },
       )
     }
@@ -83,7 +86,7 @@ export async function POST(req: NextRequest) {
   // ── Fetch products & calculate totals SERVER-SIDE ─────────────────────────
   const productIds = items.map((i) => i.productId)
   const products = await prisma.product.findMany({
-    where: { id: { in: productIds }, active: true },
+    where: { id: { in: productIds }, active: true, visibility: 'visible', deletedAt: null },
     select: { id: true, name: true, price: true, salePrice: true, stock: true },
   })
 
@@ -94,13 +97,13 @@ export async function POST(req: NextRequest) {
     const product = productMap[item.productId]
     if (!product) {
       return NextResponse.json(
-        { error: `Produto não encontrado: "${item.productId}".` },
+        { error: `${item.name ? `"${item.name}"` : 'Um dos produtos'} já não está à venda. Retire-o do carrinho para continuar.` },
         { status: 400 },
       )
     }
     if (product.stock < item.quantity) {
       return NextResponse.json(
-        { error: `Stock insuficiente para "${product.name}".` },
+        { error: product.stock > 0 ? `Só temos ${product.stock} de "${product.name}". Ajuste a quantidade no carrinho.` : `"${product.name}" esgotou. Retire-o do carrinho para continuar.` },
         { status: 400 },
       )
     }
@@ -130,10 +133,11 @@ export async function POST(req: NextRequest) {
       if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) {
         return NextResponse.json({ error: 'Este cupão atingiu o limite de utilizações.' }, { status: 400 })
       }
-      couponDiscount =
-        coupon.type === 'percentage'
-          ? (subtotal * Number(coupon.value)) / 100
-          : Number(coupon.value)
+      if (coupon.minOrder && subtotal < Number(coupon.minOrder)) {
+        return NextResponse.json({ error: `O cupão ${coupon.code} é para compras a partir de ${formatCurrency(Number(coupon.minOrder))}.` }, { status: 400 })
+      }
+      const rawDiscount = coupon.type === 'percentage' ? (subtotal * Number(coupon.value)) / 100 : Number(coupon.value)
+      couponDiscount = Math.min(subtotal, Math.round(rawDiscount * 100) / 100)
       couponId = coupon.id
     } else {
       return NextResponse.json({ error: 'Cupão inválido ou inativo.' }, { status: 400 })
@@ -170,7 +174,7 @@ export async function POST(req: NextRequest) {
           select: { stock: true, name: true },
         })
         if (!product || product.stock < item.quantity) {
-          throw new Error(`Stock insuficiente para "${productMap[item.productId]?.name ?? item.productId}".`)
+          throw new StockError(`Já não temos quantidade suficiente de "${productMap[item.productId]?.name ?? item.productId}".`)
         }
       }
 
@@ -227,7 +231,7 @@ export async function POST(req: NextRequest) {
               type: 'out',
               quantity: item.quantity,
               reference: `Pedido #${newOrder.id.slice(-8).toUpperCase()}`,
-              notes: 'Saída automática — checkout',
+              notes: 'Saída automática: checkout',
             },
           })
         }
@@ -258,8 +262,15 @@ export async function POST(req: NextRequest) {
       return newOrder
     })
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Erro ao processar pedido.'
+    // Dois cliques ao mesmo tempo: o outro já gravou a encomenda com esta chave
+    const existing = idempotencyKey
+      ? await prisma.order.findUnique({ where: { idempotencyKey }, select: { id: true, total: true } }).catch(() => null)
+      : null
+    if (existing) {
+      return NextResponse.json({ orderId: existing.id, total: Number(existing.total), duplicate: true })
+    }
     logError(err, 'checkout:transaction')
+    const message = err instanceof StockError ? err.message : 'Não conseguimos registar a encomenda. Tente de novo.'
     return NextResponse.json({ error: message }, { status: 400 })
   }
 
@@ -372,11 +383,19 @@ export async function POST(req: NextRequest) {
 
   // ── Emails (best-effort) ──────────────────────────────────────────────────
   try {
+    const bankAccounts = paymentMethod === 'bank_transfer'
+      ? await prisma.bankAccount.findMany({
+          where: { active: true },
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+          select: { bankName: true, accountHolder: true, iban: true, accountNumber: true },
+        })
+      : undefined
     await Promise.all([
       sendOrderConfirmation(email, {
         id: order.id,
         customerName: name,
         total,
+        bankAccounts,
         items: items.map((i) => {
           const p = productMap[i.productId]
           const unitPrice = p.salePrice ? Number(p.salePrice) : Number(p.price)
@@ -394,6 +413,7 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({
     orderId: order.id,
+    total,
     transactionReference: paymentResult.transactionReference,
     ...(paymentResult.iframeUrl ? { iframeUrl: paymentResult.iframeUrl } : {}),
     // MCX Express via AppyPay: o cliente tem de aprovar o push na app

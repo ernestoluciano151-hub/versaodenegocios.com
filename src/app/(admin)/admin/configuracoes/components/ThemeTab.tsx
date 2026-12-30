@@ -46,15 +46,15 @@ export function ThemeTab({ data }: Props) {
   return (
     <div className="max-w-2xl space-y-6">
       {toast && (
-        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-500/10 text-green-700 dark:text-green-300 border border-green-500/30' : 'bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30'}`}>
           {toast.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
           {toast.message}
         </div>
       )}
 
       {/* Mode selector */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
-        <h2 className="font-semibold text-gray-900">Modo de Exibição</h2>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-4">
+        <h2 className="font-semibold text-vn-text">Modo de Exibição</h2>
         <div className="grid grid-cols-3 gap-3">
           {MODES.map((m) => {
             const Icon = m.icon
@@ -63,10 +63,10 @@ export function ThemeTab({ data }: Props) {
               <button
                 key={m.value}
                 onClick={() => setForm((f) => ({ ...f, mode: m.value }))}
-                className={`flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all ${active ? 'border-orange-500 bg-orange-50' : 'border-gray-200 hover:border-gray-300'}`}
+                className={`flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all ${active ? 'border-orange-500 bg-orange-500/10' : 'border-vn-border hover:border-vn-muted/50'}`}
               >
-                <Icon className={`w-6 h-6 ${active ? 'text-orange-500' : 'text-gray-400'}`} />
-                <span className={`text-sm font-medium ${active ? 'text-orange-700' : 'text-gray-600'}`}>{m.label}</span>
+                <Icon className={`w-6 h-6 ${active ? 'text-vn-accent' : 'text-vn-muted'}`} />
+                <span className={`text-sm font-medium ${active ? 'text-vn-accent' : 'text-vn-muted'}`}>{m.label}</span>
               </button>
             )
           })}
@@ -74,13 +74,13 @@ export function ThemeTab({ data }: Props) {
       </div>
 
       {/* Colors */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
-        <h2 className="font-semibold text-gray-900">Cores</h2>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-5">
+        <h2 className="font-semibold text-vn-text">Cores</h2>
         <div className="grid grid-cols-2 gap-6">
           <div>
             <Label>Cor Principal</Label>
             <div className="mt-2 flex items-center gap-3">
-              <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-gray-200 cursor-pointer">
+              <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-vn-border cursor-pointer">
                 <input
                   type="color"
                   value={form.primaryColor}
@@ -90,40 +90,40 @@ export function ThemeTab({ data }: Props) {
                 <div className="w-full h-full" style={{ backgroundColor: form.primaryColor }} />
               </div>
               <div>
-                <p className="text-sm font-mono font-medium text-gray-900">{form.primaryColor}</p>
-                <p className="text-xs text-gray-400">Botões, links, destaques</p>
+                <p className="text-sm font-mono font-medium text-vn-text">{form.primaryColor}</p>
+                <p className="text-xs text-vn-muted">Botões, links, destaques</p>
               </div>
             </div>
             <input
               type="color"
               value={form.primaryColor}
               onChange={(e) => setForm((f) => ({ ...f, primaryColor: e.target.value }))}
-              className="mt-2 w-full h-10 rounded-lg border border-gray-200 cursor-pointer p-1"
+              className="mt-2 w-full h-10 rounded-lg border border-vn-border cursor-pointer p-1"
             />
           </div>
           <div>
             <Label>Cor Secundária</Label>
             <div className="mt-2 flex items-center gap-3">
-              <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-gray-200 cursor-pointer">
+              <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-vn-border cursor-pointer">
                 <div className="w-full h-full" style={{ backgroundColor: form.secondaryColor }} />
               </div>
               <div>
-                <p className="text-sm font-mono font-medium text-gray-900">{form.secondaryColor}</p>
-                <p className="text-xs text-gray-400">Fundos, textos secundários</p>
+                <p className="text-sm font-mono font-medium text-vn-text">{form.secondaryColor}</p>
+                <p className="text-xs text-vn-muted">Fundos, textos secundários</p>
               </div>
             </div>
             <input
               type="color"
               value={form.secondaryColor}
               onChange={(e) => setForm((f) => ({ ...f, secondaryColor: e.target.value }))}
-              className="mt-2 w-full h-10 rounded-lg border border-gray-200 cursor-pointer p-1"
+              className="mt-2 w-full h-10 rounded-lg border border-vn-border cursor-pointer p-1"
             />
           </div>
         </div>
 
         {/* Preview */}
-        <div className="border border-gray-200 rounded-xl p-4 mt-4">
-          <p className="text-xs text-gray-400 mb-3">Pré-visualização</p>
+        <div className="border border-vn-border rounded-xl p-4 mt-4">
+          <p className="text-xs text-vn-muted mb-3">Pré-visualização</p>
           <div className="flex items-center gap-3">
             <button className="px-4 py-2 rounded-lg text-white text-sm font-medium" style={{ backgroundColor: form.primaryColor }}>
               Botão Principal
@@ -137,7 +137,7 @@ export function ThemeTab({ data }: Props) {
       </div>
 
       <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={loading} className="bg-orange-500 hover:bg-orange-600 text-white gap-2">
+        <Button onClick={handleSave} disabled={loading} className="gap-2">
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Guardar Tema
         </Button>

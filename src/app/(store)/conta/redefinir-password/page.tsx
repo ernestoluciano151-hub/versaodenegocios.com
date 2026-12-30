@@ -1,11 +1,11 @@
 'use client'
 import { useState, Suspense } from 'react'
-import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { Loader2, Eye, EyeOff, CheckCircle } from 'lucide-react'
+import { CircleCheck } from 'lucide-react'
+import { AuthShell } from '@/components/store/AuthShell'
+import { PasswordInput } from '@/components/store/PasswordInput'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
 function RedefinirForm() {
@@ -15,7 +15,6 @@ function RedefinirForm() {
 
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
-  const [showPw, setShowPw] = useState(false)
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
   const [error, setError] = useState('')
@@ -23,8 +22,8 @@ function RedefinirForm() {
   if (!token) {
     return (
       <div className="text-center space-y-3">
-        <p className="text-red-600 font-medium">Link inválido.</p>
-        <Link href="/conta/recuperar-password" className="text-orange-500 hover:underline text-sm">
+        <p className="text-red-700 dark:text-red-300 font-medium">Link inválido.</p>
+        <Link href="/conta/recuperar-password" className="text-vn-accent hover:underline text-sm">
           Solicitar novo link
         </Link>
       </div>
@@ -54,75 +53,37 @@ function RedefinirForm() {
 
   if (done) {
     return (
-      <div className="text-center space-y-4">
-        <CheckCircle className="w-12 h-12 text-green-500 mx-auto" />
-        <h2 className="font-semibold text-gray-900">Palavra-passe alterada!</h2>
-        <p className="text-sm text-gray-500">A redirecionar para o login...</p>
+      <div className="text-center" role="status">
+        <CircleCheck className="w-12 h-12 mx-auto mb-3 text-emerald-600 dark:text-emerald-400" aria-hidden />
+        <p className="font-semibold text-vn-text">Palavra-passe mudada.</p>
+        <p className="text-sm text-vn-muted mt-1">Já pode entrar com a nova.</p>
       </div>
     )
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg">{error}</div>
-      )}
+      {error && <div role="alert" className="bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-sm px-4 py-3 rounded-2xl">{error}</div>}
       <div>
         <Label htmlFor="password">Nova palavra-passe</Label>
-        <div className="relative mt-1">
-          <Input
-            id="password"
-            type={showPw ? 'text' : 'password'}
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            placeholder="Mínimo 8 caracteres"
-            required
-          />
-          <button type="button" onClick={() => setShowPw(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
-            {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          </button>
-        </div>
+        <PasswordInput id="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} required />
+        <p className="text-sm text-vn-muted mt-1">Pelo menos 8 caracteres.</p>
       </div>
       <div>
-        <Label htmlFor="confirm">Confirmar palavra-passe</Label>
-        <Input
-          id="confirm"
-          type="password"
-          value={confirm}
-          onChange={e => setConfirm(e.target.value)}
-          placeholder="Repita a palavra-passe"
-          required
-          className="mt-1"
-        />
+        <Label htmlFor="confirm">Repita a palavra-passe</Label>
+        <PasswordInput id="confirm" autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} required />
       </div>
-      <Button type="submit" disabled={loading} className="w-full bg-orange-500 hover:bg-orange-600">
-        {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-        Redefinir palavra-passe
-      </Button>
+      <Button type="submit" loading={loading} size="lg" className="w-full">Guardar</Button>
     </form>
   )
 }
 
 export default function RedefinirPasswordPage() {
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center">
-              <Image src="/logo.svg" className="w-6 h-6 text-white" alt="VN Commerce" width={24} height={24} />
-            </div>
-            <span className="text-2xl font-bold text-gray-900">VN Commerce</span>
-          </Link>
-          <h1 className="text-2xl font-bold text-gray-900">Nova palavra-passe</h1>
-          <p className="text-gray-500 mt-1">Escolha uma palavra-passe segura</p>
-        </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
-          <Suspense fallback={null}>
-            <RedefinirForm />
-          </Suspense>
-        </div>
-      </div>
-    </div>
+    <AuthShell title="Nova palavra-passe" subtitle="Escolha uma que não use noutros sites.">
+      <Suspense fallback={null}>
+        <RedefinirForm />
+      </Suspense>
+    </AuthShell>
   )
 }

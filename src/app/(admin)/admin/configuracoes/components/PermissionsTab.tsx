@@ -17,7 +17,7 @@ const ROLES = [
 ]
 
 const PERMISSIONS = [
-  { key: 'canEditProducts', label: 'Editar Produtos' },
+  { key: 'canEditProducts', label: 'Editar produtos' },
   { key: 'canDeleteProducts', label: 'Eliminar Produtos' },
   { key: 'canViewFinancial', label: 'Ver Financeiro' },
   { key: 'canIssueInvoices', label: 'Emitir Facturas' },
@@ -85,41 +85,41 @@ export function PermissionsTab({ rolePermissions }: Props) {
   return (
     <div className="space-y-4">
       {toast && (
-        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-500/10 text-green-700 dark:text-green-300 border border-green-500/30' : 'bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30'}`}>
           {toast.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
           {toast.message}
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <h2 className="font-semibold text-gray-900">Matriz de Permissões</h2>
-          <p className="text-xs text-gray-400 mt-1">Configure as permissões por papel de utilizador</p>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+        <div className="px-5 py-4 border-b border-vn-border">
+          <h2 className="font-semibold text-vn-text">Matriz de Permissões</h2>
+          <p className="text-xs text-vn-muted mt-1">Configure as permissões por papel de utilizador</p>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 bg-gray-50">
-                <th className="text-left py-3 px-5 text-xs font-semibold text-gray-500 uppercase min-w-[160px]">Papel</th>
+              <tr className="border-b border-vn-border bg-vn-hover">
+                <th className="text-left py-3 px-5 text-xs font-semibold text-vn-muted uppercase min-w-[160px]">Papel</th>
                 {PERMISSIONS.map((p) => (
-                  <th key={p.key} className="py-3 px-2 text-xs font-semibold text-gray-500 text-center min-w-[80px]">
+                  <th key={p.key} className="py-3 px-2 text-xs font-semibold text-vn-muted text-center min-w-[80px]">
                     <span className="inline-block text-left" style={{ writingMode: 'vertical-lr', transform: 'rotate(180deg)', maxHeight: 120 }}>
                       {p.label}
                     </span>
                   </th>
                 ))}
-                <th className="py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Guardar</th>
+                <th className="py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Guardar</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-vn-border">
               {ROLES.map((role) => {
                 const isSaving = savingRole === role.value
                 return (
-                  <tr key={role.value} className="hover:bg-gray-50">
+                  <tr key={role.value} className="hover:bg-vn-hover">
                     <td className="py-3 px-5">
-                      <p className="font-medium text-gray-900 text-sm">{role.label}</p>
-                      <p className="text-xs text-gray-400 font-mono">{role.value}</p>
+                      <p className="font-medium text-vn-text text-sm">{role.label}</p>
+                      <p className="text-xs text-vn-muted font-mono">{role.value}</p>
                     </td>
                     {PERMISSIONS.map((perm) => (
                       <td key={perm.key} className="py-3 px-2 text-center">
@@ -135,7 +135,7 @@ export function PermissionsTab({ rolePermissions }: Props) {
                         size="sm"
                         onClick={() => saveRole(role.value)}
                         disabled={isSaving}
-                        className="bg-orange-500 hover:bg-orange-600 text-white gap-1.5 text-xs"
+                        className="bg-orange-500 hover:bg-orange-400 text-vn-ink gap-1.5 text-xs"
                       >
                         {isSaving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
                         Guardar

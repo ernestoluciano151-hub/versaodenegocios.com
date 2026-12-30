@@ -24,10 +24,10 @@ function formatAOA(v: string | number): string {
 function CopyField({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false)
   return (
-    <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-gray-50 border border-gray-200">
+    <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-vn-hover border border-vn-border">
       <div className="text-left">
-        <p className="text-xs text-gray-500">{label}</p>
-        <p className="text-lg font-bold text-gray-900 tracking-wider">{value}</p>
+        <p className="text-xs text-vn-muted">{label}</p>
+        <p className="text-lg font-bold text-vn-text tracking-wider">{value}</p>
       </div>
       <button
         type="button"
@@ -36,10 +36,10 @@ function CopyField({ label, value }: { label: string; value: string }) {
           setCopied(true)
           setTimeout(() => setCopied(false), 2_000)
         }}
-        className="p-2 rounded-lg hover:bg-gray-200 text-gray-500 transition-colors"
+        className="p-2 rounded-lg hover:bg-vn-border text-vn-muted transition-colors"
         aria-label={`Copiar ${label}`}
       >
-        {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+        {copied ? <Check className="w-4 h-4 text-green-700 dark:text-green-300" /> : <Copy className="w-4 h-4" />}
       </button>
     </div>
   )
@@ -78,7 +78,7 @@ function ReferencePaymentContent() {
   if (!orderId) {
     return (
       <div className="max-w-lg mx-auto px-4 py-24 text-center">
-        <p className="text-gray-500">Pedido não encontrado.</p>
+        <p className="text-vn-muted">Pedido não encontrado.</p>
         <Button onClick={() => router.push('/produtos')} className="mt-4">Voltar à loja</Button>
       </div>
     )
@@ -87,14 +87,14 @@ function ReferencePaymentContent() {
   if (status === 'paid') {
     return (
       <div className="max-w-lg mx-auto px-4 py-24 text-center">
-        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CheckCircle className="w-8 h-8 text-green-600" />
+        <div className="w-16 h-16 bg-green-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+          <CheckCircle className="w-8 h-8 text-green-700 dark:text-green-300" />
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Pagamento Confirmado!</h1>
-        <p className="text-gray-600 mb-6">
-          O seu pedido <span className="font-medium text-gray-900">#{orderId.slice(-8).toUpperCase()}</span> foi pago com sucesso.
+        <h1 className="text-2xl font-bold text-vn-text mb-2">Pagamento Confirmado!</h1>
+        <p className="text-vn-muted mb-6">
+          O seu pedido <span className="font-medium text-vn-text">#{orderId.slice(-8).toUpperCase()}</span> foi pago com sucesso.
         </p>
-        <Button onClick={() => router.push(`/conta/pedidos/${orderId}?novo=1`)} size="lg">
+        <Button onClick={() => router.push(`/checkout/confirmado?pedido=${orderId}`)} size="lg">
           Ver Pedido
         </Button>
       </div>
@@ -103,11 +103,11 @@ function ReferencePaymentContent() {
 
   return (
     <div className="max-w-lg mx-auto px-4 py-16 text-center">
-      <div className="w-16 h-16 bg-red-50 border-2 border-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-        <Landmark className="w-8 h-8 text-red-700" />
+      <div className="w-16 h-16 bg-red-500/10 border-2 border-red-500/30 rounded-full flex items-center justify-center mx-auto mb-4">
+        <Landmark className="w-8 h-8 text-red-700 dark:text-red-300" />
       </div>
-      <h1 className="text-2xl font-bold text-gray-900">Pague por Referência Multicaixa</h1>
-      <p className="text-gray-600 mt-2 mb-8">
+      <h1 className="text-2xl font-bold text-vn-text">Pague por Referência Multicaixa</h1>
+      <p className="text-vn-muted mt-2 mb-8">
         Use os dados abaixo no <strong>ATM</strong>, <strong>Internet Banking</strong> ou na app{' '}
         <strong>Multicaixa Express</strong> (menu Pagamentos → Por Referência).
       </p>
@@ -119,31 +119,31 @@ function ReferencePaymentContent() {
       </div>
 
       {!reference && (
-        <p className="mt-4 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
+        <p className="mt-4 text-sm text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
           A referência está a ser gerada. Consulte os detalhes do pedido dentro de momentos ou verifique o seu email.
         </p>
       )}
 
       {expiresAt && (
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-sm text-gray-500">
+        <p className="mt-4 flex items-center justify-center gap-1.5 text-sm text-vn-muted">
           <Clock className="w-4 h-4" />
           Válida até {new Date(expiresAt).toLocaleString('pt-PT')}
         </p>
       )}
 
-      <div className="mt-8 flex items-center justify-center gap-2 text-gray-400 text-sm">
+      <div className="mt-8 flex items-center justify-center gap-2 text-vn-muted text-sm">
         <Loader2 className="w-4 h-4 animate-spin" />
         <span>A aguardar confirmação do pagamento…</span>
       </div>
 
       <div className="mt-8 flex gap-3 justify-center">
-        <Button variant="outline" onClick={() => router.push(`/conta/pedidos/${orderId}`)}>
+        <Button variant="outline" onClick={() => router.push(`/checkout/confirmado?pedido=${orderId}`)}>
           Ver Pedido
         </Button>
         <Button onClick={() => router.push('/produtos')}>Continuar a Comprar</Button>
       </div>
 
-      <p className="text-xs text-gray-400 mt-8">
+      <p className="text-xs text-vn-muted mt-8">
         Pode fechar esta página. Confirmamos o pedido assim que o pagamento entrar.
       </p>
     </div>
@@ -155,7 +155,7 @@ export default function ReferencePaymentPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center min-h-[60vh]">
-          <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-vn-accent" />
         </div>
       }
     >

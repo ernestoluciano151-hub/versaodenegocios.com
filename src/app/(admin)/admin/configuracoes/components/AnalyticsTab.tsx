@@ -10,7 +10,7 @@ const INTEGRATIONS = [
   { key: 'googleAnalytics', label: 'Google Analytics (GA4)', idKey: 'googleAnalyticsId', enabledKey: 'googleAnalyticsEnabled', placeholder: 'G-XXXXXXXXXX', color: 'bg-orange-500' },
   { key: 'googleTagManager', label: 'Google Tag Manager', idKey: 'googleTagManagerId', enabledKey: 'googleTagManagerEnabled', placeholder: 'GTM-XXXXXXX', color: 'bg-blue-500' },
   { key: 'metaPixel', label: 'Meta Pixel (Facebook)', idKey: 'metaPixelId', enabledKey: 'metaPixelEnabled', placeholder: '000000000000000', color: 'bg-blue-700' },
-  { key: 'tiktokPixel', label: 'TikTok Pixel', idKey: 'tiktokPixelId', enabledKey: 'tiktokPixelEnabled', placeholder: 'XXXXXXXXXXXXXXXXXX', color: 'bg-gray-900' },
+  { key: 'tiktokPixel', label: 'TikTok Pixel', idKey: 'tiktokPixelId', enabledKey: 'tiktokPixelEnabled', placeholder: 'XXXXXXXXXXXXXXXXXX', color: 'bg-vn-ink' },
   { key: 'linkedinInsight', label: 'LinkedIn Insight Tag', idKey: 'linkedinInsightId', enabledKey: 'linkedinInsightEnabled', placeholder: '0000000', color: 'bg-blue-600' },
   { key: 'hotjar', label: 'Hotjar', idKey: 'hotjarId', enabledKey: 'hotjarEnabled', placeholder: '0000000', color: 'bg-red-500' },
   { key: 'microsoftClarity', label: 'Microsoft Clarity', idKey: 'microsoftClarityId', enabledKey: 'microsoftClarityEnabled', placeholder: 'xxxxxxxxxx', color: 'bg-purple-600' },
@@ -66,7 +66,7 @@ export function AnalyticsTab({ data }: Props) {
   return (
     <div className="max-w-3xl space-y-4">
       {toast && (
-        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-500/10 text-green-700 dark:text-green-300 border border-green-500/30' : 'bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30'}`}>
           {toast.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
           {toast.message}
         </div>
@@ -77,14 +77,14 @@ export function AnalyticsTab({ data }: Props) {
           const idVal = (form as any)[integration.idKey] as string
           const enabled = (form as any)[integration.enabledKey] as boolean
           return (
-            <div key={integration.key} className="bg-white rounded-xl border border-gray-200 p-5">
+            <div key={integration.key} className="bg-vn-solid rounded-3xl border border-vn-border p-5">
               <div className="flex items-start gap-4">
                 <div className={`w-10 h-10 rounded-lg ${integration.color} flex items-center justify-center text-white font-bold text-sm shrink-0`}>
                   {integration.label.slice(0, 2)}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-medium text-gray-900 text-sm">{integration.label}</h3>
+                    <h3 className="font-medium text-vn-text text-sm">{integration.label}</h3>
                     <Switch
                       checked={enabled}
                       onCheckedChange={(c) => setField(integration.enabledKey, c)}
@@ -105,7 +105,7 @@ export function AnalyticsTab({ data }: Props) {
       </div>
 
       <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={loading} className="bg-orange-500 hover:bg-orange-600 text-white gap-2">
+        <Button onClick={handleSave} disabled={loading} className="gap-2">
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Guardar Analytics
         </Button>

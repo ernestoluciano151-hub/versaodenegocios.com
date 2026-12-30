@@ -59,15 +59,15 @@ export function GeneralTab({ data }: Props) {
   return (
     <div className="max-w-3xl space-y-6">
       {toast && (
-        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-500/10 text-green-700 dark:text-green-300 border border-green-500/30' : 'bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30'}`}>
           {toast.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
           {toast.message}
         </div>
       )}
 
       {/* Identity */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
-        <h2 className="font-semibold text-gray-900">Identidade da Empresa</h2>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-5">
+        <h2 className="font-semibold text-vn-text">Identidade da Empresa</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="md:col-span-2">
             <Label>Nome da Empresa</Label>
@@ -96,8 +96,8 @@ export function GeneralTab({ data }: Props) {
       </div>
 
       {/* Contacts */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
-        <h2 className="font-semibold text-gray-900">Contactos</h2>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-5">
+        <h2 className="font-semibold text-vn-text">Contactos</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <Label>Telefone</Label>
@@ -115,8 +115,8 @@ export function GeneralTab({ data }: Props) {
       </div>
 
       {/* Address */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
-        <h2 className="font-semibold text-gray-900">Morada</h2>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-5">
+        <h2 className="font-semibold text-vn-text">Morada</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="md:col-span-2">
             <Label>Endereço</Label>
@@ -138,8 +138,8 @@ export function GeneralTab({ data }: Props) {
       </div>
 
       {/* Regional */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
-        <h2 className="font-semibold text-gray-900">Regional</h2>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-5">
+        <h2 className="font-semibold text-vn-text">Regional</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <Label>Moeda</Label>
@@ -188,7 +188,7 @@ export function GeneralTab({ data }: Props) {
       </div>
 
       <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={loading} className="bg-orange-500 hover:bg-orange-600 text-white gap-2">
+        <Button onClick={handleSave} disabled={loading} className="gap-2">
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Guardar Configurações
         </Button>

@@ -4,6 +4,8 @@ import { TopBar } from '@/components/admin/TopBar'
 import { formatCurrency } from '@/lib/utils'
 import { BarChart3, Users, Package, Tag } from 'lucide-react'
 
+export const metadata = { title: 'Relatórios' }
+
 export default async function RelatoriosPage() {
   const now = new Date()
 
@@ -78,21 +80,21 @@ export default async function RelatoriosPage() {
       <TopBar title="Relatórios" />
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
         {/* Revenue chart (bar) */}
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
+        <div className="bg-vn-solid rounded-3xl border border-vn-border p-6">
           <div className="flex items-center gap-2 mb-6">
-            <BarChart3 className="w-5 h-5 text-orange-500" />
-            <h2 className="font-semibold text-gray-900">Receita Mensal (últimos 6 meses)</h2>
+            <BarChart3 className="w-5 h-5 text-vn-accent" />
+            <h2 className="font-semibold text-vn-text">Receita Mensal (últimos 6 meses)</h2>
           </div>
           <div className="flex items-end gap-3 h-40">
             {ordersByMonth.map((m) => (
               <div key={m.label} className="flex-1 flex flex-col items-center gap-1">
-                <span className="text-xs font-semibold text-gray-700">{formatCurrency(m.revenue).replace('AOA', '').trim()}</span>
+                <span className="text-xs font-semibold text-vn-text">{formatCurrency(m.revenue).replace('AOA', '').trim()}</span>
                 <div
                   className="w-full bg-orange-500 rounded-t-md min-h-[4px] transition-all"
                   style={{ height: `${(m.revenue / maxRevenue) * 120}px` }}
                 />
-                <span className="text-xs text-gray-400">{m.label}</span>
-                <span className="text-xs text-gray-400">{m.count} ped.</span>
+                <span className="text-xs text-vn-muted">{m.label}</span>
+                <span className="text-xs text-vn-muted">{m.count} ped.</span>
               </div>
             ))}
           </div>
@@ -100,93 +102,93 @@ export default async function RelatoriosPage() {
 
         <div className="grid lg:grid-cols-2 gap-6">
           {/* Top products */}
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
-              <Package className="w-4 h-4 text-orange-500" />
-              <h2 className="font-semibold text-gray-900">Top Produtos Vendidos</h2>
+          <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+            <div className="px-5 py-4 border-b border-vn-border flex items-center gap-2">
+              <Package className="w-4 h-4 text-vn-accent" />
+              <h2 className="font-semibold text-vn-text">Top Produtos Vendidos</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="border-b border-gray-100 bg-gray-50">
+                <thead className="border-b border-vn-border bg-vn-hover">
                   <tr>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">#</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Produto</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Qtd. Vendida</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">#</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Produto</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Qtd. Vendida</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-vn-border">
                   {topProducts.map((tp, i) => {
                     const p = productMap[tp.productId]
                     return (
-                      <tr key={tp.productId} className="hover:bg-gray-50">
-                        <td className="py-3 px-4 text-gray-400 font-mono">{i + 1}</td>
+                      <tr key={tp.productId} className="hover:bg-vn-hover">
+                        <td className="py-3 px-4 text-vn-muted font-mono">{i + 1}</td>
                         <td className="py-3 px-4">
-                          <p className="font-medium text-gray-900 truncate max-w-[180px]">{p?.name ?? 'N/A'}</p>
-                          <p className="text-xs text-gray-400">{p?.brand ?? '—'} · {p?.category?.name ?? '—'}</p>
+                          <p className="font-medium text-vn-text truncate max-w-[180px]">{p?.name ?? 'N/A'}</p>
+                          <p className="text-xs text-vn-muted">{p?.brand ?? '-'} · {p?.category?.name ?? '-'}</p>
                         </td>
-                        <td className="py-3 px-4 font-bold text-orange-600">{tp._sum.quantity} un.</td>
+                        <td className="py-3 px-4 font-bold text-vn-accent">{tp._sum.quantity} un.</td>
                       </tr>
                     )
                   })}
                 </tbody>
               </table>
-              {topProducts.length === 0 && <p className="text-center py-8 text-gray-400 text-sm">Sem dados</p>}
+              {topProducts.length === 0 && <p className="text-center py-8 text-vn-muted text-sm">Sem dados</p>}
             </div>
           </div>
 
           {/* Top customers */}
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
-              <Users className="w-4 h-4 text-orange-500" />
-              <h2 className="font-semibold text-gray-900">Top Clientes</h2>
+          <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+            <div className="px-5 py-4 border-b border-vn-border flex items-center gap-2">
+              <Users className="w-4 h-4 text-vn-accent" />
+              <h2 className="font-semibold text-vn-text">Top Clientes</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="border-b border-gray-100 bg-gray-50">
+                <thead className="border-b border-vn-border bg-vn-hover">
                   <tr>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">#</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Cliente</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Pedidos</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Total</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">#</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Cliente</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Pedidos</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-vn-border">
                   {topCustomers.map((c, i) => (
-                    <tr key={c.id} className="hover:bg-gray-50">
-                      <td className="py-3 px-4 text-gray-400 font-mono">{i + 1}</td>
-                      <td className="py-3 px-4 font-medium text-gray-900 truncate max-w-[160px]">{c.name}</td>
-                      <td className="py-3 px-4 text-gray-600">{c.ordersCount}</td>
-                      <td className="py-3 px-4 font-bold text-gray-900">{formatCurrency(Number(c.totalSpent))}</td>
+                    <tr key={c.id} className="hover:bg-vn-hover">
+                      <td className="py-3 px-4 text-vn-muted font-mono">{i + 1}</td>
+                      <td className="py-3 px-4 font-medium text-vn-text truncate max-w-[160px]">{c.name}</td>
+                      <td className="py-3 px-4 text-vn-muted">{c.ordersCount}</td>
+                      <td className="py-3 px-4 font-bold text-vn-text">{formatCurrency(Number(c.totalSpent))}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {topCustomers.length === 0 && <p className="text-center py-8 text-gray-400 text-sm">Sem dados</p>}
+              {topCustomers.length === 0 && <p className="text-center py-8 text-vn-muted text-sm">Sem dados</p>}
             </div>
           </div>
         </div>
 
         {/* Revenue by category */}
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
+        <div className="bg-vn-solid rounded-3xl border border-vn-border p-6">
           <div className="flex items-center gap-2 mb-6">
-            <Tag className="w-5 h-5 text-orange-500" />
-            <h2 className="font-semibold text-gray-900">Receita por Categoria</h2>
+            <Tag className="w-5 h-5 text-vn-accent" />
+            <h2 className="font-semibold text-vn-text">Receita por Categoria</h2>
           </div>
           {categoryStats.length === 0 ? (
-            <p className="text-center py-8 text-gray-400 text-sm">Sem dados</p>
+            <p className="text-center py-8 text-vn-muted text-sm">Sem dados</p>
           ) : (
             <div className="space-y-3">
               {categoryStats.map((cat) => (
                 <div key={cat.name} className="flex items-center gap-4">
-                  <span className="text-sm text-gray-700 w-36 truncate flex-shrink-0">{cat.name}</span>
-                  <div className="flex-1 bg-gray-100 rounded-full h-2.5 overflow-hidden">
+                  <span className="text-sm text-vn-text w-36 truncate flex-shrink-0">{cat.name}</span>
+                  <div className="flex-1 bg-vn-hover rounded-full h-2.5 overflow-hidden">
                     <div
                       className="bg-orange-500 h-full rounded-full transition-all"
                       style={{ width: `${(cat.revenue / maxCatRevenue) * 100}%` }}
                     />
                   </div>
-                  <span className="text-sm font-semibold text-gray-900 w-28 text-right flex-shrink-0">{formatCurrency(cat.revenue)}</span>
-                  <span className="text-xs text-gray-400 w-16 text-right flex-shrink-0">{cat.units} un.</span>
+                  <span className="text-sm font-semibold text-vn-text w-28 text-right flex-shrink-0">{formatCurrency(cat.revenue)}</span>
+                  <span className="text-xs text-vn-muted w-16 text-right flex-shrink-0">{cat.units} un.</span>
                 </div>
               ))}
             </div>

@@ -86,7 +86,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
             type: 'out',
             quantity: item.quantity,
             reference: `Pedido #${id.slice(-8).toUpperCase()}`,
-            notes: 'Saída — entrega confirmada',
+            notes: 'Saída: entrega confirmada',
           },
         })
       }
@@ -104,7 +104,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
             type: 'in',
             quantity: item.quantity,
             reference: `Pedido #${id.slice(-8).toUpperCase()}`,
-            notes: 'Reposição — pedido cancelado',
+            notes: 'Reposição: pedido cancelado',
           },
         })
       }

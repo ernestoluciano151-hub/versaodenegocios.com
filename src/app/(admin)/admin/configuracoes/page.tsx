@@ -3,6 +3,8 @@ export const dynamic = 'force-dynamic'
 import { prisma } from '@/lib/prisma'
 import { ConfiguracoesClient } from './components/ConfiguracoesClient'
 
+export const metadata = { title: 'Configurações' }
+
 // Helper: safely run a prisma query, returning fallback on any error (e.g. missing table)
 async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   try { return await fn() } catch { return fallback }
@@ -21,8 +23,8 @@ const DEFAULT_PAYMENT_METHODS: {
   sortOrder: number
 }[] = [
   { type: 'cash_on_delivery', name: 'Pagamento na Entrega', status: 'active', showInStore: true, description: 'Pague em dinheiro quando receber a encomenda.', sortOrder: 0 },
-  { type: 'multicaixa_express', name: 'Multicaixa Express', status: 'coming_soon', showInStore: true, description: 'Pagamento directo via GPO (AppyPay/EasyPay) — aguarda activação pelo banco.', sortOrder: 1 },
-  { type: 'reference', name: 'Pagamento por Referência', status: 'coming_soon', showInStore: true, description: 'Referência Multicaixa para pagar no ATM/Internet Banking — aguarda acesso completo ao GPO.', sortOrder: 2 },
+  { type: 'multicaixa_express', name: 'Multicaixa Express', status: 'coming_soon', showInStore: true, description: 'Pagamento directo via GPO (AppyPay ou EasyPay). Aguarda activação pelo banco.', sortOrder: 1 },
+  { type: 'reference', name: 'Pagamento por Referência', status: 'coming_soon', showInStore: true, description: 'Referência Multicaixa para pagar no ATM/Internet Banking. Aguarda acesso completo ao GPO.', sortOrder: 2 },
   { type: 'bank_transfer', name: 'Transferência Bancária', status: 'active', showInStore: true, description: 'Transferência para a conta da empresa, com envio de comprovativo.', sortOrder: 3 },
 ]
 

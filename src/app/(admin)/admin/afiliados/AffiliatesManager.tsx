@@ -31,10 +31,10 @@ interface Stats {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  active:    'bg-green-100 text-green-700',
-  pending:   'bg-yellow-100 text-yellow-700',
-  inactive:  'bg-gray-100 text-gray-600',
-  suspended: 'bg-red-100 text-red-700',
+  active:    'bg-green-500/15 text-green-700 dark:text-green-300',
+  pending:   'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300',
+  inactive:  'bg-vn-hover text-vn-muted',
+  suspended: 'bg-red-500/15 text-red-700 dark:text-red-300',
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -108,7 +108,7 @@ export function AffiliatesManager() {
   return (
     <div className="space-y-6">
       {toast && (
-        <div className="fixed top-4 right-4 z-50 bg-gray-900 text-white px-4 py-2 rounded-lg text-sm shadow-lg">
+        <div className="fixed top-4 right-4 z-50 bg-vn-ink text-white px-4 py-2 rounded-lg text-sm shadow-lg">
           {toast}
         </div>
       )}
@@ -116,15 +116,15 @@ export function AffiliatesManager() {
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { icon: Users,     label: 'Total de Afiliados',  value: stats.total,                            color: 'text-gray-900' },
-          { icon: CheckCircle, label: 'Activos',            value: stats.active,                          color: 'text-green-600' },
-          { icon: Clock,     label: 'Pendentes',            value: stats.pending,                         color: 'text-yellow-600' },
-          { icon: TrendingUp, label: 'Comissões Ganhas',   value: `${totalEarned.toLocaleString()} AOA`, color: 'text-orange-500' },
+          { icon: Users,     label: 'Total de Afiliados',  value: stats.total,                            color: 'text-vn-text' },
+          { icon: CheckCircle, label: 'Activos',            value: stats.active,                          color: 'text-green-700 dark:text-green-300' },
+          { icon: Clock,     label: 'Pendentes',            value: stats.pending,                         color: 'text-yellow-700 dark:text-yellow-300' },
+          { icon: TrendingUp, label: 'Comissões Ganhas',   value: `${totalEarned.toLocaleString()} Kz`, color: 'text-vn-accent' },
         ].map(({ icon: Icon, label, value, color }) => (
-          <div key={label} className="bg-white rounded-xl border border-gray-200 p-4">
+          <div key={label} className="bg-vn-solid rounded-3xl border border-vn-border p-4">
             <div className="flex items-center gap-2 mb-2">
               <Icon className={`w-4 h-4 ${color}`} />
-              <p className="text-xs text-gray-500">{label}</p>
+              <p className="text-xs text-vn-muted">{label}</p>
             </div>
             <p className={`text-2xl font-bold ${color}`}>{value}</p>
           </div>
@@ -133,11 +133,11 @@ export function AffiliatesManager() {
 
       {/* Edit panel */}
       {editing && (
-        <div className="bg-white rounded-xl border border-orange-200 p-6 space-y-4">
-          <h3 className="font-semibold text-gray-900">Editar: {editing.customer.name}</h3>
+        <div className="bg-vn-solid rounded-3xl border border-orange-500/40 p-6 space-y-4">
+          <h3 className="font-semibold text-vn-text">Editar: {editing.customer.name}</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <label className="text-xs text-gray-500 block mb-1">Estado</label>
+              <label className="text-xs text-vn-muted block mb-1">Estado</label>
               <Select value={editing.status} onValueChange={v => setEditing(e => e ? { ...e, status: v } : e)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -148,17 +148,17 @@ export function AffiliatesManager() {
               </Select>
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">Tipo de Comissão</label>
+              <label className="text-xs text-vn-muted block mb-1">Tipo de Comissão</label>
               <Select value={editing.commissionType} onValueChange={v => setEditing(e => e ? { ...e, commissionType: v } : e)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="percentage">Percentagem (%)</SelectItem>
-                  <SelectItem value="fixed">Valor Fixo (AOA)</SelectItem>
+                  <SelectItem value="fixed">Valor Fixo (Kz)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">Taxa</label>
+              <label className="text-xs text-vn-muted block mb-1">Taxa</label>
               <Input
                 type="number"
                 step="0.5"
@@ -167,7 +167,7 @@ export function AffiliatesManager() {
               />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">Cookie (dias)</label>
+              <label className="text-xs text-vn-muted block mb-1">Cookie (dias)</label>
               <Input
                 type="number"
                 value={editing.cookieDays}
@@ -176,7 +176,7 @@ export function AffiliatesManager() {
             </div>
           </div>
           <div className="flex gap-2">
-            <Button onClick={save} disabled={saving} className="bg-orange-500 hover:bg-orange-600 text-white">
+            <Button onClick={save} disabled={saving}>
               {saving ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
               Guardar
             </Button>
@@ -186,12 +186,12 @@ export function AffiliatesManager() {
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="p-4 border-b border-gray-100 flex justify-between items-center">
-          <h3 className="font-semibold text-gray-900">
+      <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+        <div className="p-4 border-b border-vn-border flex justify-between items-center">
+          <h3 className="font-semibold text-vn-text">
             Lista de Afiliados
             {stats.pending > 0 && (
-              <span className="ml-2 text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full font-medium">
+              <span className="ml-2 text-xs bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 px-2 py-0.5 rounded-full font-medium">
                 {stats.pending} pendente{stats.pending !== 1 ? 's' : ''}
               </span>
             )}
@@ -204,12 +204,12 @@ export function AffiliatesManager() {
 
         {loading ? (
           <div className="p-12 text-center">
-            <RefreshCw className="w-6 h-6 text-orange-500 animate-spin mx-auto" />
+            <RefreshCw className="w-6 h-6 text-vn-accent animate-spin mx-auto" />
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-500 text-xs font-semibold uppercase">
+              <thead className="bg-vn-hover text-vn-muted text-xs font-semibold uppercase">
                 <tr>
                   <th className="px-4 py-3 text-left">Afiliado</th>
                   <th className="px-4 py-3 text-left">Código</th>
@@ -221,35 +221,35 @@ export function AffiliatesManager() {
                   <th className="px-4 py-3"></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-vn-border">
                 {affiliates.map(a => (
-                  <tr key={a.id} className="hover:bg-gray-50 transition-colors">
+                  <tr key={a.id} className="hover:bg-vn-hover transition-colors">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-gray-900">{a.customer.name}</p>
-                      <p className="text-xs text-gray-400">{a.customer.email}</p>
+                      <p className="font-medium text-vn-text">{a.customer.name}</p>
+                      <p className="text-xs text-vn-muted">{a.customer.email}</p>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1">
-                        <code className="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono">{a.code}</code>
+                        <code className="text-xs bg-vn-hover px-2 py-0.5 rounded font-mono">{a.code}</code>
                         <a href={a.link} target="_blank" rel="noopener noreferrer" title="Abrir link">
-                          <ExternalLink className="w-3 h-3 text-gray-400 hover:text-orange-500" />
+                          <ExternalLink className="w-3 h-3 text-vn-muted hover:text-vn-accent" />
                         </a>
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <Badge className={`${STATUS_COLORS[a.status] ?? 'bg-gray-100 text-gray-600'} border-0`}>
+                      <Badge className={`${STATUS_COLORS[a.status] ?? 'bg-vn-hover text-vn-muted'} border-0`}>
                         {STATUS_LABELS[a.status] ?? a.status}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-right text-gray-700">{a.totalClicks}</td>
-                    <td className="px-4 py-3 text-right text-gray-700">{a.totalSales}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-orange-600">
-                      {Number(a.totalEarned).toLocaleString()} AOA
+                    <td className="px-4 py-3 text-right text-vn-text">{a.totalClicks}</td>
+                    <td className="px-4 py-3 text-right text-vn-text">{a.totalSales}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-vn-accent">
+                      {Number(a.totalEarned).toLocaleString()} Kz
                     </td>
-                    <td className="px-4 py-3 text-right text-gray-500">
+                    <td className="px-4 py-3 text-right text-vn-muted">
                       {a.commissionType === 'percentage'
                         ? `${a.commissionRate}%`
-                        : `${Number(a.commissionRate).toLocaleString()} AOA`}
+                        : `${Number(a.commissionRate).toLocaleString()} Kz`}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1 justify-end">
@@ -269,7 +269,7 @@ export function AffiliatesManager() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="text-red-500 hover:bg-red-50"
+                            className="text-red-700 dark:text-red-300 hover:bg-red-500/10"
                             onClick={() => updateStatus(a, 'suspended')}
                           >
                             <Ban className="w-3 h-3 mr-1" /> Suspender
@@ -291,8 +291,8 @@ export function AffiliatesManager() {
                 {affiliates.length === 0 && (
                   <tr>
                     <td colSpan={8} className="px-4 py-16 text-center">
-                      <Users className="w-10 h-10 text-gray-200 mx-auto mb-2" />
-                      <p className="text-gray-400">Nenhum afiliado ainda.</p>
+                      <Users className="w-10 h-10 text-vn-muted/40 mx-auto mb-2" />
+                      <p className="text-vn-muted">Nenhum afiliado ainda.</p>
                     </td>
                   </tr>
                 )}

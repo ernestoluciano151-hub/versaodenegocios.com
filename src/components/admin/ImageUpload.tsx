@@ -65,7 +65,7 @@ export function ImageUpload({
     <div className="space-y-2">
       <div className="flex gap-2 items-center">
         {index !== undefined && (
-          <span className="text-xs text-gray-400 w-6 text-right flex-shrink-0">{index + 1}</span>
+          <span className="text-xs text-vn-muted w-6 text-right flex-shrink-0">{index + 1}</span>
         )}
         <Input
           value={value}
@@ -102,10 +102,10 @@ export function ImageUpload({
         )}
       </div>
 
-      {error && <p className="text-xs text-red-500 ml-8">{error}</p>}
+      {error && <p className="text-xs text-red-700 dark:text-red-300 ml-8">{error}</p>}
 
       {value && (
-        <div className="ml-8 relative w-20 h-20 rounded-lg overflow-hidden border border-gray-200 bg-gray-50">
+        <div className="ml-8 relative w-20 h-20 rounded-lg overflow-hidden border border-vn-border bg-vn-hover">
           <Image
             src={value}
             alt="Preview"

@@ -83,7 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {DARK_MODE_ENABLED && (
           <script
             dangerouslySetInnerHTML={{
-              __html: `try{if(localStorage.getItem('${THEME_KEY}')==='dark'&&!location.pathname.startsWith('/admin'))document.documentElement.classList.add('dark')}catch(e){}`,
+              __html: `try{if(localStorage.getItem('${THEME_KEY}')==='dark')document.documentElement.classList.add('dark')}catch(e){}`,
             }}
           />
         )}

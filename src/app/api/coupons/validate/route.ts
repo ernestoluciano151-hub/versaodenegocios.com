@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
+import { formatCurrency } from '@/lib/utils'
 import { getClientIp } from '@/lib/client-ip'
 
 export async function POST(req: NextRequest) {
@@ -14,23 +15,23 @@ export async function POST(req: NextRequest) {
 
   if (!code) return NextResponse.json({ error: 'Código obrigatório' }, { status: 400 })
 
-  const coupon = await prisma.coupon.findUnique({ where: { code: code.toUpperCase() } })
+  const coupon = await prisma.coupon.findUnique({ where: { code: String(code).trim().toUpperCase() } })
 
   if (!coupon || !coupon.active) {
-    return NextResponse.json({ error: 'Cupão inválido ou expirado' }, { status: 404 })
+    return NextResponse.json({ error: 'Este cupão não existe ou já não está activo.' }, { status: 404 })
   }
 
   if (coupon.expiresAt && coupon.expiresAt < new Date()) {
-    return NextResponse.json({ error: 'Cupão expirado' }, { status: 400 })
+    return NextResponse.json({ error: 'Este cupão já expirou.' }, { status: 400 })
   }
 
   if (coupon.maxUses && coupon.usedCount >= coupon.maxUses) {
-    return NextResponse.json({ error: 'Cupão atingiu o limite de utilizações' }, { status: 400 })
+    return NextResponse.json({ error: 'Este cupão já atingiu o limite de utilizações.' }, { status: 400 })
   }
 
-  if (coupon.minOrder && subtotal < Number(coupon.minOrder)) {
+  if (coupon.minOrder && Number(subtotal) < Number(coupon.minOrder)) {
     return NextResponse.json({
-      error: `Valor mínimo de ${Number(coupon.minOrder).toLocaleString('pt-AO')} AOA necessário`,
+      error: `Este cupão é para compras a partir de ${formatCurrency(Number(coupon.minOrder))}.`,
     }, { status: 400 })
   }
 

@@ -64,7 +64,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
               type: 'in',
               quantity: item.quantity,
               reference: `Pedido #${order.id.slice(-8).toUpperCase()}`,
-              notes: 'Reposição — pagamento cancelado',
+              notes: 'Reposição: pagamento cancelado',
             },
           })
         }

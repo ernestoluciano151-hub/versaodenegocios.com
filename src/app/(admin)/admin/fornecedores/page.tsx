@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma'
 import { TopBar } from '@/components/admin/TopBar'
 import { SupplierManager } from './SupplierManager'
 
+export const metadata = { title: 'Fornecedores' }
+
 export default async function FornecedoresPage() {
   const suppliers = await prisma.supplier.findMany({
     orderBy: { name: 'asc' },

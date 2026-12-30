@@ -48,12 +48,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) => void }) {
   const icons = { success: CheckCircle, error: AlertCircle, info: Info, warning: AlertCircle }
   const colors = {
-    success: 'bg-green-50 border-green-200 text-green-800',
-    error: 'bg-red-50 border-red-200 text-red-800',
-    info: 'bg-blue-50 border-blue-200 text-blue-800',
-    warning: 'bg-yellow-50 border-yellow-200 text-yellow-800',
+    success: 'bg-green-500/10 border-green-500/30 text-green-700 dark:text-green-300',
+    error: 'bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300',
+    info: 'bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-300',
+    warning: 'bg-yellow-500/10 border-yellow-500/30 text-yellow-700 dark:text-yellow-300',
   }
-  const iconColors = { success: 'text-green-500', error: 'text-red-500', info: 'text-blue-500', warning: 'text-yellow-500' }
+  const iconColors = { success: 'text-green-700 dark:text-green-300', error: 'text-red-700 dark:text-red-300', info: 'text-blue-700 dark:text-blue-300', warning: 'text-yellow-700 dark:text-yellow-300' }
   const Icon = icons[toast.type]
 
   return (

@@ -24,14 +24,14 @@ const ROLES = [
 ]
 
 const ROLE_COLORS: Record<string, string> = {
-  SUPER_ADMIN: 'bg-red-100 text-red-700',
-  ADMIN: 'bg-orange-100 text-orange-700',
-  FINANCIAL_MANAGER: 'bg-green-100 text-green-700',
-  SALES_MANAGER: 'bg-blue-100 text-blue-700',
-  MARKETING: 'bg-purple-100 text-purple-700',
-  SUPPORT: 'bg-cyan-100 text-cyan-700',
-  WAREHOUSE: 'bg-yellow-100 text-yellow-700',
-  OPERATOR: 'bg-gray-100 text-gray-700',
+  SUPER_ADMIN: 'bg-red-500/15 text-red-700 dark:text-red-300',
+  ADMIN: 'bg-orange-500/15 text-vn-accent',
+  FINANCIAL_MANAGER: 'bg-green-500/15 text-green-700 dark:text-green-300',
+  SALES_MANAGER: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+  MARKETING: 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
+  SUPPORT: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300',
+  WAREHOUSE: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300',
+  OPERATOR: 'bg-vn-hover text-vn-text',
 }
 
 function roleLabel(role: string) {
@@ -48,7 +48,7 @@ function getInitials(name: string) {
 }
 
 function formatDate(d: any) {
-  if (!d) return '—'
+  if (!d) return '-'
   return new Date(d).toLocaleDateString('pt-AO', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
@@ -83,15 +83,15 @@ export function UsersTab({ users: initial }: Props) {
 
   function passwordStrength(pwd: string): { label: string; color: string; ok: boolean } {
     if (pwd.length === 0) return { label: '', color: '', ok: false }
-    if (pwd.length < 6) return { label: 'Muito fraca', color: 'text-red-500', ok: false }
-    if (pwd.length < 8) return { label: 'Fraca', color: 'text-orange-500', ok: false }
+    if (pwd.length < 6) return { label: 'Muito fraca', color: 'text-red-700 dark:text-red-300', ok: false }
+    if (pwd.length < 8) return { label: 'Fraca', color: 'text-vn-accent', ok: false }
     const hasUpper = /[A-Z]/.test(pwd)
     const hasNumber = /\d/.test(pwd)
     const hasSpecial = /[^A-Za-z0-9]/.test(pwd)
     const score = [hasUpper, hasNumber, hasSpecial].filter(Boolean).length
-    if (score === 3) return { label: 'Forte ✓', color: 'text-green-600', ok: true }
-    if (score === 2) return { label: 'Média', color: 'text-yellow-600', ok: true }
-    return { label: 'Fraca', color: 'text-orange-500', ok: false }
+    if (score === 3) return { label: 'Forte ✓', color: 'text-green-700 dark:text-green-300', ok: true }
+    if (score === 2) return { label: 'Média', color: 'text-yellow-700 dark:text-yellow-300', ok: true }
+    return { label: 'Fraca', color: 'text-vn-accent', ok: false }
   }
 
   function showToast(type: 'success' | 'error', message: string) {
@@ -197,16 +197,16 @@ export function UsersTab({ users: initial }: Props) {
   return (
     <div className="space-y-4">
       {toast && (
-        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-500/10 text-green-700 dark:text-green-300 border border-green-500/30' : 'bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30'}`}>
           {toast.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
           {toast.message}
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="font-semibold text-gray-900">Utilizadores ({users.length})</h2>
-          <Button onClick={() => { setForm(EMPTY_FORM); setNewOpen(true) }} className="bg-orange-500 hover:bg-orange-600 text-white gap-2" size="sm">
+      <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+        <div className="px-5 py-4 border-b border-vn-border flex items-center justify-between">
+          <h2 className="font-semibold text-vn-text">Utilizadores ({users.length})</h2>
+          <Button onClick={() => { setForm(EMPTY_FORM); setNewOpen(true) }} className="bg-orange-500 hover:bg-orange-400 text-vn-ink gap-2" size="sm">
             <Plus className="w-4 h-4" />
             Novo Utilizador
           </Button>
@@ -215,39 +215,39 @@ export function UsersTab({ users: initial }: Props) {
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="bg-gray-50">
-                <TableHead className="text-xs uppercase text-gray-500">Utilizador</TableHead>
-                <TableHead className="text-xs uppercase text-gray-500">Papel</TableHead>
-                <TableHead className="text-xs uppercase text-gray-500">Departamento</TableHead>
-                <TableHead className="text-xs uppercase text-gray-500">Estado</TableHead>
-                <TableHead className="text-xs uppercase text-gray-500">Último Login</TableHead>
-                <TableHead className="text-xs uppercase text-gray-500 text-right">Acções</TableHead>
+              <TableRow className="bg-vn-hover">
+                <TableHead className="text-xs uppercase text-vn-muted">Utilizador</TableHead>
+                <TableHead className="text-xs uppercase text-vn-muted">Papel</TableHead>
+                <TableHead className="text-xs uppercase text-vn-muted">Departamento</TableHead>
+                <TableHead className="text-xs uppercase text-vn-muted">Estado</TableHead>
+                <TableHead className="text-xs uppercase text-vn-muted">Último Login</TableHead>
+                <TableHead className="text-xs uppercase text-vn-muted text-right">Acções</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {users.map((u) => (
-                <TableRow key={u.id} className="hover:bg-gray-50">
+                <TableRow key={u.id} className="hover:bg-vn-hover">
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-orange-100 text-orange-700 font-semibold flex items-center justify-center text-sm">
+                      <div className="w-9 h-9 rounded-full bg-orange-500/15 text-vn-accent font-semibold flex items-center justify-center text-sm">
                         {getInitials(u.name)}
                       </div>
                       <div>
-                        <p className="font-medium text-gray-900 text-sm">{u.name}</p>
-                        <p className="text-xs text-gray-400">{u.email}</p>
+                        <p className="font-medium text-vn-text text-sm">{u.name}</p>
+                        <p className="text-xs text-vn-muted">{u.email}</p>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${ROLE_COLORS[u.role] ?? 'bg-gray-100 text-gray-700'}`}>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${ROLE_COLORS[u.role] ?? 'bg-vn-hover text-vn-text'}`}>
                       {roleLabel(u.role)}
                     </span>
                   </TableCell>
-                  <TableCell className="text-sm text-gray-600">{u.department ?? '—'}</TableCell>
+                  <TableCell className="text-sm text-vn-muted">{u.department ?? '-'}</TableCell>
                   <TableCell>
                     <Switch checked={u.active} onCheckedChange={() => toggleActive(u)} />
                   </TableCell>
-                  <TableCell className="text-sm text-gray-500">{formatDate(u.lastLoginAt)}</TableCell>
+                  <TableCell className="text-sm text-vn-muted">{formatDate(u.lastLoginAt)}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
                       <Button size="sm" variant="ghost" onClick={() => { setSelected(u); setForm({ name: u.name, email: u.email, password: '', confirmPassword: '', role: u.role, department: u.department ?? '', active: u.active }); setEditOpen(true) }}>
@@ -256,7 +256,7 @@ export function UsersTab({ users: initial }: Props) {
                       <Button size="sm" variant="ghost" onClick={() => { setSelected(u); setNewPwd(''); setPwdOpen(true) }}>
                         <Key className="w-3.5 h-3.5" />
                       </Button>
-                      <Button size="sm" variant="ghost" className="text-red-500 hover:text-red-700" onClick={() => { setSelected(u); setDeleteOpen(true) }}>
+                      <Button size="sm" variant="ghost" className="text-red-700 dark:text-red-300 hover:text-red-700 dark:hover:text-red-300" onClick={() => { setSelected(u); setDeleteOpen(true) }}>
                         <Trash2 className="w-3.5 h-3.5" />
                       </Button>
                     </div>
@@ -265,7 +265,7 @@ export function UsersTab({ users: initial }: Props) {
               ))}
               {users.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-gray-400 py-8">
+                  <TableCell colSpan={6} className="text-center text-vn-muted py-8">
                     Nenhum utilizador encontrado.
                   </TableCell>
                 </TableRow>
@@ -295,12 +295,12 @@ export function UsersTab({ users: initial }: Props) {
                   placeholder="Mínimo 8 caracteres"
                 />
                 <div className="absolute right-1 top-1/2 -translate-y-1/2 flex gap-0.5">
-                  <button type="button" onClick={() => setShowPwd((v) => !v)} className="p-1.5 text-gray-400 hover:text-gray-600" tabIndex={-1}>
+                  <button type="button" onClick={() => setShowPwd((v) => !v)} className="p-1.5 text-vn-muted hover:text-vn-muted" tabIndex={-1}>
                     {showPwd ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
                   {form.password && (
-                    <button type="button" onClick={() => copyPassword(form.password)} className="p-1.5 text-gray-400 hover:text-gray-600" tabIndex={-1} title="Copiar password">
-                      {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                    <button type="button" onClick={() => copyPassword(form.password)} className="p-1.5 text-vn-muted hover:text-vn-muted" tabIndex={-1} title="Copiar password">
+                      {copied ? <Check className="w-3.5 h-3.5 text-green-700 dark:text-green-300" /> : <Copy className="w-3.5 h-3.5" />}
                     </button>
                   )}
                 </div>
@@ -318,12 +318,12 @@ export function UsersTab({ users: initial }: Props) {
                   onChange={(e) => setField('confirmPassword', e.target.value)}
                   className="pr-10"
                 />
-                <button type="button" onClick={() => setShowConfirmPwd((v) => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600" tabIndex={-1}>
+                <button type="button" onClick={() => setShowConfirmPwd((v) => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-vn-muted hover:text-vn-muted" tabIndex={-1}>
                   {showConfirmPwd ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
               </div>
               {form.confirmPassword && form.password !== form.confirmPassword && (
-                <p className="text-xs mt-1 text-red-500">As palavras-passe não coincidem</p>
+                <p className="text-xs mt-1 text-red-700 dark:text-red-300">As palavras-passe não coincidem</p>
               )}
             </div>
             <div>
@@ -343,7 +343,7 @@ export function UsersTab({ users: initial }: Props) {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setNewOpen(false)}>Cancelar</Button>
-            <Button onClick={handleCreate} disabled={loading || form.password.length < 8 || form.password !== form.confirmPassword} className="bg-orange-500 hover:bg-orange-600 text-white">
+            <Button onClick={handleCreate} disabled={loading || form.password.length < 8 || form.password !== form.confirmPassword}>
               {loading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}Criar
             </Button>
           </div>
@@ -376,7 +376,7 @@ export function UsersTab({ users: initial }: Props) {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setEditOpen(false)}>Cancelar</Button>
-            <Button onClick={handleEdit} disabled={loading} className="bg-orange-500 hover:bg-orange-600 text-white">
+            <Button onClick={handleEdit} disabled={loading}>
               {loading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}Guardar
             </Button>
           </div>
@@ -390,7 +390,7 @@ export function UsersTab({ users: initial }: Props) {
             <DialogTitle>Redefinir Palavra-passe</DialogTitle>
           </DialogHeader>
           <div className="py-2">
-            <p className="text-sm text-gray-500 mb-4">Nova palavra-passe para <strong>{selected?.name}</strong></p>
+            <p className="text-sm text-vn-muted mb-4">Nova palavra-passe para <strong>{selected?.name}</strong></p>
             <Label>Nova Palavra-passe</Label>
             <div className="relative mt-1">
               <Input
@@ -401,12 +401,12 @@ export function UsersTab({ users: initial }: Props) {
                 placeholder="Mínimo 8 caracteres"
               />
               <div className="absolute right-1 top-1/2 -translate-y-1/2 flex gap-0.5">
-                <button type="button" onClick={() => setShowResetPwd((v) => !v)} className="p-1.5 text-gray-400 hover:text-gray-600" tabIndex={-1}>
+                <button type="button" onClick={() => setShowResetPwd((v) => !v)} className="p-1.5 text-vn-muted hover:text-vn-muted" tabIndex={-1}>
                   {showResetPwd ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
                 {newPwd && (
-                  <button type="button" onClick={() => copyPassword(newPwd)} className="p-1.5 text-gray-400 hover:text-gray-600" tabIndex={-1} title="Copiar para clipboard">
-                    {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                  <button type="button" onClick={() => copyPassword(newPwd)} className="p-1.5 text-vn-muted hover:text-vn-muted" tabIndex={-1} title="Copiar para clipboard">
+                    {copied ? <Check className="w-3.5 h-3.5 text-green-700 dark:text-green-300" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
                 )}
               </div>
@@ -415,12 +415,12 @@ export function UsersTab({ users: initial }: Props) {
               <p className={`text-xs mt-1 ${passwordStrength(newPwd).color}`}>{passwordStrength(newPwd).label}</p>
             )}
             {newPwd && newPwd.length < 8 && (
-              <p className="text-xs text-red-500 mt-1">A palavra-passe deve ter pelo menos 8 caracteres</p>
+              <p className="text-xs text-red-700 dark:text-red-300 mt-1">A palavra-passe deve ter pelo menos 8 caracteres</p>
             )}
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setPwdOpen(false)}>Cancelar</Button>
-            <Button onClick={handleResetPassword} disabled={loading || !newPwd || newPwd.length < 8} className="bg-orange-500 hover:bg-orange-600 text-white">
+            <Button onClick={handleResetPassword} disabled={loading || !newPwd || newPwd.length < 8}>
               {loading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}Redefinir
             </Button>
           </div>
@@ -433,7 +433,7 @@ export function UsersTab({ users: initial }: Props) {
           <DialogHeader>
             <DialogTitle>Eliminar Utilizador</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-gray-600 py-2">Tem a certeza que deseja eliminar <strong>{selected?.name}</strong>? Esta acção não pode ser revertida.</p>
+          <p className="text-sm text-vn-muted py-2">Tem a certeza que deseja eliminar <strong>{selected?.name}</strong>? Esta acção não pode ser revertida.</p>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setDeleteOpen(false)}>Cancelar</Button>
             <Button onClick={handleDelete} disabled={loading} variant="destructive">

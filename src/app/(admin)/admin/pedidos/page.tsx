@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button'
 import { Eye, Search, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { OrderStatus, PaymentStatus } from '@/types'
 
+export const metadata = { title: 'Encomendas' }
+
 const PAGE_SIZE = 25
 
 async function getOrders(status?: string, search?: string, page = 1) {
@@ -64,26 +66,26 @@ async function OrdersTable({ status, search, page }: { status?: string; search?:
     <div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[820px] text-sm">
-          <thead className="border-b border-gray-200 bg-gray-50">
+          <thead className="border-b border-vn-border bg-vn-solid">
             <tr>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Pedido</th>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Cliente</th>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Estado</th>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Pagamento</th>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Total</th>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Data</th>
-              <th className="py-3 px-4 sticky right-0 bg-gray-50" />
+              <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Pedido</th>
+              <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Cliente</th>
+              <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Estado</th>
+              <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Pagamento</th>
+              <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Total</th>
+              <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Data</th>
+              <th className="py-3 px-4 sticky right-0 bg-vn-solid" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-vn-border">
             {orders.map((order) => (
-              <tr key={order.id} className="hover:bg-gray-50 group">
-                <td className="py-3 px-4 font-mono text-xs font-semibold text-gray-700">
+              <tr key={order.id} className="hover:bg-vn-hover group">
+                <td className="py-3 px-4 font-mono text-xs font-semibold text-vn-text">
                   #{order.id.slice(-8).toUpperCase()}
                 </td>
                 <td className="py-3 px-4">
-                  <p className="font-medium text-gray-900">{order.customer?.name ?? order.guestName ?? 'Convidado'}</p>
-                  <p className="text-xs text-gray-400">{order.customer?.email ?? order.guestEmail}</p>
+                  <p className="font-medium text-vn-text">{order.customer?.name ?? order.guestName ?? 'Convidado'}</p>
+                  <p className="text-xs text-vn-muted">{order.customer?.email ?? order.guestEmail}</p>
                 </td>
                 <td className="py-3 px-4">
                   <OrderStatusBadge status={order.status as OrderStatus} />
@@ -93,11 +95,11 @@ async function OrdersTable({ status, search, page }: { status?: string; search?:
                     <PaymentStatusBadge status={order.payments[0].paymentStatus as PaymentStatus} />
                   )}
                 </td>
-                <td className="py-3 px-4 font-medium text-gray-900">{formatCurrency(Number(order.total))}</td>
-                <td className="py-3 px-4 text-xs text-gray-400">{formatDate(order.createdAt)}</td>
-                <td className="py-3 px-4 sticky right-0 bg-white group-hover:bg-gray-50 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.08)]">
+                <td className="py-3 px-4 font-medium text-vn-text">{formatCurrency(Number(order.total))}</td>
+                <td className="py-3 px-4 text-xs text-vn-muted">{formatDate(order.createdAt)}</td>
+                <td className="py-3 px-4 sticky right-0 bg-vn-solid shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.08)]">
                   <Link href={`/admin/pedidos/${order.id}`}>
-                    <Button size="sm" variant="ghost" className="text-black hover:text-black"><Eye className="w-4 h-4" strokeWidth={2.25} /></Button>
+                    <Button size="sm" variant="ghost" aria-label="Ver encomenda"><Eye className="w-4 h-4 shrink-0" strokeWidth={2.25} /></Button>
                   </Link>
                 </td>
               </tr>
@@ -105,14 +107,14 @@ async function OrdersTable({ status, search, page }: { status?: string; search?:
           </tbody>
         </table>
         {orders.length === 0 && (
-          <div className="text-center py-12 text-gray-500">Nenhum pedido encontrado.</div>
+          <div className="text-center py-12 text-vn-muted">Nenhum pedido encontrado.</div>
         )}
       </div>
 
       {/* Pagination */}
       {pages > 1 && (
-        <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between">
-          <p className="text-xs text-gray-500">{total} pedidos · página {page} de {pages}</p>
+        <div className="px-4 py-3 border-t border-vn-border flex items-center justify-between">
+          <p className="text-xs text-vn-muted">{total} pedidos · página {page} de {pages}</p>
           <div className="flex gap-1">
             {page > 1 && (
               <Link href={buildUrl(page - 1)}>
@@ -123,7 +125,7 @@ async function OrdersTable({ status, search, page }: { status?: string; search?:
               const p = i + 1
               return (
                 <Link key={p} href={buildUrl(p)}>
-                  <Button size="sm" variant={p === page ? 'default' : 'ghost'} className={p === page ? 'bg-orange-500 text-white hover:bg-orange-600' : ''}>
+                  <Button size="sm" variant={p === page ? 'default' : 'ghost'} className={p === page ? 'bg-orange-500 text-vn-ink hover:bg-orange-400' : ''}>
                     {p}
                   </Button>
                 </Link>
@@ -147,19 +149,19 @@ export default async function PedidosAdminPage({ searchParams }: { searchParams:
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <TopBar title="Pedidos" />
+      <TopBar title="Encomendas" />
       <div className="flex-1 overflow-y-auto p-6">
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center gap-3 p-4 border-b border-gray-200">
+          <div className="flex flex-wrap items-center gap-3 p-4 border-b border-vn-border">
             <form className="flex items-center gap-2 flex-wrap">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-vn-muted" />
                 <input
                   name="q"
                   defaultValue={q}
                   placeholder="Pesquisar cliente..."
-                  className="pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 w-56"
+                  className="pl-9 pr-4 py-2 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 w-56"
                 />
               </div>
               <div className="flex gap-1 flex-wrap">
@@ -167,7 +169,7 @@ export default async function PedidosAdminPage({ searchParams }: { searchParams:
                   <Link
                     key={opt.value}
                     href={`/admin/pedidos${opt.value ? `?status=${opt.value}` : ''}`}
-                    className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-colors ${status === opt.value || (!status && !opt.value) ? 'bg-orange-500 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                    className={`px-3 py-1.5 text-xs rounded-full font-medium transition-colors ${status === opt.value || (!status && !opt.value) ? 'bg-orange-500 text-vn-ink' : 'bg-vn-hover text-vn-muted hover:bg-vn-border'}`}
                   >
                     {opt.label}
                   </Link>
@@ -176,7 +178,7 @@ export default async function PedidosAdminPage({ searchParams }: { searchParams:
             </form>
           </div>
 
-          <Suspense fallback={<div className="p-8 text-center text-gray-500">A carregar...</div>}>
+          <Suspense fallback={<div className="p-8 text-center text-vn-muted">A carregar...</div>}>
             <OrdersTable status={status} search={q} page={page} />
           </Suspense>
         </div>

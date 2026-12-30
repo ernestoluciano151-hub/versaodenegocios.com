@@ -5,6 +5,8 @@ import { Mail, Users, Tag } from 'lucide-react'
 import { CouponManager } from './CouponManager'
 import { CampaignManager } from './CampaignManager'
 
+export const metadata = { title: 'Cupões e campanhas' }
+
 export default async function MarketingPage() {
   const [campaigns, newsletterCount, coupons] = await Promise.all([
     prisma.campaign.findMany({ orderBy: { createdAt: 'desc' }, take: 20 }),
@@ -32,21 +34,21 @@ export default async function MarketingPage() {
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <TopBar title="Marketing" />
+      <TopBar title="Cupões e campanhas" />
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
         {/* Summary */}
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <div className="flex items-center gap-2 mb-1"><Users className="w-4 h-4 text-gray-400" /><span className="text-xs text-gray-500">Subscritores</span></div>
-            <p className="text-2xl font-bold text-gray-900">{newsletterCount}</p>
+          <div className="bg-vn-solid rounded-3xl border border-vn-border p-4">
+            <div className="flex items-center gap-2 mb-1"><Users className="w-4 h-4 text-vn-muted" /><span className="text-xs text-vn-muted">Subscritores</span></div>
+            <p className="text-2xl font-bold text-vn-text">{newsletterCount}</p>
           </div>
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <div className="flex items-center gap-2 mb-1"><Mail className="w-4 h-4 text-gray-400" /><span className="text-xs text-gray-500">Campanhas</span></div>
-            <p className="text-2xl font-bold text-gray-900">{campaigns.length}</p>
+          <div className="bg-vn-solid rounded-3xl border border-vn-border p-4">
+            <div className="flex items-center gap-2 mb-1"><Mail className="w-4 h-4 text-vn-muted" /><span className="text-xs text-vn-muted">Campanhas</span></div>
+            <p className="text-2xl font-bold text-vn-text">{campaigns.length}</p>
           </div>
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <div className="flex items-center gap-2 mb-1"><Tag className="w-4 h-4 text-gray-400" /><span className="text-xs text-gray-500">Cupões Activos</span></div>
-            <p className="text-2xl font-bold text-gray-900">{coupons.filter(c => c.active).length}</p>
+          <div className="bg-vn-solid rounded-3xl border border-vn-border p-4">
+            <div className="flex items-center gap-2 mb-1"><Tag className="w-4 h-4 text-vn-muted" /><span className="text-xs text-vn-muted">Cupões Activos</span></div>
+            <p className="text-2xl font-bold text-vn-text">{coupons.filter(c => c.active).length}</p>
           </div>
         </div>
 

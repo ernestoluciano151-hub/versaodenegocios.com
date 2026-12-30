@@ -48,7 +48,7 @@ export function CustomerStatusToggle({ customerId, initialActive, initialSuspend
       <button
         onClick={() => doAction('unban')}
         disabled={loading}
-        className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-red-50 text-red-700 border-red-200 hover:bg-red-100 disabled:opacity-50 transition-colors"
+        className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/30 hover:bg-red-500/15 disabled:opacity-50 transition-colors"
         title="Clique para desbanir"
       >
         {loading ? '…' : 'Banido'}
@@ -61,7 +61,7 @@ export function CustomerStatusToggle({ customerId, initialActive, initialSuspend
       <button
         onClick={() => doAction('unsuspend')}
         disabled={loading}
-        className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-100 disabled:opacity-50 transition-colors"
+        className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-yellow-500/10 text-yellow-700 dark:text-yellow-300 border-yellow-500/30 hover:bg-yellow-500/15 disabled:opacity-50 transition-colors"
         title="Clique para remover suspensão"
       >
         {loading ? '…' : 'Suspenso'}
@@ -74,7 +74,7 @@ export function CustomerStatusToggle({ customerId, initialActive, initialSuspend
       <button
         onClick={() => doAction('suspend')}
         disabled={loading}
-        className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-green-50 text-green-700 border-green-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 disabled:opacity-50 transition-colors"
+        className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-green-500/10 text-green-700 dark:text-green-300 border-green-500/30 hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-300 hover:border-red-500/30 disabled:opacity-50 transition-colors"
         title="Clique para suspender"
       >
         {loading ? '…' : 'Activo'}
@@ -86,7 +86,7 @@ export function CustomerStatusToggle({ customerId, initialActive, initialSuspend
     <button
       onClick={() => doAction('unsuspend')}
       disabled={loading}
-      className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-gray-50 text-gray-600 border-gray-200 hover:bg-green-50 hover:text-green-700 hover:border-green-200 disabled:opacity-50 transition-colors"
+      className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-vn-hover text-vn-muted border-vn-border hover:bg-green-500/10 hover:text-green-700 dark:hover:text-green-300 hover:border-green-500/30 disabled:opacity-50 transition-colors"
       title="Clique para activar"
     >
       {loading ? '…' : 'Inactivo'}

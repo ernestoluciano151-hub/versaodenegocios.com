@@ -31,9 +31,9 @@ interface ViewEntry {
 }
 
 const RISK_COLORS: Record<string, string> = {
-  low: 'bg-yellow-100 text-yellow-700',
-  medium: 'bg-orange-100 text-orange-700',
-  high: 'bg-red-100 text-red-700',
+  low: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300',
+  medium: 'bg-orange-500/15 text-vn-accent',
+  high: 'bg-red-500/15 text-red-700 dark:text-red-300',
 }
 
 export function LeadsAndFraudManager() {
@@ -79,20 +79,20 @@ export function LeadsAndFraudManager() {
       <TabsContent value="fraud">
         <div className="space-y-3">
           {fraudFlags.length === 0 ? (
-            <div className="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-400">Nenhum flag de fraude.</div>
+            <div className="bg-vn-solid rounded-3xl border border-vn-border p-10 text-center text-vn-muted">Nada suspeito.</div>
           ) : fraudFlags.map(f => (
-            <div key={f.id} className={`bg-white rounded-xl border p-4 flex items-start gap-4 ${f.resolved ? 'border-gray-100 opacity-60' : 'border-red-100'}`}>
+            <div key={f.id} className={`bg-vn-solid rounded-3xl border p-4 flex items-start gap-4 ${f.resolved ? 'border-vn-border opacity-60' : 'border-red-500/30'}`}>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${RISK_COLORS[f.riskLevel] ?? 'bg-gray-100 text-gray-600'}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${RISK_COLORS[f.riskLevel] ?? 'bg-vn-hover text-vn-muted'}`}>
                     {f.riskLevel.toUpperCase()}
                   </span>
-                  <span className="text-xs text-gray-400">{new Date(f.createdAt).toLocaleDateString('pt-PT')}</span>
-                  {f.resolved && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Resolvido</span>}
+                  <span className="text-xs text-vn-muted">{new Date(f.createdAt).toLocaleDateString('pt-PT')}</span>
+                  {f.resolved && <span className="text-xs bg-green-500/15 text-green-700 dark:text-green-300 px-2 py-0.5 rounded-full">Resolvido</span>}
                 </div>
-                <p className="font-medium text-gray-900 text-sm">{f.reason}</p>
-                <p className="text-xs text-gray-500">{f.customer.name} · {f.customer.email}</p>
-                {f.details && <pre className="text-xs text-gray-400 mt-1 overflow-x-auto">{JSON.stringify(f.details, null, 2)}</pre>}
+                <p className="font-medium text-vn-text text-sm">{f.reason}</p>
+                <p className="text-xs text-vn-muted">{f.customer.name} · {f.customer.email}</p>
+                {f.details && <pre className="text-xs text-vn-muted mt-1 overflow-x-auto">{JSON.stringify(f.details, null, 2)}</pre>}
               </div>
               {!f.resolved && (
                 <Button size="sm" onClick={() => resolveFlag(f.id)} className="bg-green-500 hover:bg-green-600 text-white flex-shrink-0">
@@ -106,25 +106,25 @@ export function LeadsAndFraudManager() {
 
       {/* Leads */}
       <TabsContent value="leads">
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-100">
+            <thead className="bg-vn-hover border-b border-vn-border">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Evento</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Cliente</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Produto</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Data</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-vn-muted">Evento</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-vn-muted">Cliente</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-vn-muted">Produto</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-vn-muted">Data</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-vn-border">
               {leads.length === 0 ? (
-                <tr><td colSpan={4} className="px-4 py-8 text-center text-gray-400">Nenhum lead registado.</td></tr>
+                <tr><td colSpan={4} className="px-4 py-8 text-center text-vn-muted">Nenhum lead registado.</td></tr>
               ) : leads.map(l => (
-                <tr key={l.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3"><span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">{l.event}</span></td>
-                  <td className="px-4 py-3 text-gray-600">{l.customer?.name ?? <span className="text-gray-400">Anónimo</span>}</td>
-                  <td className="px-4 py-3 text-gray-600">{l.product?.name ?? '—'}</td>
-                  <td className="px-4 py-3 text-gray-400 text-xs">{new Date(l.createdAt).toLocaleDateString('pt-PT')}</td>
+                <tr key={l.id} className="hover:bg-vn-hover">
+                  <td className="px-4 py-3"><span className="px-2 py-0.5 bg-blue-500/15 text-blue-700 dark:text-blue-300 rounded text-xs font-medium">{l.event}</span></td>
+                  <td className="px-4 py-3 text-vn-muted">{l.customer?.name ?? <span className="text-vn-muted">Anónimo</span>}</td>
+                  <td className="px-4 py-3 text-vn-muted">{l.product?.name ?? '-'}</td>
+                  <td className="px-4 py-3 text-vn-muted text-xs">{new Date(l.createdAt).toLocaleDateString('pt-PT')}</td>
                 </tr>
               ))}
             </tbody>
@@ -134,23 +134,23 @@ export function LeadsAndFraudManager() {
 
       {/* View History */}
       <TabsContent value="views">
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-100">
+            <thead className="bg-vn-hover border-b border-vn-border">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Produto</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Cliente</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Visto em</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-vn-muted">Produto</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-vn-muted">Cliente</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-vn-muted">Visto em</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-vn-border">
               {views.length === 0 ? (
-                <tr><td colSpan={3} className="px-4 py-8 text-center text-gray-400">Sem histórico de visualizações.</td></tr>
+                <tr><td colSpan={3} className="px-4 py-8 text-center text-vn-muted">Sem histórico de visualizações.</td></tr>
               ) : views.map(v => (
-                <tr key={v.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 font-medium text-gray-900">{v.product.name}</td>
-                  <td className="px-4 py-3 text-gray-600">{v.customer?.name ?? <span className="text-gray-400">Anónimo</span>}</td>
-                  <td className="px-4 py-3 text-gray-400 text-xs">{new Date(v.viewedAt).toLocaleString('pt-PT')}</td>
+                <tr key={v.id} className="hover:bg-vn-hover">
+                  <td className="px-4 py-3 font-medium text-vn-text">{v.product.name}</td>
+                  <td className="px-4 py-3 text-vn-muted">{v.customer?.name ?? <span className="text-vn-muted">Anónimo</span>}</td>
+                  <td className="px-4 py-3 text-vn-muted text-xs">{new Date(v.viewedAt).toLocaleString('pt-PT')}</td>
                 </tr>
               ))}
             </tbody>

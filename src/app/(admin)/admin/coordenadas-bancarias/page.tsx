@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Plus, Pencil, Trash2, Building2, Check, X } from 'lucide-react'
+import { AdminPage } from '@/components/admin/AdminPage'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -67,38 +68,36 @@ export default function CoordenadasBancariasPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Coordenadas Bancárias</h1>
-          <p className="text-sm text-gray-500 mt-1">Contas disponíveis para transferência no checkout</p>
-        </div>
-        <Button onClick={openNew}><Plus className="w-4 h-4" /> Adicionar Banco</Button>
+    <AdminPage title="Contas bancárias">
+    <div className="max-w-4xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <p className="text-vn-muted">Aparecem no pagamento por transferência e no email da encomenda.</p>
+        <Button onClick={openNew}><Plus className="w-4 h-4" /> Juntar conta</Button>
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-gray-400">A carregar...</div>
+        <div className="text-center py-12 text-vn-muted">A carregar...</div>
       ) : accounts.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
-          <Building2 className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-500 mb-4">Nenhuma conta bancária configurada.</p>
+        <div className="text-center py-12 bg-vn-solid rounded-3xl border border-vn-border">
+          <Building2 className="w-12 h-12 text-vn-muted/40 mx-auto mb-3" />
+          <p className="text-vn-muted mb-4">Nenhuma conta bancária configurada.</p>
           <Button onClick={openNew}><Plus className="w-4 h-4" /> Adicionar</Button>
         </div>
       ) : (
         <div className="space-y-3">
           {accounts.map((a) => (
-            <div key={a.id} className={`bg-white rounded-xl border p-4 flex items-start justify-between gap-4 ${a.active ? 'border-gray-200' : 'border-gray-100 opacity-60'}`}>
+            <div key={a.id} className={`bg-vn-solid rounded-3xl border p-4 flex items-start justify-between gap-4 ${a.active ? 'border-vn-border' : 'border-vn-border opacity-60'}`}>
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Building2 className="w-5 h-5 text-blue-600" />
+                <div className="w-10 h-10 bg-blue-500/15 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <Building2 className="w-5 h-5 text-blue-700 dark:text-blue-300" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-semibold text-gray-900">{a.bankName}</p>
-                    {!a.active && <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">Inactivo</span>}
+                    <p className="font-semibold text-vn-text">{a.bankName}</p>
+                    {!a.active && <span className="text-xs bg-red-500/15 text-red-700 dark:text-red-300 px-2 py-0.5 rounded-full">Inactivo</span>}
                   </div>
-                  <p className="text-sm text-gray-500">Titular: {a.accountHolder}</p>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs text-gray-400 font-mono">
+                  <p className="text-sm text-vn-muted">Titular: {a.accountHolder}</p>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs text-vn-muted font-mono">
                     {a.iban && <span>IBAN: {a.iban}</span>}
                     {a.nib && <span>NIB: {a.nib}</span>}
                     {a.accountNumber && <span>Conta: {a.accountNumber}</span>}
@@ -107,13 +106,13 @@ export default function CoordenadasBancariasPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
-                <button onClick={() => toggle(a)} title={a.active ? 'Desactivar' : 'Activar'} className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
-                  {a.active ? <Check className="w-4 h-4 text-green-600" /> : <X className="w-4 h-4 text-gray-400" />}
+                <button onClick={() => toggle(a)} title={a.active ? 'Desactivar' : 'Activar'} className="p-1.5 rounded-lg hover:bg-vn-hover transition-colors">
+                  {a.active ? <Check className="w-4 h-4 text-green-700 dark:text-green-300" /> : <X className="w-4 h-4 text-vn-muted" />}
                 </button>
-                <button onClick={() => openEdit(a)} className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
-                  <Pencil className="w-4 h-4 text-gray-500" />
+                <button onClick={() => openEdit(a)} className="p-1.5 rounded-lg hover:bg-vn-hover transition-colors">
+                  <Pencil className="w-4 h-4 text-vn-muted" />
                 </button>
-                <button onClick={() => remove(a.id)} className="p-1.5 rounded-lg hover:bg-red-50 transition-colors">
+                <button onClick={() => remove(a.id)} className="p-1.5 rounded-lg hover:bg-red-500/10 transition-colors">
                   <Trash2 className="w-4 h-4 text-red-400" />
                 </button>
               </div>
@@ -125,11 +124,11 @@ export default function CoordenadasBancariasPage() {
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowForm(false)} />
-          <div className="relative bg-white rounded-t-2xl sm:rounded-2xl w-full sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-5 border-b sticky top-0 bg-white">
-              <h2 className="font-bold text-gray-900">{editing ? 'Editar Banco' : 'Adicionar Banco'}</h2>
-              <button onClick={() => setShowForm(false)} className="p-1.5 rounded-lg hover:bg-gray-100">
-                <X className="w-5 h-5 text-gray-500" />
+          <div className="relative bg-vn-solid rounded-t-2xl sm:rounded-2xl w-full sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-5 border-b sticky top-0 bg-vn-solid">
+              <h2 className="font-bold text-vn-text">{editing ? 'Editar Banco' : 'Juntar conta'}</h2>
+              <button onClick={() => setShowForm(false)} className="p-1.5 rounded-lg hover:bg-vn-hover">
+                <X className="w-5 h-5 text-vn-muted" />
               </button>
             </div>
             <div className="p-5 space-y-4">
@@ -140,7 +139,7 @@ export default function CoordenadasBancariasPage() {
                     {PRESET_BANKS.map((b) => (
                       <button key={b.bankName} type="button"
                         onClick={() => setForm(f => ({ ...f, bankName: b.label }))}
-                        className={`px-3 py-1.5 rounded-lg border text-sm transition-colors ${form.bankName === b.label ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 hover:border-gray-300'}`}
+                        className={`px-3 py-1.5 rounded-full border text-sm transition-colors ${form.bankName === b.label ? 'border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-300' : 'border-vn-border hover:border-vn-muted/50'}`}
                       >{b.bankName}</button>
                     ))}
                   </div>
@@ -185,5 +184,6 @@ export default function CoordenadasBancariasPage() {
         </div>
       )}
     </div>
+    </AdminPage>
   )
 }

@@ -48,10 +48,10 @@ export function CustomerNotes({ customerId }: { customerId: string }) {
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-      <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
-        <StickyNote className="w-4 h-4 text-gray-400" />
-        <h2 className="font-semibold text-gray-900">Notas Internas</h2>
+    <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+      <div className="px-5 py-4 border-b border-vn-border flex items-center gap-2">
+        <StickyNote className="w-4 h-4 text-vn-muted" />
+        <h2 className="font-semibold text-vn-text">Notas Internas</h2>
       </div>
 
       <div className="p-4 space-y-3">
@@ -62,13 +62,13 @@ export function CustomerNotes({ customerId }: { customerId: string }) {
             onChange={e => setContent(e.target.value)}
             placeholder="Adicionar nota interna..."
             rows={2}
-            className="flex-1 text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none"
+            className="flex-1 text-sm border border-vn-border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none"
           />
           <Button
             size="sm"
             onClick={addNote}
             disabled={saving || !content.trim()}
-            className="self-end bg-orange-500 hover:bg-orange-600 text-white"
+            className="self-end bg-orange-500 hover:bg-orange-400 text-vn-ink"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
           </Button>
@@ -76,15 +76,15 @@ export function CustomerNotes({ customerId }: { customerId: string }) {
 
         {/* Notes list */}
         {loading ? (
-          <div className="text-center py-4 text-gray-400 text-sm">A carregar...</div>
+          <div className="text-center py-4 text-vn-muted text-sm">A carregar...</div>
         ) : notes.length === 0 ? (
-          <p className="text-center py-4 text-gray-400 text-sm">Sem notas internas.</p>
+          <p className="text-center py-4 text-vn-muted text-sm">Sem notas internas.</p>
         ) : (
           <div className="space-y-2 max-h-60 overflow-y-auto">
             {notes.map(n => (
-              <div key={n.id} className="bg-yellow-50 border border-yellow-100 rounded-lg p-3">
-                <p className="text-sm text-gray-800">{n.content}</p>
-                <p className="text-xs text-gray-400 mt-1">
+              <div key={n.id} className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
+                <p className="text-sm text-vn-text">{n.content}</p>
+                <p className="text-xs text-vn-muted mt-1">
                   {n.authorName && `${n.authorName} · `}{formatDate(n.createdAt)}
                 </p>
               </div>

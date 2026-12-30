@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma'
 import { TopBar } from '@/components/admin/TopBar'
 import { ImportManager } from './ImportManager'
 
+export const metadata = { title: 'Importações' }
+
 export default async function ImportacoesPage() {
   const [imports, suppliers] = await Promise.all([
     prisma.import.findMany({

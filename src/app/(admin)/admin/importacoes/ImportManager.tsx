@@ -33,7 +33,7 @@ const emptyForm = { supplierId: '', reference: '', totalCost: '', shippingCost: 
 
 function calcLanded(f: typeof emptyForm): string {
   const total = Number(f.totalCost || 0) + Number(f.shippingCost || 0) + Number(f.customsDuty || 0) + Number(f.otherCosts || 0)
-  return total > 0 ? total.toLocaleString('pt-AO') : '—'
+  return total > 0 ? total.toLocaleString('pt-AO') : '-'
 }
 
 export function ImportManager({ initialImports, suppliers }: { initialImports: Import[]; suppliers: Supplier[] }) {
@@ -109,19 +109,19 @@ export function ImportManager({ initialImports, suppliers }: { initialImports: I
   const fmt = (n: number) => Number(n).toLocaleString('pt-AO', { style: 'currency', currency: 'AOA', minimumFractionDigits: 0 })
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-      <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-        <h2 className="font-semibold text-gray-900">Importações</h2>
+    <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+      <div className="px-5 py-4 border-b border-vn-border flex items-center justify-between">
+        <h2 className="font-semibold text-vn-text">Importações</h2>
         <Button size="sm" onClick={openNew} className="gap-1">
           <Plus className="w-4 h-4" /> Nova Importação
         </Button>
       </div>
 
       {showForm && (
-        <div className="p-5 border-b border-gray-100 bg-gray-50">
+        <div className="p-5 border-b border-vn-border bg-vn-hover">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-medium text-gray-900">{editId ? 'Editar Importação' : 'Nova Importação'}</h3>
-            <button onClick={cancelForm}><X className="w-4 h-4 text-gray-400" /></button>
+            <h3 className="font-medium text-vn-text">{editId ? 'Editar Importação' : 'Nova Importação'}</h3>
+            <button onClick={cancelForm}><X className="w-4 h-4 text-vn-muted" /></button>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div>
@@ -142,24 +142,24 @@ export function ImportManager({ initialImports, suppliers }: { initialImports: I
               </select>
             </div>
             <div>
-              <Label>Custo Total (AOA)</Label>
+              <Label>Custo Total (Kz)</Label>
               <Input type="number" value={form.totalCost} onChange={e => setForm(f => ({ ...f, totalCost: e.target.value }))} min={0} step="0.01" />
             </div>
             <div>
-              <Label>Frete (AOA)</Label>
+              <Label>Frete (Kz)</Label>
               <Input type="number" value={form.shippingCost} onChange={e => setForm(f => ({ ...f, shippingCost: e.target.value }))} min={0} step="0.01" />
             </div>
             <div>
-              <Label>Alfândega (AOA)</Label>
+              <Label>Alfândega (Kz)</Label>
               <Input type="number" value={form.customsDuty} onChange={e => setForm(f => ({ ...f, customsDuty: e.target.value }))} min={0} step="0.01" />
             </div>
             <div>
-              <Label>Outros Custos (AOA)</Label>
+              <Label>Outros Custos (Kz)</Label>
               <Input type="number" value={form.otherCosts} onChange={e => setForm(f => ({ ...f, otherCosts: e.target.value }))} min={0} step="0.01" />
             </div>
             <div>
               <Label>Custo Final (auto)</Label>
-              <div className="h-9 flex items-center px-3 bg-gray-100 rounded-md text-sm font-bold text-gray-700">{calcLanded(form)} AOA</div>
+              <div className="h-9 flex items-center px-3 bg-vn-hover rounded-md text-sm font-bold text-vn-text">{calcLanded(form)} Kz</div>
             </div>
             <div>
               <Label>Chegada Estimada</Label>
@@ -170,7 +170,7 @@ export function ImportManager({ initialImports, suppliers }: { initialImports: I
               <Input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="Observações..." />
             </div>
           </div>
-          {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
+          {error && <p className="text-sm text-red-700 dark:text-red-300 mt-2">{error}</p>}
           <div className="flex gap-2 mt-4">
             <Button onClick={handleSave} disabled={saving}>
               {saving && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}
@@ -183,24 +183,24 @@ export function ImportManager({ initialImports, suppliers }: { initialImports: I
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="border-b border-gray-200 bg-gray-50">
+          <thead className="border-b border-vn-border bg-vn-hover">
             <tr>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Referência</th>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Fornecedor</th>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Custo Total</th>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Custo Final</th>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Estado</th>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Chegada Est.</th>
-              <th className="text-right py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Acções</th>
+              <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Referência</th>
+              <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Fornecedor</th>
+              <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Custo Total</th>
+              <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Custo Final</th>
+              <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Estado</th>
+              <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Chegada Est.</th>
+              <th className="text-right py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Acções</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-vn-border">
             {imports.map((imp) => (
-              <tr key={imp.id} className="hover:bg-gray-50">
-                <td className="py-3 px-4 font-mono text-xs font-medium text-gray-900">{imp.reference}</td>
+              <tr key={imp.id} className="hover:bg-vn-hover">
+                <td className="py-3 px-4 font-mono text-xs font-medium text-vn-text">{imp.reference}</td>
                 <td className="py-3 px-4">
                   <p className="font-medium">{imp.supplier.name}</p>
-                  <p className="text-xs text-gray-400">{imp.supplier.country}</p>
+                  <p className="text-xs text-vn-muted">{imp.supplier.country}</p>
                 </td>
                 <td className="py-3 px-4">{fmt(Number(imp.totalCost))}</td>
                 <td className="py-3 px-4 font-bold">{fmt(Number(imp.totalLanded))}</td>
@@ -209,14 +209,14 @@ export function ImportManager({ initialImports, suppliers }: { initialImports: I
                     value={imp.status}
                     onChange={e => updateStatus(imp, e.target.value as ImportStatus)}
                     disabled={updatingStatusId === imp.id}
-                    className="text-xs rounded border border-gray-200 px-2 py-1 bg-white"
+                    className="text-xs rounded border border-vn-border px-2 py-1 bg-vn-solid"
                   >
                     {Object.entries(STATUS_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                   </select>
                 </td>
-                <td className="py-3 px-4 text-xs text-gray-400">{imp.estimatedArrival ? new Date(imp.estimatedArrival).toLocaleDateString('pt-AO') : '—'}</td>
+                <td className="py-3 px-4 text-xs text-vn-muted">{imp.estimatedArrival ? new Date(imp.estimatedArrival).toLocaleDateString('pt-AO') : '-'}</td>
                 <td className="py-3 px-4 text-right">
-                  <button onClick={() => openEdit(imp)} className="p-1.5 rounded hover:bg-gray-100 text-gray-500" title="Editar">
+                  <button onClick={() => openEdit(imp)} className="p-1.5 rounded hover:bg-vn-hover text-vn-muted" title="Editar">
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
                 </td>
@@ -225,7 +225,7 @@ export function ImportManager({ initialImports, suppliers }: { initialImports: I
           </tbody>
         </table>
         {imports.length === 0 && (
-          <div className="text-center py-12 text-gray-500">Nenhuma importação encontrada.</div>
+          <div className="text-center py-12 text-vn-muted">Nenhuma importação encontrada.</div>
         )}
       </div>
     </div>

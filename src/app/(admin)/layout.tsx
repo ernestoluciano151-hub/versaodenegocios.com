@@ -6,7 +6,7 @@ import { ToastProvider } from '@/components/ui/toast'
 import type { PermissionMap } from '@/lib/permissions'
 
 export const metadata: Metadata = {
-  title: { default: 'Admin | VN Commerce', template: '%s | Admin VN Commerce' },
+  title: { default: 'Administração', template: '%s | Admin VN Commerce' },
   robots: 'noindex,nofollow',
 }
 
@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <ToastProvider>
-      <div className="flex h-screen bg-gray-100 overflow-hidden">
+      <div className="flex h-dvh bg-vn-bg text-vn-text overflow-hidden">
         <Sidebar role={role} permissions={permissions} />
         <MobileSidebar role={role} permissions={permissions} />
         <div className="flex-1 flex flex-col overflow-hidden">

@@ -11,6 +11,8 @@ import { ArrowLeft, Edit, Package, TrendingUp, AlertTriangle, Layers } from 'luc
 import { ProductEditForm } from './ProductEditForm'
 import { VariantsTab } from './VariantsTab'
 
+export const metadata = { title: 'Produto' }
+
 export default async function AdminProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const product = await prisma.product.findUnique({
@@ -51,14 +53,14 @@ export default async function AdminProductDetailPage({ params }: { params: Promi
             { label: 'Stock Actual', value: product.stock, icon: Package, alert: product.stock <= product.minStock },
             { label: 'Stock Mínimo', value: product.minStock, icon: AlertTriangle, alert: false },
             { label: 'Total Vendido', value: `${totalSold} un.`, icon: TrendingUp, alert: false },
-            { label: 'Receita Total', value: formatCurrency(totalRevenue), icon: TrendingUp, alert: false },
+            { label: 'Receita total', value: formatCurrency(totalRevenue), icon: TrendingUp, alert: false },
           ].map(({ label, value, icon: Icon, alert }) => (
-            <div key={label} className={`bg-white rounded-xl border p-4 ${alert ? 'border-orange-300' : 'border-gray-200'}`}>
+            <div key={label} className={`bg-vn-solid rounded-3xl border p-4 ${alert ? 'border-orange-500/40' : 'border-vn-border'}`}>
               <div className="flex items-center gap-2 mb-1">
-                <Icon className={`w-4 h-4 ${alert ? 'text-orange-500' : 'text-gray-400'}`} />
-                <span className="text-xs text-gray-500">{label}</span>
+                <Icon className={`w-4 h-4 ${alert ? 'text-vn-accent' : 'text-vn-muted'}`} />
+                <span className="text-xs text-vn-muted">{label}</span>
               </div>
-              <p className={`text-xl font-bold ${alert ? 'text-orange-600' : 'text-gray-900'}`}>{value}</p>
+              <p className={`text-xl font-bold ${alert ? 'text-vn-accent' : 'text-vn-text'}`}>{value}</p>
             </div>
           ))}
         </div>
@@ -66,9 +68,9 @@ export default async function AdminProductDetailPage({ params }: { params: Promi
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Edit form */}
           <div className="lg:col-span-2">
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
-              <h2 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                <Edit className="w-4 h-4" /> Editar Produto
+            <div className="bg-vn-solid rounded-3xl border border-vn-border p-6">
+              <h2 className="text-base font-semibold text-vn-text mb-4 flex items-center gap-2">
+                <Edit className="w-4 h-4" /> Editar produto
               </h2>
               <ProductEditForm product={{
                 id: product.id,
@@ -99,34 +101,34 @@ export default async function AdminProductDetailPage({ params }: { params: Promi
           {/* Sidebar */}
           <div className="space-y-4">
             {/* Images */}
-            <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <h3 className="text-sm font-semibold text-gray-700 mb-3">Imagens</h3>
+            <div className="bg-vn-solid rounded-3xl border border-vn-border p-4">
+              <h3 className="text-sm font-semibold text-vn-text mb-3">Imagens</h3>
               {product.images.length > 0 ? (
                 <div className="grid grid-cols-3 gap-2">
                   {product.images.map((img, i) => (
-                    <div key={i} className="aspect-square relative bg-gray-50 rounded-lg overflow-hidden border border-gray-200">
+                    <div key={i} className="aspect-square relative bg-vn-hover rounded-lg overflow-hidden border border-vn-border">
                       <Image src={img} alt={`img ${i + 1}`} fill className="object-contain p-1" />
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-400">Sem imagens</p>
+                <p className="text-sm text-vn-muted">Sem imagens</p>
               )}
             </div>
 
             {/* Recent orders */}
-            <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <h3 className="text-sm font-semibold text-gray-700 mb-3">Últimas Vendas</h3>
+            <div className="bg-vn-solid rounded-3xl border border-vn-border p-4">
+              <h3 className="text-sm font-semibold text-vn-text mb-3">Últimas Vendas</h3>
               {product.orderItems.length === 0 ? (
-                <p className="text-sm text-gray-400">Sem vendas ainda</p>
+                <p className="text-sm text-vn-muted">Sem vendas ainda</p>
               ) : (
                 <ul className="space-y-2">
                   {product.orderItems.map((item) => (
                     <li key={item.id} className="flex items-center justify-between text-sm">
-                      <Link href={`/admin/pedidos/${item.orderId}`} className="text-orange-500 hover:underline font-mono text-xs">
+                      <Link href={`/admin/pedidos/${item.orderId}`} className="text-vn-accent hover:underline font-mono text-xs">
                         #{item.orderId.slice(-8).toUpperCase()}
                       </Link>
-                      <span className="text-gray-500">{item.quantity}×</span>
+                      <span className="text-vn-muted">{item.quantity}×</span>
                       <span className="font-medium">{formatCurrency(Number(item.salePrice ?? item.price))}</span>
                     </li>
                   ))}
@@ -135,18 +137,18 @@ export default async function AdminProductDetailPage({ params }: { params: Promi
             </div>
 
             {/* Variants */}
-            <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <h3 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
-                <Layers className="w-4 h-4 text-gray-400" /> Variantes
+            <div className="bg-vn-solid rounded-3xl border border-vn-border p-4">
+              <h3 className="text-sm font-semibold text-vn-text mb-4 flex items-center gap-2">
+                <Layers className="w-4 h-4 text-vn-muted" /> Variantes
               </h3>
               <VariantsTab productId={product.id} />
             </div>
 
             {/* Inventory movements */}
-            <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <h3 className="text-sm font-semibold text-gray-700 mb-3">Movimentos de Stock</h3>
+            <div className="bg-vn-solid rounded-3xl border border-vn-border p-4">
+              <h3 className="text-sm font-semibold text-vn-text mb-3">Movimentos de Stock</h3>
               {product.inventoryMoves.length === 0 ? (
-                <p className="text-sm text-gray-400">Sem movimentos</p>
+                <p className="text-sm text-vn-muted">Sem movimentos</p>
               ) : (
                 <ul className="space-y-2">
                   {product.inventoryMoves.map((m) => (
@@ -154,8 +156,8 @@ export default async function AdminProductDetailPage({ params }: { params: Promi
                       <Badge variant={m.type === 'in' ? 'success' : m.type === 'out' ? 'destructive' : 'secondary'} className="text-xs">
                         {m.type === 'in' ? '+' : m.type === 'out' ? '-' : '~'}{m.quantity}
                       </Badge>
-                      <span className="text-xs text-gray-400">{m.reference ?? m.type}</span>
-                      <span className="text-xs text-gray-400">{formatDate(m.createdAt)}</span>
+                      <span className="text-xs text-vn-muted">{m.reference ?? m.type}</span>
+                      <span className="text-xs text-vn-muted">{formatDate(m.createdAt)}</span>
                     </li>
                   ))}
                 </ul>

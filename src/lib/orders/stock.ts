@@ -51,7 +51,7 @@ export async function deductStockOnGpoPayment(orderId: string): Promise<boolean>
           type: 'out',
           quantity: item.quantity,
           reference: `Pedido #${orderId.slice(-8).toUpperCase()}`,
-          notes: 'Saída — pagamento Multicaixa Express confirmado (GPO)',
+          notes: 'Saída: pagamento Multicaixa Express confirmado (GPO)',
         },
       })
     }

@@ -7,7 +7,7 @@ export function MobileMenuButton() {
   return (
     <button
       onClick={openMobileMenu}
-      className="flex lg:hidden items-center gap-2 p-2 bg-orange-500 text-white rounded-lg"
+      className="flex lg:hidden items-center gap-2 p-2 bg-orange-500 text-vn-ink rounded-lg"
       aria-label="Abrir menu"
     >
       <Menu className="w-5 h-5" />

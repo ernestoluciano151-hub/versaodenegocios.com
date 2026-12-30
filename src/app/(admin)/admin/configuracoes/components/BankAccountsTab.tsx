@@ -92,20 +92,20 @@ export function BankAccountsTab({ bankAccounts: initial }: Props) {
   function AccountRow({ acc }: { acc: any }) {
     return (
       <div className="px-5 py-4 flex items-center gap-4">
-        <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
-          <Landmark className="w-5 h-5 text-blue-600" />
+        <div className="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center">
+          <Landmark className="w-5 h-5 text-blue-700 dark:text-blue-300" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-medium text-gray-900 text-sm">{acc.bankName}</p>
-          <p className="text-xs text-gray-400">{acc.accountHolder} • {acc.currency}</p>
-          {(acc.iban || acc.nib) && <p className="text-xs text-gray-300 font-mono">{acc.iban || acc.nib}</p>}
+          <p className="font-medium text-vn-text text-sm">{acc.bankName}</p>
+          <p className="text-xs text-vn-muted">{acc.accountHolder} • {acc.currency}</p>
+          {(acc.iban || acc.nib) && <p className="text-xs text-vn-muted/40 font-mono">{acc.iban || acc.nib}</p>}
         </div>
         <div className="flex items-center gap-1">
-          <span className={`text-xs px-2 py-0.5 rounded-full ${acc.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{acc.active ? 'Activa' : 'Inactiva'}</span>
+          <span className={`text-xs px-2 py-0.5 rounded-full ${acc.active ? 'bg-green-500/15 text-green-700 dark:text-green-300' : 'bg-vn-hover text-vn-muted'}`}>{acc.active ? 'Activa' : 'Inactiva'}</span>
         </div>
         <div className="flex items-center gap-1">
           <Button size="sm" variant="ghost" onClick={() => openEdit(acc)}><Edit2 className="w-3.5 h-3.5" /></Button>
-          <Button size="sm" variant="ghost" className="text-red-500 hover:text-red-700" onClick={() => { setEditing(acc); setDeleteOpen(true) }}><Trash2 className="w-3.5 h-3.5" /></Button>
+          <Button size="sm" variant="ghost" className="text-red-700 dark:text-red-300 hover:text-red-700 dark:hover:text-red-300" onClick={() => { setEditing(acc); setDeleteOpen(true) }}><Trash2 className="w-3.5 h-3.5" /></Button>
         </div>
       </div>
     )
@@ -114,37 +114,37 @@ export function BankAccountsTab({ bankAccounts: initial }: Props) {
   return (
     <div className="max-w-3xl space-y-4">
       {toast && (
-        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-500/10 text-green-700 dark:text-green-300 border border-green-500/30' : 'bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30'}`}>
           {toast.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
           {toast.message}
         </div>
       )}
 
       <div className="flex justify-end">
-        <Button onClick={openNew} className="bg-orange-500 hover:bg-orange-600 text-white gap-2" size="sm">
+        <Button onClick={openNew} className="gap-2" size="sm">
           <Plus className="w-4 h-4" />Nova Conta
         </Button>
       </div>
 
       {/* Transfers */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-5 py-3 border-b border-gray-100 bg-gray-50">
-          <h3 className="text-sm font-semibold text-gray-600 uppercase tracking-wide">Transferência</h3>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+        <div className="px-5 py-3 border-b border-vn-border bg-vn-hover">
+          <h3 className="text-sm font-semibold text-vn-muted uppercase tracking-wide">Transferência</h3>
         </div>
-        <div className="divide-y divide-gray-100">
+        <div className="divide-y divide-vn-border">
           {transfers.map((a) => <AccountRow key={a.id} acc={a} />)}
-          {transfers.length === 0 && <p className="px-5 py-6 text-sm text-gray-400">Nenhuma conta de transferência.</p>}
+          {transfers.length === 0 && <p className="px-5 py-6 text-sm text-vn-muted">Nenhuma conta de transferência.</p>}
         </div>
       </div>
 
       {/* Deposits */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-5 py-3 border-b border-gray-100 bg-gray-50">
-          <h3 className="text-sm font-semibold text-gray-600 uppercase tracking-wide">Depósito</h3>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+        <div className="px-5 py-3 border-b border-vn-border bg-vn-hover">
+          <h3 className="text-sm font-semibold text-vn-muted uppercase tracking-wide">Depósito</h3>
         </div>
-        <div className="divide-y divide-gray-100">
+        <div className="divide-y divide-vn-border">
           {deposits.map((a) => <AccountRow key={a.id} acc={a} />)}
-          {deposits.length === 0 && <p className="px-5 py-6 text-sm text-gray-400">Nenhuma conta de depósito.</p>}
+          {deposits.length === 0 && <p className="px-5 py-6 text-sm text-vn-muted">Nenhuma conta de depósito.</p>}
         </div>
       </div>
 
@@ -194,7 +194,7 @@ export function BankAccountsTab({ bankAccounts: initial }: Props) {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSave} disabled={loading} className="bg-orange-500 hover:bg-orange-600 text-white">
+            <Button onClick={handleSave} disabled={loading}>
               {loading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
               {editing ? 'Guardar' : 'Criar'}
             </Button>
@@ -206,7 +206,7 @@ export function BankAccountsTab({ bankAccounts: initial }: Props) {
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader><DialogTitle>Eliminar Conta</DialogTitle></DialogHeader>
-          <p className="text-sm text-gray-600 py-2">Tem a certeza que deseja eliminar a conta do <strong>{editing?.bankName}</strong>?</p>
+          <p className="text-sm text-vn-muted py-2">Tem a certeza que deseja eliminar a conta do <strong>{editing?.bankName}</strong>?</p>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setDeleteOpen(false)}>Cancelar</Button>
             <Button onClick={handleDelete} disabled={loading} variant="destructive">

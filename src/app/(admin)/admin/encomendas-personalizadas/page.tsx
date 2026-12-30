@@ -27,15 +27,15 @@ const STATUS_LABELS: Record<CustomOrderStatus, string> = {
 }
 
 const STATUS_COLORS: Record<CustomOrderStatus, string> = {
-  received:    'bg-gray-100 text-gray-700',
-  analyzing:   'bg-blue-100 text-blue-700',
-  negotiating: 'bg-purple-100 text-purple-700',
-  approved:    'bg-emerald-100 text-emerald-700',
+  received:    'bg-vn-hover text-vn-text',
+  analyzing:   'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+  negotiating: 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
+  approved:    'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
   rejected:    'bg-rose-100 text-rose-700',
-  purchasing:  'bg-orange-100 text-orange-700',
-  in_transit:  'bg-cyan-100 text-cyan-700',
-  delivered:   'bg-green-100 text-green-700',
-  cancelled:   'bg-red-100 text-red-700',
+  purchasing:  'bg-orange-500/15 text-vn-accent',
+  in_transit:  'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300',
+  delivered:   'bg-green-500/15 text-green-700 dark:text-green-300',
+  cancelled:   'bg-red-500/15 text-red-700 dark:text-red-300',
 }
 
 const ALL_STATUSES = Object.keys(STATUS_LABELS) as CustomOrderStatus[]
@@ -209,7 +209,7 @@ export default function EncomendasPersonalizadasPage() {
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <TopBar
-        title="Encomendas Personalizadas"
+        title="Pedidos especiais"
         actions={
           <Button variant="ghost" size="sm" onClick={loadOrders}>
             <RefreshCw className="w-4 h-4" />
@@ -221,19 +221,19 @@ export default function EncomendasPersonalizadasPage() {
         {/* Stats bar */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           {[
-            { label: 'Total', value: stats.total, icon: ClipboardList, color: 'text-gray-600 bg-gray-100' },
-            { label: 'Recebidos', value: stats.received, icon: Clock, color: 'text-orange-600 bg-orange-100' },
-            { label: 'A Negociar', value: stats.negotiating, icon: MessageSquare, color: 'text-purple-600 bg-purple-100' },
-            { label: 'Aprovados', value: stats.approved, icon: CheckCircle, color: 'text-emerald-600 bg-emerald-100' },
-            { label: 'Entregues', value: stats.delivered, icon: Package, color: 'text-green-600 bg-green-100' },
+            { label: 'Total', value: stats.total, icon: ClipboardList, color: 'text-vn-muted bg-vn-hover' },
+            { label: 'Recebidos', value: stats.received, icon: Clock, color: 'text-vn-accent bg-orange-500/15' },
+            { label: 'A Negociar', value: stats.negotiating, icon: MessageSquare, color: 'text-purple-700 dark:text-purple-300 bg-purple-500/15' },
+            { label: 'Aprovados', value: stats.approved, icon: CheckCircle, color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15' },
+            { label: 'Entregues', value: stats.delivered, icon: Package, color: 'text-green-700 dark:text-green-300 bg-green-500/15' },
           ].map(s => (
-            <div key={s.label} className="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3">
+            <div key={s.label} className="bg-vn-solid rounded-3xl border border-vn-border p-4 flex items-center gap-3">
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${s.color}`}>
                 <s.icon className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-gray-900">{s.value}</p>
-                <p className="text-xs text-gray-500">{s.label}</p>
+                <p className="text-2xl font-bold text-vn-text">{s.value}</p>
+                <p className="text-xs text-vn-muted">{s.label}</p>
               </div>
             </div>
           ))}
@@ -241,21 +241,21 @@ export default function EncomendasPersonalizadasPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4" style={{ minHeight: 0 }}>
           {/* Left sidebar — list */}
-          <div className="bg-white rounded-xl border border-gray-200 flex flex-col overflow-hidden">
-            <div className="p-3 border-b border-gray-100 space-y-2">
+          <div className="bg-vn-solid rounded-3xl border border-vn-border flex flex-col overflow-hidden">
+            <div className="p-3 border-b border-vn-border space-y-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-vn-muted" />
                 <input
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   placeholder="Pesquisar..."
-                  className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full pl-9 pr-3 py-2 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
                 />
               </div>
               <select
                 value={statusFilter}
                 onChange={e => setStatusFilter(e.target.value)}
-                className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="w-full text-sm border border-vn-border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
               >
                 <option value="all">Todos os estados</option>
                 {ALL_STATUSES.map(s => (
@@ -264,37 +264,37 @@ export default function EncomendasPersonalizadasPage() {
               </select>
             </div>
 
-            <div className="flex-1 overflow-y-auto divide-y divide-gray-50">
+            <div className="flex-1 overflow-y-auto divide-y divide-vn-border">
               {loading ? (
-                <div className="p-8 text-center text-gray-400 text-sm">A carregar...</div>
+                <div className="p-8 text-center text-vn-muted text-sm">A carregar...</div>
               ) : filtered.length === 0 ? (
-                <div className="p-8 text-center text-gray-400">
-                  <ClipboardList className="w-10 h-10 mx-auto mb-2 text-gray-200" />
+                <div className="p-8 text-center text-vn-muted">
+                  <ClipboardList className="w-10 h-10 mx-auto mb-2 text-vn-muted/40" />
                   <p className="text-sm">Sem encomendas</p>
                 </div>
               ) : filtered.map(o => (
                 <button
                   key={o.id}
                   onClick={() => selectOrder(o)}
-                  className={`w-full text-left p-4 hover:bg-gray-50 flex items-center justify-between gap-2 transition-colors ${
-                    selected?.id === o.id ? 'bg-orange-50 border-l-2 border-orange-500' : ''
+                  className={`w-full text-left p-4 hover:bg-vn-hover flex items-center justify-between gap-2 transition-colors ${
+                    selected?.id === o.id ? 'bg-orange-500/10 border-l-2 border-orange-500' : ''
                   }`}
                 >
                   <div className="min-w-0">
-                    <p className="font-medium text-gray-900 text-sm truncate">{o.title}</p>
-                    <p className="text-xs text-gray-500 truncate">{o.customerName}</p>
+                    <p className="font-medium text-vn-text text-sm truncate">{o.title}</p>
+                    <p className="text-xs text-vn-muted truncate">{o.customerName}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLORS[o.status]}`}>
                         {STATUS_LABELS[o.status]}
                       </span>
                       {o.messages.length > 0 && (
-                        <span className="text-xs text-gray-400 flex items-center gap-0.5">
+                        <span className="text-xs text-vn-muted flex items-center gap-0.5">
                           <MessageSquare className="w-3 h-3" /> {o.messages.length}
                         </span>
                       )}
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-gray-300 flex-shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-vn-muted/40 flex-shrink-0" />
                 </button>
               ))}
             </div>
@@ -303,32 +303,32 @@ export default function EncomendasPersonalizadasPage() {
           {/* Right — detail + chat */}
           <div className="lg:col-span-2 flex flex-col gap-4">
             {!selected ? (
-              <div className="bg-white rounded-xl border border-gray-200 flex-1 flex items-center justify-center min-h-64 text-gray-400">
+              <div className="bg-vn-solid rounded-3xl border border-vn-border flex-1 flex items-center justify-center min-h-64 text-vn-muted">
                 <div className="text-center">
-                  <ClipboardList className="w-12 h-12 mx-auto mb-3 text-gray-200" />
+                  <ClipboardList className="w-12 h-12 mx-auto mb-3 text-vn-muted/40" />
                   <p className="text-sm">Seleccione uma encomenda para ver detalhes</p>
                 </div>
               </div>
             ) : (
               <>
                 {/* Detail card */}
-                <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
                   {/* Header */}
-                  <div className="p-4 border-b border-gray-100 flex flex-wrap items-start justify-between gap-3">
+                  <div className="p-4 border-b border-vn-border flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <h3 className="font-semibold text-gray-900 text-lg">{selected.title}</h3>
-                      <p className="text-sm text-gray-500 mt-0.5">
+                      <h3 className="font-semibold text-vn-text text-lg">{selected.title}</h3>
+                      <p className="text-sm text-vn-muted mt-0.5">
                         {selected.customerName} · {selected.customerEmail}
                         {selected.customerPhone && ` · ${selected.customerPhone}`}
                       </p>
-                      <p className="text-xs text-gray-400 mt-0.5">{formatDate(selected.createdAt)}</p>
+                      <p className="text-xs text-vn-muted mt-0.5">{formatDate(selected.createdAt)}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <select
                         value={selected.status}
                         onChange={e => changeStatus(e.target.value as CustomOrderStatus)}
                         disabled={updatingStatus}
-                        className="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50"
+                        className="text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50"
                       >
                         {ALL_STATUSES.map(s => (
                           <option key={s} value={s}>{STATUS_LABELS[s]}</option>
@@ -349,27 +349,27 @@ export default function EncomendasPersonalizadasPage() {
                   </div>
 
                   {/* Info grid */}
-                  <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-4 border-b border-gray-100 text-sm">
+                  <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-4 border-b border-vn-border text-sm">
                     <div>
-                      <p className="text-xs text-gray-400 mb-1">Descrição</p>
-                      <p className="text-gray-700 text-xs leading-relaxed">{selected.description}</p>
+                      <p className="text-xs text-vn-muted mb-1">Descrição</p>
+                      <p className="text-vn-text text-xs leading-relaxed">{selected.description}</p>
                     </div>
                     {selected.originCountry && (
                       <div>
-                        <p className="text-xs text-gray-400 mb-1">Origem</p>
-                        <p className="text-gray-700 font-medium">{selected.originCountry}</p>
+                        <p className="text-xs text-vn-muted mb-1">Origem</p>
+                        <p className="text-vn-text font-medium">{selected.originCountry}</p>
                       </div>
                     )}
                     {selected.quantity != null && (
                       <div>
-                        <p className="text-xs text-gray-400 mb-1">Quantidade</p>
-                        <p className="text-gray-700 font-medium">{selected.quantity}</p>
+                        <p className="text-xs text-vn-muted mb-1">Quantidade</p>
+                        <p className="text-vn-text font-medium">{selected.quantity}</p>
                       </div>
                     )}
                     {selected.budget != null && (
                       <div>
-                        <p className="text-xs text-gray-400 mb-1">Orçamento cliente</p>
-                        <p className="text-gray-900 font-bold">
+                        <p className="text-xs text-vn-muted mb-1">Orçamento cliente</p>
+                        <p className="text-vn-text font-bold">
                           {formatCurrency(selected.budget)} {selected.currency}
                         </p>
                       </div>
@@ -377,13 +377,13 @@ export default function EncomendasPersonalizadasPage() {
                   </div>
 
                   {/* Quotation fields */}
-                  <div className="p-4 border-b border-gray-100">
-                    <p className="text-xs font-semibold text-gray-500 uppercase mb-3 flex items-center gap-1.5">
+                  <div className="p-4 border-b border-vn-border">
+                    <p className="text-xs font-semibold text-vn-muted uppercase mb-3 flex items-center gap-1.5">
                       <FileText className="w-3.5 h-3.5" /> Cotação Admin
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="text-xs text-gray-500 mb-1 block flex items-center gap-1">
+                        <label className="text-xs text-vn-muted mb-1 block flex items-center gap-1">
                           <DollarSign className="w-3 h-3" /> Preço Cotado
                         </label>
                         <input
@@ -391,11 +391,11 @@ export default function EncomendasPersonalizadasPage() {
                           value={quotedPrice}
                           onChange={e => setQuotedPrice(e.target.value)}
                           placeholder="0.00"
-                          className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full text-sm border border-vn-border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                         />
                       </div>
                       <div>
-                        <label className="text-xs text-gray-500 mb-1 block flex items-center gap-1">
+                        <label className="text-xs text-vn-muted mb-1 block flex items-center gap-1">
                           <Truck className="w-3 h-3" /> Envio
                         </label>
                         <input
@@ -403,17 +403,17 @@ export default function EncomendasPersonalizadasPage() {
                           value={quotedShipping}
                           onChange={e => setQuotedShipping(e.target.value)}
                           placeholder="0.00"
-                          className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full text-sm border border-vn-border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                         />
                       </div>
                       <div>
-                        <label className="text-xs text-gray-500 mb-1 block">Condições</label>
+                        <label className="text-xs text-vn-muted mb-1 block">Condições</label>
                         <input
                           type="text"
                           value={quotedConditions}
                           onChange={e => setQuotedConditions(e.target.value)}
                           placeholder="Ex: pagamento antecipado 50%"
-                          className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full text-sm border border-vn-border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                         />
                       </div>
                     </div>
@@ -429,7 +429,7 @@ export default function EncomendasPersonalizadasPage() {
                       </Button>
                     </div>
                     {(selected.quotedPrice != null || selected.quotedShipping != null || selected.quotedConditions) && (
-                      <div className="mt-2 p-2 bg-emerald-50 rounded-lg text-xs text-emerald-700 flex flex-wrap gap-3">
+                      <div className="mt-2 p-2 bg-emerald-500/10 rounded-lg text-xs text-emerald-700 dark:text-emerald-300 flex flex-wrap gap-3">
                         {selected.quotedPrice != null && <span>Preço: <strong>{formatCurrency(selected.quotedPrice)}</strong></span>}
                         {selected.quotedShipping != null && <span>Envio: <strong>{formatCurrency(selected.quotedShipping)}</strong></span>}
                         {selected.quotedConditions && <span>Condições: <strong>{selected.quotedConditions}</strong></span>}
@@ -439,24 +439,24 @@ export default function EncomendasPersonalizadasPage() {
 
                   {/* Messages thread */}
                   <div className="flex flex-col">
-                    <div className="px-4 py-2 border-b border-gray-100 flex items-center justify-between">
-                      <p className="text-xs font-semibold text-gray-500 uppercase flex items-center gap-1.5">
+                    <div className="px-4 py-2 border-b border-vn-border flex items-center justify-between">
+                      <p className="text-xs font-semibold text-vn-muted uppercase flex items-center gap-1.5">
                         <MessageSquare className="w-3.5 h-3.5" /> Mensagens ({selected.messages.length})
                       </p>
                     </div>
 
-                    <div className="p-4 space-y-3 max-h-72 overflow-y-auto bg-gray-50">
+                    <div className="p-4 space-y-3 max-h-72 overflow-y-auto">
                       {selected.messages.length === 0 ? (
-                        <p className="text-sm text-gray-400 text-center py-6">Sem mensagens ainda.</p>
+                        <p className="text-sm text-vn-muted text-center py-6">Sem mensagens ainda.</p>
                       ) : selected.messages.map(m => (
                         <div key={m.id} className={`flex ${m.sender === 'admin' ? 'justify-end' : 'justify-start'}`}>
                           <div className={`max-w-sm rounded-2xl px-4 py-2.5 text-sm shadow-sm ${
                             m.sender === 'admin'
-                              ? 'bg-orange-500 text-white rounded-br-sm'
-                              : 'bg-white text-gray-800 border border-gray-200 rounded-bl-sm'
+                              ? 'bg-orange-500 text-vn-ink rounded-br-sm'
+                              : 'bg-vn-solid text-vn-text border border-vn-border rounded-bl-sm'
                           }`}>
                             <p>{m.text}</p>
-                            <p className={`text-xs mt-1 ${m.sender === 'admin' ? 'text-orange-100' : 'text-gray-400'}`}>
+                            <p className={`text-xs mt-1 ${m.sender === 'admin' ? 'text-orange-100' : 'text-vn-muted'}`}>
                               {new Date(m.createdAt).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}
                             </p>
                           </div>
@@ -466,19 +466,19 @@ export default function EncomendasPersonalizadasPage() {
                     </div>
 
                     {/* Reply input */}
-                    <div className="p-3 border-t border-gray-100 flex gap-2 bg-white">
+                    <div className="p-3 border-t border-vn-border flex gap-2 bg-vn-solid">
                       <input
                         value={reply}
                         onChange={e => setReply(e.target.value)}
                         onKeyDown={e => e.key === 'Enter' && !e.shiftKey && sendReply()}
                         placeholder="Escrever resposta ao cliente..."
-                        className="flex-1 text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                        className="flex-1 text-sm border border-vn-border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                       />
                       <Button
                         onClick={sendReply}
                         disabled={sending || !reply.trim()}
                         size="sm"
-                        className="bg-orange-500 hover:bg-orange-600 text-white"
+                       
                       >
                         <Send className="w-4 h-4" />
                       </Button>

@@ -118,7 +118,7 @@ export class AppyPayGpoProvider implements PaymentGateway {
       body: JSON.stringify({
         amount: intent.amount, // AOA — a API usa unidades, não centavos (cf. doc: "amount": 123)
         currency: intent.currency ?? 'AOA',
-        description: `VN Commerce — Pedido ${intent.orderId}`.slice(0, 100),
+        description: `VN Commerce, encomenda ${intent.orderId}`.slice(0, 100),
         merchantTransactionId,
         paymentMethod: `GPO_${this.gpoKey}`,
         paymentInfo: { phoneNumber },

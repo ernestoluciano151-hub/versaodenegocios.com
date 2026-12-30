@@ -6,6 +6,8 @@ import { TopBar } from '@/components/admin/TopBar'
 import { ProductsCatalog } from './ProductsCatalog'
 import type { ProductRow } from './ProductsCatalog'
 
+export const metadata = { title: 'Produtos' }
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

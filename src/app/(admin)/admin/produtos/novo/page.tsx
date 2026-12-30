@@ -289,7 +289,7 @@ export default function NovoProdutoPage() {
         actions={
           <div className="flex items-center gap-2">
             {hasDraft && (
-              <span className="text-xs text-orange-500 bg-orange-50 px-2 py-1 rounded-full border border-orange-200">
+              <span className="text-xs text-vn-accent bg-orange-500/10 px-2 py-1 rounded-full border border-orange-500/40">
                 Rascunho guardado
               </span>
             )}
@@ -305,7 +305,7 @@ export default function NovoProdutoPage() {
       <div className="flex-1 overflow-y-auto">
         <form onSubmit={handleSubmit}>
           {/* Tabs */}
-          <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6">
+          <div className="sticky top-0 z-10 bg-vn-solid border-b border-vn-border px-6">
             <div className="flex gap-0 overflow-x-auto">
               {TABS.map((tab) => (
                 <button
@@ -314,8 +314,8 @@ export default function NovoProdutoPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
                     activeTab === tab.id
-                      ? 'border-orange-500 text-orange-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
+                      ? 'border-orange-500 text-vn-accent'
+                      : 'border-transparent text-vn-muted hover:text-vn-text'
                   }`}
                 >
                   {tab.label}
@@ -326,7 +326,7 @@ export default function NovoProdutoPage() {
 
           <div className="p-6 max-w-4xl mx-auto space-y-6">
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+              <div className="bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 px-4 py-3 rounded-lg text-sm">
                 {error}
               </div>
             )}
@@ -334,8 +334,8 @@ export default function NovoProdutoPage() {
             {/* ── TAB: BÁSICO ── */}
             {activeTab === 'basico' && (
               <div className="space-y-6">
-                <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
-                  <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">Informação Básica</h2>
+                <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-4">
+                  <h2 className="text-sm font-semibold text-vn-text uppercase tracking-wide">Informação Básica</h2>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="md:col-span-2">
@@ -377,7 +377,7 @@ export default function NovoProdutoPage() {
                       <Label htmlFor="categoryId">Categoria *</Label>
                       <select id="categoryId" value={form.categoryId} onChange={(e) => setField('categoryId', e.target.value)}
                         onFocus={loadCategories} required
-                        className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white">
+                        className="mt-1 w-full border border-vn-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 bg-vn-solid">
                         <option value="">Seleccionar categoria...</option>
                         {categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                       </select>
@@ -392,7 +392,7 @@ export default function NovoProdutoPage() {
                     <div>
                       <Label htmlFor="condition">Estado do Artigo</Label>
                       <select id="condition" value={form.condition} onChange={(e) => setField('condition', e.target.value)}
-                        className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white">
+                        className="mt-1 w-full border border-vn-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 bg-vn-solid">
                         {CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}
                       </select>
                     </div>
@@ -433,14 +433,14 @@ export default function NovoProdutoPage() {
                       <Label htmlFor="description">Descrição Completa</Label>
                       <textarea id="description" value={form.description} onChange={(e) => setField('description', e.target.value)}
                         placeholder="Descreva o produto em detalhe..." rows={5}
-                        className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none" />
+                        className="mt-1 w-full border border-vn-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none" />
                     </div>
                   </div>
                 </div>
 
                 {/* Tags */}
-                <div className="bg-white rounded-xl border border-gray-200 p-6">
-                  <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-4">Tags</h2>
+                <div className="bg-vn-solid rounded-3xl border border-vn-border p-6">
+                  <h2 className="text-sm font-semibold text-vn-text uppercase tracking-wide mb-4">Tags</h2>
                   <div className="flex gap-2 mb-3">
                     <Input value={tagInput} onChange={(e) => setTagInput(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag() } }}
@@ -454,7 +454,7 @@ export default function NovoProdutoPage() {
                       {tags.map((t) => (
                         <Badge key={t} variant="secondary" className="gap-1 pr-1">
                           {t}
-                          <button type="button" onClick={() => removeTag(t)} className="ml-1 hover:text-red-500">
+                          <button type="button" onClick={() => removeTag(t)} className="ml-1 hover:text-red-700 dark:hover:text-red-300">
                             <X className="w-3 h-3" />
                           </button>
                         </Badge>
@@ -464,9 +464,9 @@ export default function NovoProdutoPage() {
                 </div>
 
                 {/* Especificações Técnicas */}
-                <div className="bg-white rounded-xl border border-gray-200 p-6">
+                <div className="bg-vn-solid rounded-3xl border border-vn-border p-6">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">Especificações Técnicas</h2>
+                    <h2 className="text-sm font-semibold text-vn-text uppercase tracking-wide">Especificações Técnicas</h2>
                     <Button type="button" variant="outline" size="sm" onClick={addSpec} className="gap-1">
                       <Plus className="w-3 h-3" /> Adicionar
                     </Button>
@@ -493,8 +493,8 @@ export default function NovoProdutoPage() {
             {/* ── TAB: PREÇO ── */}
             {activeTab === 'preco' && (
               <div className="space-y-6">
-                <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
-                  <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">Preços</h2>
+                <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-4">
+                  <h2 className="text-sm font-semibold text-vn-text uppercase tracking-wide">Preços</h2>
 
                   <div>
                     <Label>Moeda</Label>
@@ -503,8 +503,8 @@ export default function NovoProdutoPage() {
                         <button key={c} type="button" onClick={() => setField('currency', c)}
                           className={`px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
                             form.currency === c
-                              ? 'bg-orange-500 text-white border-orange-500'
-                              : 'bg-white text-gray-700 border-gray-300 hover:border-orange-300'
+                              ? 'bg-orange-500 text-vn-ink border-orange-500'
+                              : 'bg-vn-solid text-vn-text border-vn-border hover:border-orange-500/40'
                           }`}>{c}</button>
                       ))}
                     </div>
@@ -532,16 +532,16 @@ export default function NovoProdutoPage() {
 
                   {/* Margin calculator */}
                   {margin && (
-                    <div className="grid grid-cols-2 gap-4 bg-green-50 rounded-lg p-4 border border-green-100">
+                    <div className="grid grid-cols-2 gap-4 bg-green-500/10 rounded-lg p-4 border border-green-500/30">
                       <div>
-                        <p className="text-xs text-green-600 font-medium">Margem</p>
-                        <p className="text-2xl font-bold text-green-700">{margin}%</p>
-                        <p className="text-xs text-green-500">Lucro sobre preço de venda</p>
+                        <p className="text-xs text-green-700 dark:text-green-300 font-medium">Margem</p>
+                        <p className="text-2xl font-bold text-green-700 dark:text-green-300">{margin}%</p>
+                        <p className="text-xs text-green-700 dark:text-green-300">Lucro sobre preço de venda</p>
                       </div>
                       <div>
-                        <p className="text-xs text-green-600 font-medium">Markup</p>
-                        <p className="text-2xl font-bold text-green-700">{markup}%</p>
-                        <p className="text-xs text-green-500">Lucro sobre custo</p>
+                        <p className="text-xs text-green-700 dark:text-green-300 font-medium">Markup</p>
+                        <p className="text-2xl font-bold text-green-700 dark:text-green-300">{markup}%</p>
+                        <p className="text-xs text-green-700 dark:text-green-300">Lucro sobre custo</p>
                       </div>
                     </div>
                   )}
@@ -553,10 +553,10 @@ export default function NovoProdutoPage() {
                         onChange={(e) => setField('weight', e.target.value)} placeholder="0.000" className="mt-1" />
                     </div>
 
-                    <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg mt-6">
+                    <div className="flex items-center justify-between p-3 border border-vn-border rounded-lg mt-6">
                       <div>
                         <Label htmlFor="vatIncluded" className="cursor-pointer">IVA Incluído</Label>
-                        <p className="text-xs text-gray-400">O preço já inclui IVA?</p>
+                        <p className="text-xs text-vn-muted">O preço já inclui IVA?</p>
                       </div>
                       <Switch id="vatIncluded" checked={form.vatIncluded} onCheckedChange={(v) => setField('vatIncluded', v)} />
                     </div>
@@ -568,8 +568,8 @@ export default function NovoProdutoPage() {
             {/* ── TAB: STOCK ── */}
             {activeTab === 'stock' && (
               <div className="space-y-6">
-                <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
-                  <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">Controlo de Stock</h2>
+                <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-4">
+                  <h2 className="text-sm font-semibold text-vn-text uppercase tracking-wide">Controlo de Stock</h2>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
@@ -582,14 +582,14 @@ export default function NovoProdutoPage() {
                       <Label htmlFor="minStock">Stock Mínimo</Label>
                       <Input id="minStock" type="number" min="0" value={form.minStock}
                         onChange={(e) => setField('minStock', e.target.value)} placeholder="0" className="mt-1" />
-                      <p className="text-xs text-gray-400 mt-1">Alerta quando abaixo deste valor</p>
+                      <p className="text-xs text-vn-muted mt-1">Alerta quando abaixo deste valor</p>
                     </div>
 
                     <div>
                       <Label htmlFor="maxStock">Stock Máximo</Label>
                       <Input id="maxStock" type="number" min="0" value={form.maxStock}
                         onChange={(e) => setField('maxStock', e.target.value)} placeholder="0" className="mt-1" />
-                      <p className="text-xs text-gray-400 mt-1">Capacidade máxima em armazém</p>
+                      <p className="text-xs text-vn-muted mt-1">Capacidade máxima em armazém</p>
                     </div>
                   </div>
 
@@ -629,8 +629,8 @@ export default function NovoProdutoPage() {
             {/* ── TAB: IMPORTAÇÃO ── */}
             {activeTab === 'importacao' && (
               <div className="space-y-6">
-                <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
-                  <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">Dados de Importação</h2>
+                <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-4">
+                  <h2 className="text-sm font-semibold text-vn-text uppercase tracking-wide">Dados de Importação</h2>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -638,7 +638,7 @@ export default function NovoProdutoPage() {
                       <select id="supplierId" value={form.supplierId}
                         onChange={(e) => setField('supplierId', e.target.value)}
                         onFocus={loadSuppliers}
-                        className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white">
+                        className="mt-1 w-full border border-vn-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 bg-vn-solid">
                         <option value="">Seleccionar fornecedor...</option>
                         {suppliers.map((s) => (
                           <option key={s.id} value={s.id}>{s.name} ({s.country})</option>
@@ -698,11 +698,11 @@ export default function NovoProdutoPage() {
 
             {/* ── TAB: IMAGENS ── */}
             {activeTab === 'imagens' && (
-              <div className="bg-white rounded-xl border border-gray-200 p-6">
+              <div className="bg-vn-solid rounded-3xl border border-vn-border p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">Imagens do Produto</h2>
-                    <p className="text-xs text-gray-400 mt-0.5">A primeira imagem será a principal. Arrastar para reordenar.</p>
+                    <h2 className="text-sm font-semibold text-vn-text uppercase tracking-wide">Imagens do Produto</h2>
+                    <p className="text-xs text-vn-muted mt-0.5">A primeira imagem será a principal. Arrastar para reordenar.</p>
                   </div>
                   <Button type="button" variant="outline" size="sm" onClick={addImage} className="gap-1">
                     <Plus className="w-3 h-3" /> Adicionar
@@ -726,14 +726,14 @@ export default function NovoProdutoPage() {
 
             {/* ── TAB: SEO ── */}
             {activeTab === 'seo' && (
-              <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
-                <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">SEO & Meta</h2>
-                <p className="text-xs text-gray-400">Se não preenchido, o título e descrição do produto serão usados automaticamente.</p>
+              <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-4">
+                <h2 className="text-sm font-semibold text-vn-text uppercase tracking-wide">SEO & Meta</h2>
+                <p className="text-xs text-vn-muted">Se não preenchido, o título e descrição do produto serão usados automaticamente.</p>
 
                 <div>
                   <div className="flex items-center justify-between">
                     <Label htmlFor="metaTitle">Título SEO</Label>
-                    <span className="text-xs text-gray-400">{form.metaTitle.length}/60</span>
+                    <span className="text-xs text-vn-muted">{form.metaTitle.length}/60</span>
                   </div>
                   <Input id="metaTitle" value={form.metaTitle}
                     onChange={(e) => setField('metaTitle', e.target.value)}
@@ -744,12 +744,12 @@ export default function NovoProdutoPage() {
                 <div>
                   <div className="flex items-center justify-between">
                     <Label htmlFor="metaDescription">Descrição SEO</Label>
-                    <span className="text-xs text-gray-400">{form.metaDescription.length}/160</span>
+                    <span className="text-xs text-vn-muted">{form.metaDescription.length}/160</span>
                   </div>
                   <textarea id="metaDescription" value={form.metaDescription}
                     onChange={(e) => setField('metaDescription', e.target.value)}
                     placeholder="Descrição para motores de busca..." rows={3} maxLength={160}
-                    className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none" />
+                    className="mt-1 w-full border border-vn-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none" />
                 </div>
 
                 <div>
@@ -761,13 +761,13 @@ export default function NovoProdutoPage() {
 
                 {/* Preview */}
                 {(form.name || form.metaTitle) && (
-                  <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                    <p className="text-xs text-gray-400 mb-2 font-medium">Pré-visualização no Google</p>
-                    <p className="text-blue-600 text-base font-medium truncate">
+                  <div className="border border-vn-border rounded-lg p-4 bg-vn-hover">
+                    <p className="text-xs text-vn-muted mb-2 font-medium">Pré-visualização no Google</p>
+                    <p className="text-blue-700 dark:text-blue-300 text-base font-medium truncate">
                       {form.metaTitle || form.name}
                     </p>
-                    <p className="text-green-700 text-xs">vncomerce.com/produtos/{slugify(form.name || '')}</p>
-                    <p className="text-gray-600 text-sm mt-1 line-clamp-2">
+                    <p className="text-green-700 dark:text-green-300 text-xs">vncomerce.com/produtos/{slugify(form.name || '')}</p>
+                    <p className="text-vn-muted text-sm mt-1 line-clamp-2">
                       {form.metaDescription || form.shortDescription || form.description || 'Sem descrição'}
                     </p>
                   </div>
@@ -778,8 +778,8 @@ export default function NovoProdutoPage() {
             {/* ── TAB: PUBLICAÇÃO ── */}
             {activeTab === 'publicacao' && (
               <div className="space-y-6">
-                <div className="bg-white rounded-xl border border-gray-200 p-6">
-                  <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-4">Estado e Visibilidade</h2>
+                <div className="bg-vn-solid rounded-3xl border border-vn-border p-6">
+                  <h2 className="text-sm font-semibold text-vn-text uppercase tracking-wide mb-4">Estado e Visibilidade</h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {([
                       { field: 'active', label: 'Produto Activo', desc: 'Visível na loja' },
@@ -787,10 +787,10 @@ export default function NovoProdutoPage() {
                       { field: 'isNew', label: 'Novidade', desc: 'Exibe badge "Novo"' },
                       { field: 'isBestseller', label: 'Mais Vendido', desc: 'Exibe badge "Bestseller"' },
                     ] as const).map(({ field, label, desc }) => (
-                      <div key={field} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                      <div key={field} className="flex items-center justify-between p-4 border border-vn-border rounded-lg">
                         <div>
                           <Label htmlFor={field} className="cursor-pointer font-medium">{label}</Label>
-                          <p className="text-xs text-gray-400 mt-0.5">{desc}</p>
+                          <p className="text-xs text-vn-muted mt-0.5">{desc}</p>
                         </div>
                         <Switch id={field} checked={form[field]} onCheckedChange={(v) => setField(field, v)} />
                       </div>
@@ -799,22 +799,22 @@ export default function NovoProdutoPage() {
                 </div>
 
                 {/* Summary before save */}
-                <div className="bg-orange-50 border border-orange-100 rounded-xl p-6">
-                  <h3 className="text-sm font-semibold text-orange-800 mb-3">Resumo do Produto</h3>
+                <div className="bg-orange-500/10 border border-orange-500/40 rounded-xl p-6">
+                  <h3 className="text-sm font-semibold text-vn-accent mb-3">Resumo do Produto</h3>
                   <div className="grid grid-cols-2 gap-2 text-sm">
-                    <div className="text-gray-500">Nome:</div>
-                    <div className="font-medium truncate">{form.name || '—'}</div>
-                    <div className="text-gray-500">SKU:</div>
-                    <div className="font-mono text-xs">{form.sku || '—'}</div>
-                    <div className="text-gray-500">Preço:</div>
-                    <div className="font-medium">{form.price ? `${parseFloat(form.price).toLocaleString('pt-AO')} ${form.currency}` : '—'}</div>
-                    <div className="text-gray-500">Stock:</div>
+                    <div className="text-vn-muted">Nome:</div>
+                    <div className="font-medium truncate">{form.name || '-'}</div>
+                    <div className="text-vn-muted">SKU:</div>
+                    <div className="font-mono text-xs">{form.sku || '-'}</div>
+                    <div className="text-vn-muted">Preço:</div>
+                    <div className="font-medium">{form.price ? `${parseFloat(form.price).toLocaleString('pt-AO')} ${form.currency}` : '-'}</div>
+                    <div className="text-vn-muted">Stock:</div>
                     <div>{form.stock || '0'} unidades</div>
-                    <div className="text-gray-500">Estado:</div>
+                    <div className="text-vn-muted">Estado:</div>
                     <div><Badge variant={form.active ? 'success' : 'secondary'}>{form.active ? 'Activo' : 'Inactivo'}</Badge></div>
-                    <div className="text-gray-500">Condição:</div>
+                    <div className="text-vn-muted">Condição:</div>
                     <div>{form.condition}</div>
-                    <div className="text-gray-500">Imagens:</div>
+                    <div className="text-vn-muted">Imagens:</div>
                     <div>{images.filter(Boolean).length} imagem(ns)</div>
                   </div>
                 </div>
@@ -830,7 +830,7 @@ export default function NovoProdutoPage() {
                   <Save className="w-4 h-4 mr-1" /> Guardar Rascunho
                 </Button>
                 {hasDraft && (
-                  <Button type="button" variant="ghost" size="sm" onClick={clearDraft} className="text-gray-400 hover:text-red-500">
+                  <Button type="button" variant="ghost" size="sm" onClick={clearDraft} className="text-vn-muted hover:text-red-700 dark:hover:text-red-300">
                     Limpar rascunho
                   </Button>
                 )}

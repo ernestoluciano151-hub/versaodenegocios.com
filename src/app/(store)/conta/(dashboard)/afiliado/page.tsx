@@ -6,6 +6,7 @@ import {
   CheckCircle, Clock, QrCode, Plus, X, Loader2, AlertCircle,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { formatCurrency } from '@/lib/utils'
 
 // ---- Types ----
 
@@ -67,10 +68,10 @@ const AFFILIATE_STATUS_LABELS: Record<string, string> = {
 }
 
 const COMMISSION_STATUS_COLORS: Record<CommissionStatus, string> = {
-  pending:   'bg-yellow-100 text-yellow-700',
-  approved:  'bg-blue-100 text-blue-700',
-  paid:      'bg-green-100 text-green-700',
-  cancelled: 'bg-red-100 text-red-700',
+  pending:   'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300',
+  approved:  'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+  paid:      'bg-green-500/15 text-green-700 dark:text-green-300',
+  cancelled: 'bg-red-500/15 text-red-700 dark:text-red-300',
 }
 
 const COMMISSION_STATUS_LABELS: Record<CommissionStatus, string> = {
@@ -81,10 +82,10 @@ const COMMISSION_STATUS_LABELS: Record<CommissionStatus, string> = {
 }
 
 const PAYOUT_STATUS_COLORS: Record<PayoutStatus, string> = {
-  pending:  'bg-yellow-100 text-yellow-700',
-  approved: 'bg-blue-100 text-blue-700',
-  paid:     'bg-green-100 text-green-700',
-  rejected: 'bg-red-100 text-red-700',
+  pending:  'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300',
+  approved: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+  paid:     'bg-green-500/15 text-green-700 dark:text-green-300',
+  rejected: 'bg-red-500/15 text-red-700 dark:text-red-300',
 }
 
 const PAYOUT_STATUS_LABELS: Record<PayoutStatus, string> = {
@@ -106,6 +107,7 @@ export default function AfiliadoPage() {
   const [showPayoutModal, setShowPayoutModal] = useState(false)
   const [payoutAmount, setPayoutAmount] = useState('')
   const [payoutMethod, setPayoutMethod] = useState('')
+  const [payoutError, setPayoutError] = useState('')
   const [submittingPayout, setSubmittingPayout] = useState(false)
   const [showLinkForm, setShowLinkForm] = useState(false)
   const [newLinkName, setNewLinkName] = useState('')
@@ -147,6 +149,7 @@ export default function AfiliadoPage() {
   async function requestPayout() {
     if (!payoutAmount || Number(payoutAmount) <= 0) return
     setSubmittingPayout(true)
+    setPayoutError('')
     try {
       const res = await fetch('/api/conta/affiliate/payout', {
         method: 'POST',
@@ -158,6 +161,9 @@ export default function AfiliadoPage() {
         setShowPayoutModal(false)
         setPayoutAmount('')
         setPayoutMethod('')
+      } else {
+        const data = await res.json().catch(() => null)
+        setPayoutError(data?.error ?? 'Não conseguimos registar o pedido. Tente de novo.')
       }
     } finally {
       setSubmittingPayout(false)
@@ -189,7 +195,7 @@ export default function AfiliadoPage() {
     return (
       <div className="space-y-4">
         {[1, 2, 3].map(i => (
-          <div key={i} className="h-24 bg-gray-100 rounded-xl animate-pulse" />
+          <div key={i} className="h-24 bg-vn-hover rounded-xl animate-pulse" />
         ))}
       </div>
     )
@@ -199,37 +205,23 @@ export default function AfiliadoPage() {
   if (!affiliate) {
     return (
       <div className="space-y-6">
-        <h1 className="text-xl font-bold text-gray-900">Programa de Afiliados</h1>
-        <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center max-w-lg mx-auto">
-          <div className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Users className="w-8 h-8 text-orange-500" />
+        <h1 className="text-xl font-bold text-vn-text">Programa de Afiliados</h1>
+        <div className="bg-vn-solid rounded-3xl border border-vn-border p-8 text-center max-w-lg mx-auto">
+          <div className="w-16 h-16 bg-orange-500/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <Users className="w-8 h-8 text-vn-accent" />
           </div>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Junte-se ao Programa de Afiliados</h2>
-          <p className="text-gray-500 text-sm mb-6">
-            Ganhe comissões por cada venda realizada através do seu link de indicação.
-            Partilhe com amigos e família e acumule ganhos automaticamente.
+          <h2 className="text-lg font-semibold text-vn-text mb-2">Ganhe comissão com as vendas que traz</h2>
+          <p className="text-vn-muted text-sm mb-6">
+            Recebe um link só seu. Quando alguém compra através dele, ganha uma comissão.
           </p>
-          <div className="grid grid-cols-3 gap-4 mb-6 text-center">
-            {[
-              { icon: '🔗', title: 'Link Único', desc: 'Link personalizado para partilhar' },
-              { icon: '💰', title: 'Comissões', desc: 'Ganhe % em cada venda' },
-              { icon: '📊', title: 'Dashboard', desc: 'Acompanhe em tempo real' },
-            ].map(item => (
-              <div key={item.title}>
-                <div className="text-2xl mb-1">{item.icon}</div>
-                <p className="text-xs font-medium text-gray-800">{item.title}</p>
-                <p className="text-xs text-gray-500">{item.desc}</p>
-              </div>
-            ))}
-          </div>
           <Button
             onClick={apply}
             disabled={applying}
-            className="bg-orange-500 hover:bg-orange-600 w-full"
+            className="w-full"
           >
-            {applying ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> A candidatar...</> : 'Candidatar-me como Afiliado'}
+            {applying ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> A candidatar...</> : 'Quero ser afiliado'}
           </Button>
-          <p className="text-xs text-gray-400 mt-3">Respondemos à sua candidatura em 24 a 48 horas</p>
+          <p className="text-xs text-vn-muted mt-3">Analisamos a sua candidatura e avisamos nesta página.</p>
         </div>
       </div>
     )
@@ -241,7 +233,7 @@ export default function AfiliadoPage() {
     : '0.0'
 
   const TABS: { id: Tab; label: string }[] = [
-    { id: 'dashboard',  label: 'Dashboard' },
+    { id: 'dashboard',  label: 'Resumo' },
     { id: 'links',      label: 'Links' },
     { id: 'comissoes',  label: 'Comissões' },
     { id: 'pagamentos', label: 'Pagamentos' },
@@ -251,34 +243,34 @@ export default function AfiliadoPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-gray-900">Programa de Afiliados</h1>
+        <h1 className="text-xl font-bold text-vn-text">Programa de Afiliados</h1>
         <span className={`text-xs px-3 py-1 rounded-full font-medium ${
-          affiliate.status === 'active'    ? 'bg-green-100 text-green-700' :
-          affiliate.status === 'pending'   ? 'bg-yellow-100 text-yellow-700' :
-          affiliate.status === 'suspended' ? 'bg-red-100 text-red-700' :
-                                             'bg-gray-100 text-gray-600'
+          affiliate.status === 'active'    ? 'bg-green-500/15 text-green-700 dark:text-green-300' :
+          affiliate.status === 'pending'   ? 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300' :
+          affiliate.status === 'suspended' ? 'bg-red-500/15 text-red-700 dark:text-red-300' :
+                                             'bg-vn-hover text-vn-muted'
         }`}>
           {AFFILIATE_STATUS_LABELS[affiliate.status] ?? affiliate.status}
         </span>
       </div>
 
       {affiliate.status === 'pending' && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm text-yellow-800 flex items-center gap-2">
+        <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 text-sm text-yellow-700 dark:text-yellow-300 flex items-center gap-2">
           <Clock className="w-4 h-4 flex-shrink-0" />
           A sua candidatura está a ser analisada. Receberá uma notificação quando for aprovada.
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 w-full overflow-x-auto">
+      <div className="flex items-center gap-1 bg-vn-hover rounded-xl p-1 w-full overflow-x-auto">
         {TABS.map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={`flex-1 min-w-max px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
               activeTab === tab.id
-                ? 'bg-white text-gray-900 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700'
+                ? 'bg-vn-solid text-vn-text shadow-sm'
+                : 'text-vn-muted hover:text-vn-text'
             }`}
           >
             {tab.label}
@@ -292,43 +284,43 @@ export default function AfiliadoPage() {
           {/* 4 stat cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
-              { icon: DollarSign, label: 'Total Ganho', value: `${Number(affiliate.totalEarned).toLocaleString('pt-AO')} AOA`, color: 'text-orange-600 bg-orange-50' },
-              { icon: MousePointerClick, label: 'Cliques', value: affiliate.totalClicks, color: 'text-blue-600 bg-blue-50' },
-              { icon: TrendingUp, label: 'Conversões', value: affiliate.totalSales, color: 'text-green-600 bg-green-50' },
-              { icon: CheckCircle, label: 'Taxa Conversão', value: `${conversionRate}%`, color: 'text-purple-600 bg-purple-50' },
+              { icon: DollarSign, label: 'Total ganho', value: formatCurrency(Number(affiliate.totalEarned)), color: 'text-vn-accent bg-orange-500/10' },
+              { icon: MousePointerClick, label: 'Cliques', value: affiliate.totalClicks, color: 'text-blue-700 dark:text-blue-300 bg-blue-500/10' },
+              { icon: TrendingUp, label: 'Vendas', value: affiliate.totalSales, color: 'text-green-700 dark:text-green-300 bg-green-500/10' },
+              { icon: CheckCircle, label: 'Vendas por clique', value: `${conversionRate}%`, color: 'text-purple-700 dark:text-purple-300 bg-purple-500/10' },
             ].map(stat => (
-              <div key={stat.label} className="bg-white rounded-xl border border-gray-200 p-4">
+              <div key={stat.label} className="bg-vn-solid rounded-3xl border border-vn-border p-4">
                 <div className={`w-9 h-9 rounded-lg flex items-center justify-center mb-2 ${stat.color}`}>
                   <stat.icon className="w-4 h-4" />
                 </div>
-                <p className="text-xs text-gray-500">{stat.label}</p>
-                <p className="text-lg font-bold text-gray-900">{stat.value}</p>
+                <p className="text-xs text-vn-muted">{stat.label}</p>
+                <p className="text-lg font-bold text-vn-text">{stat.value}</p>
               </div>
             ))}
           </div>
 
           {/* Balance progress */}
           {affiliate.status === 'active' && (
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
+            <div className="bg-vn-solid rounded-3xl border border-vn-border p-5">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="font-semibold text-gray-900 text-sm">Saldo Disponível</h3>
+                <h3 className="font-semibold text-vn-text text-sm">Saldo disponível</h3>
                 <Button
                   size="sm"
                   onClick={() => setShowPayoutModal(true)}
-                  className="bg-orange-500 hover:bg-orange-600 text-white text-xs"
+                  className="bg-orange-500 hover:bg-orange-400 text-vn-ink text-xs"
                 >
-                  Solicitar Pagamento
+                  Pedir pagamento
                 </Button>
               </div>
-              <p className="text-2xl font-bold text-orange-600 mb-3">
-                {Number(affiliate.balance ?? pendingEarnings).toLocaleString('pt-AO')} AOA
+              <p className="text-2xl font-bold text-vn-accent mb-3">
+                {formatCurrency(Number(affiliate.balance ?? pendingEarnings))}
               </p>
               <div className="space-y-1">
-                <div className="flex justify-between text-xs text-gray-500">
+                <div className="flex justify-between text-xs text-vn-muted">
                   <span>Disponível</span>
-                  <span>{Number(affiliate.totalPaid).toLocaleString('pt-AO')} AOA pago</span>
+                  <span>{formatCurrency(Number(affiliate.totalPaid))} pago</span>
                 </div>
-                <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-vn-hover rounded-full overflow-hidden">
                   <div
                     className="h-full bg-orange-500 rounded-full transition-all"
                     style={{
@@ -344,18 +336,18 @@ export default function AfiliadoPage() {
 
           {/* Main affiliate link */}
           {affiliate.status === 'active' && (
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
-              <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                <Link2 className="w-4 h-4 text-orange-500" /> Link Principal de Afiliado
+            <div className="bg-vn-solid rounded-3xl border border-vn-border p-5">
+              <h3 className="font-semibold text-vn-text mb-3 flex items-center gap-2">
+                <Link2 className="w-4 h-4 text-vn-accent" /> Link Principal de Afiliado
               </h3>
-              <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
-                <span className="text-sm text-gray-700 flex-1 truncate">{affiliate.link}</span>
+              <div className="flex items-center gap-2 bg-vn-hover border border-vn-border rounded-lg px-3 py-2">
+                <span className="text-sm text-vn-text flex-1 truncate">{affiliate.link}</span>
                 <Button size="sm" variant="outline" onClick={copyLink} className="flex-shrink-0">
-                  {copied ? <CheckCircle className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                  {copied ? <CheckCircle className="w-4 h-4 text-green-700 dark:text-green-300" /> : <Copy className="w-4 h-4" />}
                   {copied ? 'Copiado!' : 'Copiar'}
                 </Button>
               </div>
-              <p className="text-xs text-gray-400 mt-2">Código: <strong>{affiliate.code}</strong></p>
+              <p className="text-xs text-vn-muted mt-2">Código: <strong>{affiliate.code}</strong></p>
             </div>
           )}
         </div>
@@ -366,36 +358,36 @@ export default function AfiliadoPage() {
         <div className="space-y-4">
           {/* QR Code */}
           {affiliate.qrCode && (
-            <div className="bg-white rounded-xl border border-gray-200 p-5 flex items-center gap-5">
+            <div className="bg-vn-solid rounded-3xl border border-vn-border p-5 flex items-center gap-5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={affiliate.qrCode} alt="QR Code de Afiliado" className="w-24 h-24 rounded-lg border border-gray-200" />
+              <img src={affiliate.qrCode} alt="QR Code de Afiliado" className="w-24 h-24 rounded-lg border border-vn-border" />
               <div>
-                <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-1">
-                  <QrCode className="w-4 h-4 text-orange-500" /> QR Code
+                <h3 className="font-semibold text-vn-text flex items-center gap-2 mb-1">
+                  <QrCode className="w-4 h-4 text-vn-accent" /> QR Code
                 </h3>
-                <p className="text-sm text-gray-500">Partilhe este QR code para rastrear visitas offline.</p>
+                <p className="text-sm text-vn-muted">Imprima ou mostre este código. Quem o ler com o telemóvel entra pelo seu link.</p>
               </div>
             </div>
           )}
 
           {/* Main link */}
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
-            <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Link2 className="w-4 h-4 text-orange-500" /> Link de Referência Principal
+          <div className="bg-vn-solid rounded-3xl border border-vn-border p-5">
+            <h3 className="font-semibold text-vn-text mb-3 flex items-center gap-2">
+              <Link2 className="w-4 h-4 text-vn-accent" /> O seu link
             </h3>
-            <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
-              <span className="text-sm text-gray-700 flex-1 truncate">{affiliate.link}</span>
+            <div className="flex items-center gap-2 bg-vn-hover border border-vn-border rounded-lg px-3 py-2">
+              <span className="text-sm text-vn-text flex-1 truncate">{affiliate.link}</span>
               <Button size="sm" variant="outline" onClick={copyLink} className="flex-shrink-0">
-                {copied ? <CheckCircle className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                {copied ? <CheckCircle className="w-4 h-4 text-green-700 dark:text-green-300" /> : <Copy className="w-4 h-4" />}
                 {copied ? 'Copiado!' : 'Copiar'}
               </Button>
             </div>
           </div>
 
           {/* Custom links */}
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">Links Personalizados</h3>
+          <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+            <div className="px-5 py-4 border-b border-vn-border flex items-center justify-between">
+              <h3 className="font-semibold text-vn-text">Os seus links</h3>
               <Button
                 size="sm"
                 variant="outline"
@@ -408,23 +400,23 @@ export default function AfiliadoPage() {
             </div>
 
             {showLinkForm && (
-              <div className="p-4 border-b border-gray-100 bg-orange-50 space-y-3">
+              <div className="p-4 border-b border-vn-border bg-orange-500/10 space-y-3">
                 <div className="grid sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="text-xs text-gray-600 mb-1 block">Nome do Link</label>
+                    <label className="text-xs text-vn-muted mb-1 block">Nome do Link</label>
                     <input
                       value={newLinkName}
                       onChange={e => setNewLinkName(e.target.value)}
                       placeholder="Ex: Instagram Bio"
-                      className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="w-full text-sm border border-vn-border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-600 mb-1 block">Destino</label>
+                    <label className="text-xs text-vn-muted mb-1 block">Destino</label>
                     <select
                       value={newLinkTarget}
                       onChange={e => setNewLinkTarget(e.target.value as 'homepage' | 'product' | 'category')}
-                      className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="w-full text-sm border border-vn-border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                     >
                       <option value="homepage">Página Inicial</option>
                       <option value="product">Produto</option>
@@ -432,12 +424,12 @@ export default function AfiliadoPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs text-gray-600 mb-1 block">URL (opcional)</label>
+                    <label className="text-xs text-vn-muted mb-1 block">URL (opcional)</label>
                     <input
                       value={newLinkUrl}
                       onChange={e => setNewLinkUrl(e.target.value)}
                       placeholder="/produtos/nome-do-produto"
-                      className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="w-full text-sm border border-vn-border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
                 </div>
@@ -447,7 +439,7 @@ export default function AfiliadoPage() {
                     size="sm"
                     onClick={createLink}
                     disabled={creatingLink || !newLinkName.trim()}
-                    className="bg-orange-500 hover:bg-orange-600 text-white"
+                   
                   >
                     {creatingLink ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Criar Link'}
                   </Button>
@@ -455,18 +447,18 @@ export default function AfiliadoPage() {
               </div>
             )}
 
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-vn-border">
               {(affiliate.links ?? []).length === 0 ? (
-                <p className="text-center py-8 text-gray-400 text-sm">Sem links personalizados.</p>
+                <p className="text-center py-8 text-vn-muted text-sm">Sem links personalizados.</p>
               ) : (affiliate.links ?? []).map(link => (
                 <div key={link.id} className="p-4 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-900">{link.name}</p>
-                    <p className="text-xs text-gray-500 truncate">{link.url}</p>
+                    <p className="text-sm font-medium text-vn-text">{link.name}</p>
+                    <p className="text-xs text-vn-muted truncate">{link.url}</p>
                   </div>
-                  <div className="flex items-center gap-4 text-xs text-gray-500 flex-shrink-0">
+                  <div className="flex items-center gap-4 text-xs text-vn-muted flex-shrink-0">
                     <span>{link.clicks} cliques</span>
-                    <span>{link.conversions} conv.</span>
+                    <span>{link.conversions} vendas</span>
                     <Button size="sm" variant="ghost" onClick={() => { navigator.clipboard.writeText(link.url) }}>
                       <Copy className="w-3.5 h-3.5" />
                     </Button>
@@ -480,36 +472,36 @@ export default function AfiliadoPage() {
 
       {/* Tab: Comissões */}
       {activeTab === 'comissoes' && (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-100">
-            <h3 className="font-semibold text-gray-900">Histórico de Comissões</h3>
+        <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+          <div className="px-5 py-4 border-b border-vn-border">
+            <h3 className="font-semibold text-vn-text">Histórico de Comissões</h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b border-gray-100 bg-gray-50">
+              <thead className="border-b border-vn-border bg-vn-hover">
                 <tr>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Data</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Valor</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Taxa</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Estado</th>
+                  <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Data</th>
+                  <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Valor</th>
+                  <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Taxa</th>
+                  <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Estado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-vn-border">
                 {affiliate.commissions.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-10 text-center text-gray-400 text-sm">
+                    <td colSpan={4} className="py-10 text-center text-vn-muted text-sm">
                       Ainda não tem comissões.
                     </td>
                   </tr>
                 ) : affiliate.commissions.map(c => (
-                  <tr key={c.id} className="hover:bg-gray-50">
-                    <td className="py-3 px-4 text-xs text-gray-500">
+                  <tr key={c.id} className="hover:bg-vn-hover">
+                    <td className="py-3 px-4 text-xs text-vn-muted">
                       {new Date(c.createdAt).toLocaleDateString('pt-AO')}
                     </td>
-                    <td className="py-3 px-4 font-bold text-green-600">
-                      +{Number(c.amount).toLocaleString('pt-AO')} AOA
+                    <td className="py-3 px-4 font-bold text-green-700 dark:text-green-300">
+                      +{formatCurrency(Number(c.amount))}
                     </td>
-                    <td className="py-3 px-4 text-gray-600">{c.rate}%</td>
+                    <td className="py-3 px-4 text-vn-muted">{c.rate}%</td>
                     <td className="py-3 px-4">
                       <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${COMMISSION_STATUS_COLORS[c.status]}`}>
                         {COMMISSION_STATUS_LABELS[c.status]}
@@ -530,42 +522,42 @@ export default function AfiliadoPage() {
             <Button
               size="sm"
               onClick={() => setShowPayoutModal(true)}
-              className="bg-orange-500 hover:bg-orange-600 text-white"
+              className="bg-orange-500 hover:bg-orange-400 text-vn-ink"
             >
-              <Plus className="w-4 h-4 mr-1" /> Solicitar Pagamento
+              <Plus className="w-4 h-4 mr-1" /> Pedir pagamento
             </Button>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100">
-              <h3 className="font-semibold text-gray-900">Histórico de Pagamentos</h3>
+          <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+            <div className="px-5 py-4 border-b border-vn-border">
+              <h3 className="font-semibold text-vn-text">Histórico de Pagamentos</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="border-b border-gray-100 bg-gray-50">
+                <thead className="border-b border-vn-border bg-vn-hover">
                   <tr>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Data</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Valor</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Método</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase">Estado</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Data</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Valor</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Método</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-vn-muted uppercase">Estado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-vn-border">
                   {(affiliate.payoutRequests ?? []).length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="py-10 text-center text-gray-400 text-sm">
+                      <td colSpan={4} className="py-10 text-center text-vn-muted text-sm">
                         Sem pedidos de pagamento.
                       </td>
                     </tr>
                   ) : (affiliate.payoutRequests ?? []).map(p => (
-                    <tr key={p.id} className="hover:bg-gray-50">
-                      <td className="py-3 px-4 text-xs text-gray-500">
+                    <tr key={p.id} className="hover:bg-vn-hover">
+                      <td className="py-3 px-4 text-xs text-vn-muted">
                         {new Date(p.createdAt).toLocaleDateString('pt-AO')}
                       </td>
-                      <td className="py-3 px-4 font-bold text-gray-900">
-                        {Number(p.amount).toLocaleString('pt-AO')} AOA
+                      <td className="py-3 px-4 font-bold text-vn-text">
+                        {formatCurrency(Number(p.amount))}
                       </td>
-                      <td className="py-3 px-4 text-gray-600 text-xs">{p.method ?? 'Por definir'}</td>
+                      <td className="py-3 px-4 text-vn-muted text-xs">{p.method ?? 'Por definir'}</td>
                       <td className="py-3 px-4">
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${PAYOUT_STATUS_COLORS[p.status]}`}>
                           {PAYOUT_STATUS_LABELS[p.status]}
@@ -584,59 +576,61 @@ export default function AfiliadoPage() {
       {showPayoutModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/40" onClick={() => setShowPayoutModal(false)} />
-          <div className="relative bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md">
+          <div className="relative bg-vn-solid rounded-3xl shadow-2xl p-6 w-full max-w-md">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-gray-900 text-lg">Solicitar Pagamento</h3>
+              <h3 className="font-semibold text-vn-text text-lg">Pedir pagamento</h3>
               <button
                 onClick={() => setShowPayoutModal(false)}
-                className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-500"
+                className="p-1.5 hover:bg-vn-hover rounded-lg text-vn-muted"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="bg-orange-50 rounded-xl p-3 mb-4 flex items-center gap-2 text-sm text-orange-700">
+            <div className="bg-orange-500/10 rounded-xl p-3 mb-4 flex items-center gap-2 text-sm text-vn-accent">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
-              Saldo disponível: <strong>{Number(affiliate.balance ?? pendingEarnings).toLocaleString('pt-AO')} AOA</strong>
+              Saldo disponível: <strong>{formatCurrency(Number(affiliate.balance ?? pendingEarnings))}</strong>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="text-sm text-gray-700 font-medium mb-1 block">Valor a solicitar (AOA)</label>
+                <label className="text-sm text-vn-text font-medium mb-1 block">Quanto quer receber (Kz)</label>
                 <input
                   type="number"
                   value={payoutAmount}
                   onChange={e => setPayoutAmount(e.target.value)}
                   placeholder="Ex: 5000"
-                  className="w-full text-sm border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full text-sm border border-vn-border rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-500"
                 />
               </div>
               <div>
-                <label className="text-sm text-gray-700 font-medium mb-1 block">Método de Pagamento</label>
+                <label className="text-sm text-vn-text font-medium mb-1 block">Como quer receber</label>
                 <select
                   value={payoutMethod}
                   onChange={e => setPayoutMethod(e.target.value)}
-                  className="w-full text-sm border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full text-sm border border-vn-border rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-500"
                 >
-                  <option value="">Seleccionar método</option>
+                  <option value="">Escolha</option>
                   <option value="multicaixa">Multicaixa Express</option>
-                  <option value="bank_transfer">Transferência Bancária</option>
+                  <option value="bank_transfer">Transferência bancária</option>
                   <option value="cash">Numerário</option>
                 </select>
               </div>
             </div>
+
+            {payoutError && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">{payoutError}</p>}
 
             <div className="flex gap-2 mt-5">
               <Button variant="outline" className="flex-1" onClick={() => setShowPayoutModal(false)}>
                 Cancelar
               </Button>
               <Button
-                className="flex-1 bg-orange-500 hover:bg-orange-600 text-white"
+                className="flex-1 bg-orange-500 hover:bg-orange-400 text-vn-ink"
                 onClick={requestPayout}
-                disabled={submittingPayout || !payoutAmount || Number(payoutAmount) <= 0}
+                disabled={submittingPayout || !payoutMethod || !payoutAmount || Number(payoutAmount) <= 0}
               >
                 {submittingPayout ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                Solicitar
+                Pedir
               </Button>
             </div>
           </div>

@@ -62,43 +62,43 @@ function VariantRow({
 
   if (!editing) {
     return (
-      <tr className="group hover:bg-gray-50 transition-colors">
+      <tr className="group hover:bg-vn-hover transition-colors">
         <td className="py-2 px-3">
           <div className="flex flex-col gap-0.5">
-            <button onClick={() => onMove(variant.id, 'up')} className="text-gray-300 hover:text-gray-500 leading-none">
+            <button onClick={() => onMove(variant.id, 'up')} className="text-vn-muted/40 hover:text-vn-muted leading-none">
               <ChevronUp className="w-3 h-3" />
             </button>
-            <button onClick={() => onMove(variant.id, 'down')} className="text-gray-300 hover:text-gray-500 leading-none">
+            <button onClick={() => onMove(variant.id, 'down')} className="text-vn-muted/40 hover:text-vn-muted leading-none">
               <ChevronDown className="w-3 h-3" />
             </button>
           </div>
         </td>
         <td className="py-2 px-3">
-          <p className="font-medium text-gray-900 text-sm">{variant.name}</p>
-          <p className="text-xs font-mono text-gray-400">{variant.sku}</p>
+          <p className="font-medium text-vn-text text-sm">{variant.name}</p>
+          <p className="text-xs font-mono text-vn-muted">{variant.sku}</p>
         </td>
         <td className="py-2 px-3 text-sm">
-          <p className="font-semibold text-gray-900">{fmt(Number(variant.price))}</p>
-          {margin && <p className="text-xs text-emerald-600">M: {margin}%</p>}
+          <p className="font-semibold text-vn-text">{fmt(Number(variant.price))}</p>
+          {margin && <p className="text-xs text-emerald-700 dark:text-emerald-300">M: {margin}%</p>}
         </td>
         <td className="py-2 px-3 text-sm">
-          <span className={`font-semibold ${variant.stock === 0 ? 'text-red-600' : variant.stock <= variant.minStock ? 'text-orange-500' : 'text-gray-900'}`}>
+          <span className={`font-semibold ${variant.stock === 0 ? 'text-red-700 dark:text-red-300' : variant.stock <= variant.minStock ? 'text-vn-accent' : 'text-vn-text'}`}>
             {variant.stock}
           </span>
         </td>
         <td className="py-2 px-3">
-          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${variant.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${variant.isActive ? 'bg-green-500/15 text-green-700 dark:text-green-300' : 'bg-vn-hover text-vn-muted'}`}>
             {variant.isActive ? 'Activo' : 'Inactivo'}
           </span>
         </td>
         <td className="py-2 px-3">
           <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <button onClick={() => setEditing(true)}
-              className="text-xs px-2 py-1 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-600">
+              className="text-xs px-2 py-1 border border-vn-border rounded-full hover:bg-vn-hover text-vn-muted">
               Editar
             </button>
             <button onClick={() => onDelete(variant.id)}
-              className="p-1 hover:bg-red-50 text-gray-400 hover:text-red-500 rounded-lg">
+              className="p-1 hover:bg-red-500/10 text-vn-muted hover:text-red-700 dark:hover:text-red-300 rounded-lg">
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -109,78 +109,78 @@ function VariantRow({
 
   // Edit mode row
   return (
-    <tr className="bg-blue-50/40 border-l-2 border-l-blue-400">
+    <tr className="bg-blue-500/10 border-l-2 border-l-blue-400">
       <td className="py-3 px-3" />
       <td className="py-3 px-3" colSpan={5}>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Nome da variante *</label>
+            <label className="block text-xs text-vn-muted mb-1">Nome da variante *</label>
             <input value={form.name} onChange={e => set('name', e.target.value)}
               placeholder="ex: Azul / 256 GB"
-              className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+              className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">SKU *</label>
+            <label className="block text-xs text-vn-muted mb-1">SKU *</label>
             <input value={form.sku} onChange={e => set('sku', e.target.value)}
-              className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400 font-mono" />
+              className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400 font-mono" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Código de barras</label>
+            <label className="block text-xs text-vn-muted mb-1">Código de barras</label>
             <input value={form.barcode ?? ''} onChange={e => set('barcode', e.target.value)}
-              className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400 font-mono" />
+              className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400 font-mono" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Preço de venda (AOA)</label>
+            <label className="block text-xs text-vn-muted mb-1">Preço de venda (Kz)</label>
             <input type="number" value={form.price} onChange={e => set('price', Number(e.target.value))}
-              className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+              className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Preço riscado (AOA)</label>
+            <label className="block text-xs text-vn-muted mb-1">Preço riscado (Kz)</label>
             <input type="number" value={form.comparePrice ?? ''} onChange={e => set('comparePrice', e.target.value ? Number(e.target.value) : undefined)}
-              className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+              className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Preço de custo (AOA)</label>
+            <label className="block text-xs text-vn-muted mb-1">Preço de custo (Kz)</label>
             <input type="number" value={form.purchasePrice ?? ''} onChange={e => set('purchasePrice', e.target.value ? Number(e.target.value) : undefined)}
-              className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+              className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Stock</label>
+            <label className="block text-xs text-vn-muted mb-1">Stock</label>
             <input type="number" value={form.stock} onChange={e => set('stock', Number(e.target.value))}
-              className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+              className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Stock mínimo</label>
+            <label className="block text-xs text-vn-muted mb-1">Stock mínimo</label>
             <input type="number" value={form.minStock} onChange={e => set('minStock', Number(e.target.value))}
-              className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+              className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
           </div>
           <div className="md:col-span-2">
-            <label className="block text-xs text-gray-500 mb-1">URL da imagem desta variante</label>
+            <label className="block text-xs text-vn-muted mb-1">URL da imagem desta variante</label>
             <input value={form.imageUrl ?? ''} onChange={e => set('imageUrl', e.target.value)}
               placeholder="https://..."
-              className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+              className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Peso (kg)</label>
+            <label className="block text-xs text-vn-muted mb-1">Peso (kg)</label>
             <input type="number" step="0.001" value={form.weight ?? ''} onChange={e => set('weight', e.target.value ? Number(e.target.value) : undefined)}
-              className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+              className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
           </div>
           <div className="flex items-end gap-2">
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" checked={form.isActive} onChange={e => set('isActive', e.target.checked)}
                 className="w-4 h-4 accent-orange-500" />
-              <span className="text-sm text-gray-700">Activo</span>
+              <span className="text-sm text-vn-text">Activo</span>
             </label>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={handleSave} disabled={saving || !form.name || !form.sku}
-            className="flex items-center gap-1.5 text-sm px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:opacity-50">
+            className="flex items-center gap-1.5 text-sm px-4 py-2 bg-orange-500 text-vn-ink rounded-full hover:bg-orange-400 disabled:opacity-50">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Guardar variante
           </button>
           <button onClick={() => { setEditing(false); setForm(variant) }}
-            className="text-sm px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-600">
+            className="text-sm px-4 py-2 border border-vn-border rounded-full hover:bg-vn-hover text-vn-muted">
             Cancelar
           </button>
         </div>
@@ -225,69 +225,69 @@ function NewVariantForm({ productId, onCreated }: { productId: string; onCreated
   if (!open) {
     return (
       <button onClick={() => setOpen(true)}
-        className="flex items-center gap-2 text-sm text-orange-600 hover:text-orange-700 font-medium py-2 px-3 border-2 border-dashed border-orange-200 rounded-xl hover:border-orange-400 w-full justify-center transition-colors">
+        className="flex items-center gap-2 text-sm text-vn-accent hover:text-vn-accent font-medium py-2 px-3 border-2 border-dashed border-orange-500/40 rounded-xl hover:border-orange-400 w-full justify-center transition-colors">
         <Plus className="w-4 h-4" /> Adicionar variante
       </button>
     )
   }
 
   return (
-    <div className="border-2 border-orange-200 rounded-xl p-4 bg-orange-50/30">
-      <h4 className="text-sm font-semibold text-gray-700 mb-3">Nova variante</h4>
-      {error && <p className="text-sm text-red-600 mb-3 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
+    <div className="border-2 border-orange-500/40 rounded-xl p-4 bg-orange-500/10">
+      <h4 className="text-sm font-semibold text-vn-text mb-3">Nova variante</h4>
+      {error && <p className="text-sm text-red-700 dark:text-red-300 mb-3 bg-red-500/10 rounded-lg px-3 py-2">{error}</p>}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Nome *</label>
+          <label className="block text-xs text-vn-muted mb-1">Nome *</label>
           <input value={form.name} onChange={e => set('name', e.target.value)}
             placeholder="ex: Azul / 256 GB"
-            className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">SKU *</label>
+          <label className="block text-xs text-vn-muted mb-1">SKU *</label>
           <input value={form.sku} onChange={e => set('sku', e.target.value)}
-            className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400 font-mono" />
+            className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400 font-mono" />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Código de barras</label>
+          <label className="block text-xs text-vn-muted mb-1">Código de barras</label>
           <input value={form.barcode ?? ''} onChange={e => set('barcode', e.target.value)}
-            className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400 font-mono" />
+            className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400 font-mono" />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Preço (AOA) *</label>
+          <label className="block text-xs text-vn-muted mb-1">Preço (Kz) *</label>
           <input type="number" value={form.price} onChange={e => set('price', Number(e.target.value))}
-            className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Preço de custo</label>
+          <label className="block text-xs text-vn-muted mb-1">Preço de custo</label>
           <input type="number" value={form.purchasePrice ?? ''} onChange={e => set('purchasePrice', e.target.value ? Number(e.target.value) : undefined)}
-            className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Stock</label>
+          <label className="block text-xs text-vn-muted mb-1">Stock</label>
           <input type="number" value={form.stock} onChange={e => set('stock', Number(e.target.value))}
-            className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Stock mínimo</label>
+          <label className="block text-xs text-vn-muted mb-1">Stock mínimo</label>
           <input type="number" value={form.minStock} onChange={e => set('minStock', Number(e.target.value))}
-            className="w-full text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            className="w-full text-sm border border-vn-border rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
         </div>
         <div className="flex items-end">
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={form.isActive} onChange={e => set('isActive', e.target.checked)}
               className="w-4 h-4 accent-orange-500" />
-            <span className="text-sm text-gray-700">Activo</span>
+            <span className="text-sm text-vn-text">Activo</span>
           </label>
         </div>
       </div>
       <div className="flex items-center gap-2">
         <button onClick={handleCreate} disabled={saving}
-          className="flex items-center gap-1.5 text-sm px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:opacity-50">
+          className="flex items-center gap-1.5 text-sm px-4 py-2 bg-orange-500 text-vn-ink rounded-full hover:bg-orange-400 disabled:opacity-50">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
           Criar variante
         </button>
         <button onClick={() => { setOpen(false); setError('') }}
-          className="text-sm px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-600">
+          className="text-sm px-4 py-2 border border-vn-border rounded-full hover:bg-vn-hover text-vn-muted">
           Cancelar
         </button>
       </div>
@@ -350,8 +350,8 @@ export function VariantsTab({ productId }: { productId: string }) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-gray-700">Variantes do produto</h3>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <h3 className="text-sm font-semibold text-vn-text">Variantes do produto</h3>
+          <p className="text-xs text-vn-muted mt-0.5">
             {hasVariants
               ? `${variants.length} variante${variants.length !== 1 ? 's' : ''} · ${totalStock} un. em stock total`
               : 'Sem variantes. Adicione variantes para cor, capacidade, tamanho, etc.'}
@@ -366,19 +366,19 @@ export function VariantsTab({ productId }: { productId: string }) {
       ) : (
         <>
           {hasVariants && (
-            <div className="border border-gray-200 rounded-xl overflow-hidden">
+            <div className="border border-vn-border rounded-xl overflow-hidden">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 border-b border-gray-200">
+                <thead className="bg-vn-hover border-b border-vn-border">
                   <tr>
                     <th className="py-2 px-3 w-8" />
-                    <th className="text-left py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Variante / SKU</th>
-                    <th className="text-left py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Preço</th>
-                    <th className="text-left py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Stock</th>
-                    <th className="text-left py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Estado</th>
+                    <th className="text-left py-2 px-3 text-xs font-semibold text-vn-muted uppercase">Variante / SKU</th>
+                    <th className="text-left py-2 px-3 text-xs font-semibold text-vn-muted uppercase">Preço</th>
+                    <th className="text-left py-2 px-3 text-xs font-semibold text-vn-muted uppercase">Stock</th>
+                    <th className="text-left py-2 px-3 text-xs font-semibold text-vn-muted uppercase">Estado</th>
                     <th className="py-2 px-3 w-24" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-vn-border">
                   {variants.map(v => (
                     <VariantRow
                       key={v.id}
@@ -393,10 +393,10 @@ export function VariantsTab({ productId }: { productId: string }) {
               </table>
 
               {/* Summary footer */}
-              <div className="bg-gray-50 border-t border-gray-200 px-3 py-2 flex items-center gap-4 text-xs text-gray-500">
+              <div className="bg-vn-hover border-t border-vn-border px-3 py-2 flex items-center gap-4 text-xs text-vn-muted">
                 <Package className="w-3.5 h-3.5" />
-                <span>Stock total: <strong className="text-gray-700">{totalStock} un.</strong></span>
-                <span>Variantes activas: <strong className="text-gray-700">{variants.filter(v => v.isActive).length}</strong></span>
+                <span>Stock total: <strong className="text-vn-text">{totalStock} un.</strong></span>
+                <span>Variantes activas: <strong className="text-vn-text">{variants.filter(v => v.isActive).length}</strong></span>
               </div>
             </div>
           )}

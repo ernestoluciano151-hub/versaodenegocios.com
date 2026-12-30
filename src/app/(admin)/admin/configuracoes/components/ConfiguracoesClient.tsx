@@ -47,9 +47,9 @@ export function ConfiguracoesClient({
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <TopBar title="Configurações" />
-      <div className="flex-1 overflow-y-auto bg-gray-50">
+      <div className="flex-1 overflow-y-auto">
         <Tabs defaultValue="geral" className="h-full flex flex-col">
-          <div className="bg-white border-b border-gray-200 px-6 overflow-x-auto">
+          <div className="bg-vn-solid border-b border-vn-border px-6 overflow-x-auto">
             <TabsList className="h-auto bg-transparent p-0 gap-0 rounded-none w-max">
               {[
                 ['geral', 'Geral'],
@@ -68,7 +68,7 @@ export function ConfiguracoesClient({
                 <TabsTrigger
                   key={value}
                   value={value}
-                  className="rounded-none border-b-2 border-transparent data-[state=active]:border-orange-500 data-[state=active]:bg-transparent data-[state=active]:text-orange-600 data-[state=active]:shadow-none text-gray-500 hover:text-gray-700 px-4 py-3 text-sm font-medium whitespace-nowrap"
+                  className="rounded-none border-b-2 border-transparent data-[state=active]:border-orange-500 data-[state=active]:bg-transparent data-[state=active]:text-vn-accent data-[state=active]:shadow-none text-vn-muted hover:text-vn-text px-4 py-3 text-sm font-medium whitespace-nowrap"
                 >
                   {label}
                 </TabsTrigger>

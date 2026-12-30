@@ -32,6 +32,7 @@ export async function PATCH(req: NextRequest) {
   if (prefNotifications !== undefined) updateData.prefNotifications = prefNotifications
 
   if (newPassword) {
+    if (String(newPassword).length < 8) return NextResponse.json({ error: 'A nova palavra-passe tem de ter pelo menos 8 caracteres.' }, { status: 400 })
     // Rate limit: 5 password-change attempts per 15 min per customer
     const rl = rateLimit(`profile-pw:${session.id}`, 5, 15 * 60_000)
     if (!rl.allowed) return NextResponse.json({ error: 'Demasiadas tentativas. Aguarde antes de tentar novamente.' }, { status: 429 })

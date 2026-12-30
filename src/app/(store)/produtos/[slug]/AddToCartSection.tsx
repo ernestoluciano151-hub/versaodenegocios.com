@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ShoppingCart, Minus, Plus } from 'lucide-react'
+import { ShoppingCart } from 'lucide-react'
+import { QuantityStepper } from '@/components/store/QuantityStepper'
 import { WishlistButton } from '@/components/store/WishlistButton'
 import { useCartStore } from '@/store/cart'
 import { useUIStore } from '@/store/ui'
@@ -69,27 +70,7 @@ export function AddToCartSection({ product }: { product: Product }) {
       {inStock ? (
         <div className="flex items-center gap-3 mb-5">
           <span className="text-sm font-semibold text-vn-text">Quantidade</span>
-          <div className="flex items-center rounded-full border border-vn-border bg-vn-solid text-vn-text">
-            <button
-              type="button"
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              disabled={quantity <= 1}
-              className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-vn-hover disabled:opacity-40"
-              aria-label="Menos um"
-            >
-              <Minus className="w-4 h-4" aria-hidden />
-            </button>
-            <span className="w-8 text-center font-bold" aria-live="polite">{quantity}</span>
-            <button
-              type="button"
-              onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-              disabled={quantity >= product.stock}
-              className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-vn-hover disabled:opacity-40"
-              aria-label="Mais um"
-            >
-              <Plus className="w-4 h-4" aria-hidden />
-            </button>
-          </div>
+          <QuantityStepper value={quantity} min={1} max={product.stock} onChange={setQuantity} />
         </div>
       ) : (
         <p className="mb-5 text-sm text-vn-muted">Este produto esgotou. Guarde-o nos favoritos ou peça-nos para o encomendar.</p>

@@ -77,12 +77,12 @@ export function OrderStatusSelect({
   return (
     <div className="flex flex-col gap-2 w-full sm:w-auto">
       <div className="flex flex-wrap items-center gap-2">
-        {loading && <Loader2 className="w-3 h-3 animate-spin text-orange-500 flex-shrink-0" />}
+        {loading && <Loader2 className="w-3 h-3 animate-spin text-vn-accent flex-shrink-0" />}
         <select
           value={status}
           onChange={handleStatusChange}
           disabled={loading}
-          className="text-sm border border-gray-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-orange-500 w-full sm:w-auto min-w-0"
+          className="text-sm border border-vn-border rounded-xl px-2 py-1 focus:outline-none focus:ring-2 focus:ring-orange-500 w-full sm:w-auto min-w-0"
         >
           {statuses.map(s => (
             <option key={s} value={s}>{ORDER_STATUS_LABELS[s]}</option>
@@ -92,7 +92,7 @@ export function OrderStatusSelect({
           <button
             onClick={handleSave}
             disabled={loading}
-            className="text-xs bg-orange-500 text-white px-3 py-1.5 rounded-lg hover:bg-orange-600 disabled:opacity-50 transition-colors flex-shrink-0"
+            className="text-xs bg-orange-500 text-vn-ink px-3 py-1.5 rounded-full hover:bg-orange-400 disabled:opacity-50 transition-colors flex-shrink-0"
           >
             Guardar
           </button>
@@ -105,12 +105,12 @@ export function OrderStatusSelect({
             value={tracking}
             onChange={e => setTracking(e.target.value)}
             placeholder="Número de rastreio (opcional)"
-            className="text-sm border border-gray-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-orange-500 w-full sm:w-56"
+            className="text-sm border border-vn-border rounded-xl px-2 py-1 focus:outline-none focus:ring-2 focus:ring-orange-500 w-full sm:w-56"
           />
         </div>
       )}
       {error && (
-        <p className="flex items-center gap-1.5 text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-2 py-1.5">
+        <p className="flex items-center gap-1.5 text-xs text-red-700 dark:text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-2 py-1.5">
           <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
           {error}
         </p>

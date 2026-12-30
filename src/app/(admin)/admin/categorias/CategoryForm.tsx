@@ -232,14 +232,14 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
             href="https://cloudinary.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 px-3 py-2 text-xs border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-600 whitespace-nowrap"
+            className="inline-flex items-center gap-1 px-3 py-2 text-xs border border-vn-border rounded-full hover:bg-vn-hover text-vn-muted whitespace-nowrap"
           >
             <ExternalLink className="w-3 h-3" />
             Cloudinary
           </a>
         </div>
         {val && (
-          <div className="mt-2 rounded-lg border border-gray-200 overflow-hidden w-40 h-24 bg-gray-50">
+          <div className="mt-2 rounded-lg border border-vn-border overflow-hidden w-40 h-24 bg-vn-hover">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={val} alt={label} className="w-full h-full object-cover" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none' }} />
           </div>
@@ -250,10 +250,10 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
 
   function ToggleRow({ label, description, field }: { label: string; description?: string; field: 'isVisible' | 'isFeatured' | 'showInHomepage' | 'showInMenu' | 'showInMobileMenu' | 'showInFooter' | 'active' }) {
     return (
-      <div className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
+      <div className="flex items-center justify-between py-3 border-b border-vn-border last:border-0">
         <div>
-          <p className="text-sm font-medium text-gray-900">{label}</p>
-          {description && <p className="text-xs text-gray-500 mt-0.5">{description}</p>}
+          <p className="text-sm font-medium text-vn-text">{label}</p>
+          {description && <p className="text-xs text-vn-muted mt-0.5">{description}</p>}
         </div>
         <Switch
           checked={form[field]}
@@ -269,32 +269,32 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
 
       {/* Drawer */}
-      <div className="relative z-10 flex flex-col w-full max-w-2xl bg-white h-full shadow-2xl animate-slide-in-right">
+      <div className="relative z-10 flex flex-col w-full max-w-2xl bg-vn-solid h-full shadow-2xl animate-slide-in-right">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-vn-border">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 className="text-lg font-semibold text-vn-text">
               {isEdit ? 'Editar Categoria' : 'Nova Categoria'}
             </h2>
             {isEdit && (
-              <p className="text-xs text-gray-400 mt-0.5">ID: {category!.id}</p>
+              <p className="text-xs text-vn-muted mt-0.5">ID: {category!.id}</p>
             )}
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600">
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-vn-hover text-vn-muted hover:text-vn-muted">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-gray-200 px-6">
+        <div className="flex border-b border-vn-border px-6">
           {tabs.map(tab => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors -mb-px ${
                 activeTab === tab.id
-                  ? 'border-orange-500 text-orange-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  ? 'border-orange-500 text-vn-accent'
+                  : 'border-transparent text-vn-muted hover:text-vn-text'
               }`}
             >
               {tab.label}
@@ -306,7 +306,7 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
           <div className="p-6 space-y-5">
             {errors._global && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-sm text-red-700 dark:text-red-300">
                 {errors._global}
               </div>
             )}
@@ -323,7 +323,7 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
                     placeholder="Ex: Electrónica"
                     className={`mt-1 ${errors.name ? 'border-red-400' : ''}`}
                   />
-                  {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+                  {errors.name && <p className="text-xs text-red-700 dark:text-red-300 mt-1">{errors.name}</p>}
                 </div>
 
                 <div>
@@ -342,13 +342,13 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
                     <button
                       type="button"
                       onClick={() => { setSlugManual(false); set('slug', slugify(form.name)) }}
-                      className="px-3 py-2 text-xs border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-600 whitespace-nowrap"
+                      className="px-3 py-2 text-xs border border-vn-border rounded-full hover:bg-vn-hover text-vn-muted whitespace-nowrap"
                     >
                       Auto
                     </button>
                   </div>
-                  {errors.slug && <p className="text-xs text-red-500 mt-1">{errors.slug}</p>}
-                  <p className="text-xs text-gray-400 mt-1">/categorias/{form.slug || '...'}</p>
+                  {errors.slug && <p className="text-xs text-red-700 dark:text-red-300 mt-1">{errors.slug}</p>}
+                  <p className="text-xs text-vn-muted mt-1">/categorias/{form.slug || '...'}</p>
                 </div>
 
                 <div>
@@ -369,7 +369,7 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
                     id="cat-parent"
                     value={form.parentId}
                     onChange={e => set('parentId', e.target.value)}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 bg-vn-solid"
                   >
                     <option value="">Nenhuma (categoria raiz)</option>
                     {parentCategories
@@ -405,7 +405,7 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
                       />
                       {form.color && (
                         <div
-                          className="w-10 h-10 rounded-lg border border-gray-200 flex-shrink-0"
+                          className="w-10 h-10 rounded-lg border border-vn-border flex-shrink-0"
                           style={{ backgroundColor: form.color }}
                         />
                       )}
@@ -424,10 +424,10 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
                   />
                 </div>
 
-                <div className="flex items-center justify-between py-3 bg-gray-50 rounded-lg px-4">
+                <div className="flex items-center justify-between py-3 bg-vn-hover rounded-lg px-4">
                   <div>
-                    <p className="text-sm font-medium text-gray-900">Activa</p>
-                    <p className="text-xs text-gray-500">Categoria visível e funcional na loja</p>
+                    <p className="text-sm font-medium text-vn-text">Activa</p>
+                    <p className="text-xs text-vn-muted">Categoria visível e funcional na loja</p>
                   </div>
                   <Switch checked={form.active} onCheckedChange={v => set('active', v)} />
                 </div>
@@ -437,7 +437,7 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
             {/* Tab: Imagens */}
             {activeTab === 'imagens' && (
               <div className="space-y-6">
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-vn-muted">
                   Cole o URL da imagem ou clique em Cloudinary para fazer upload e copiar o URL.
                 </p>
                 <ImageField field="image" label="Imagem Principal" />
@@ -496,7 +496,7 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
                     className="mt-1"
                     maxLength={70}
                   />
-                  <p className="text-xs text-gray-400 mt-1">{form.seoTitle.length}/70 caracteres</p>
+                  <p className="text-xs text-vn-muted mt-1">{form.seoTitle.length}/70 caracteres</p>
                 </div>
 
                 <div>
@@ -510,7 +510,7 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
                     className={`mt-1 ${seoDescLen > 160 ? 'border-amber-400' : ''}`}
                     maxLength={200}
                   />
-                  <p className={`text-xs mt-1 ${seoDescLen > 160 ? 'text-amber-600' : 'text-gray-400'}`}>
+                  <p className={`text-xs mt-1 ${seoDescLen > 160 ? 'text-amber-700 dark:text-amber-300' : 'text-vn-muted'}`}>
                     {seoDescLen}/160 caracteres {seoDescLen > 160 && '(recomendado: até 160)'}
                   </p>
                 </div>
@@ -524,7 +524,7 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
                     placeholder="electronica, gadgets, tecnologia"
                     className="mt-1"
                   />
-                  <p className="text-xs text-gray-400 mt-1">Separadas por vírgula</p>
+                  <p className="text-xs text-vn-muted mt-1">Separadas por vírgula</p>
                 </div>
 
                 <div>
@@ -539,14 +539,14 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
                 </div>
 
                 {/* Google Preview */}
-                <div className="mt-4 p-4 border border-gray-200 rounded-xl bg-white">
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-3">Pré-visualização Google</p>
+                <div className="mt-4 p-4 border border-vn-border rounded-3xl bg-vn-solid">
+                  <p className="text-xs font-medium text-vn-muted uppercase mb-3">Pré-visualização Google</p>
                   <div className="space-y-1">
-                    <p className="text-xs text-green-700 truncate">{googlePreviewUrl}</p>
-                    <p className="text-blue-700 text-base font-medium hover:underline cursor-pointer leading-tight line-clamp-1">
+                    <p className="text-xs text-green-700 dark:text-green-300 truncate">{googlePreviewUrl}</p>
+                    <p className="text-blue-700 dark:text-blue-300 text-base font-medium hover:underline cursor-pointer leading-tight line-clamp-1">
                       {googleTitle}
                     </p>
-                    <p className="text-sm text-gray-600 line-clamp-2">
+                    <p className="text-sm text-vn-muted line-clamp-2">
                       {googleDesc}
                     </p>
                   </div>
@@ -557,14 +557,14 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
         </form>
 
         {/* Footer */}
-        <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50">
+        <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-vn-border bg-vn-hover">
           <div className="flex gap-2">
             {tabs.map((tab, i) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`w-2 h-2 rounded-full transition-colors ${activeTab === tab.id ? 'bg-orange-500' : 'bg-gray-300'}`}
+                className={`w-2 h-2 rounded-full transition-colors ${activeTab === tab.id ? 'bg-orange-500' : 'bg-vn-border'}`}
                 title={tab.label}
               />
             ))}
@@ -577,7 +577,7 @@ export function CategoryForm({ category, parentCategories, onClose, onSaved }: C
               type="submit"
               onClick={handleSubmit}
               disabled={saving}
-              className="bg-orange-500 hover:bg-orange-600 text-white"
+             
             >
               {saving && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
               {isEdit ? 'Guardar Alterações' : 'Criar Categoria'}

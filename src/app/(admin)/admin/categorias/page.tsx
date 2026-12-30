@@ -67,32 +67,32 @@ type Stats = {
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 
 function Skeleton({ className }: { className?: string }) {
-  return <div className={`animate-pulse bg-gray-200 rounded ${className ?? ''}`} />
+  return <div className={`animate-pulse bg-vn-border rounded ${className ?? ''}`} />
 }
 
 // ─── Stats Cards ──────────────────────────────────────────────────────────────
 
 function StatsBar({ stats, loading }: { stats: Stats | null; loading: boolean }) {
   const cards = [
-    { label: 'Total Categorias', value: stats?.total, icon: FolderOpen, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Ativas', value: stats?.active, icon: CheckSquare, color: 'text-green-600', bg: 'bg-green-50' },
-    { label: 'Ocultas', value: stats?.hidden, icon: EyeOff, color: 'text-gray-600', bg: 'bg-gray-100' },
-    { label: 'Em Destaque', value: stats?.featured, icon: Star, color: 'text-orange-600', bg: 'bg-orange-50' },
+    { label: 'Total Categorias', value: stats?.total, icon: FolderOpen, color: 'text-blue-700 dark:text-blue-300', bg: 'bg-blue-500/10' },
+    { label: 'Ativas', value: stats?.active, icon: CheckSquare, color: 'text-green-700 dark:text-green-300', bg: 'bg-green-500/10' },
+    { label: 'Ocultas', value: stats?.hidden, icon: EyeOff, color: 'text-vn-muted', bg: 'bg-vn-hover' },
+    { label: 'Em Destaque', value: stats?.featured, icon: Star, color: 'text-vn-accent', bg: 'bg-orange-500/10' },
   ]
 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       {cards.map(card => (
-        <div key={card.label} className="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3">
+        <div key={card.label} className="bg-vn-solid rounded-3xl border border-vn-border p-4 flex items-center gap-3">
           <div className={`w-10 h-10 rounded-lg ${card.bg} flex items-center justify-center flex-shrink-0`}>
             <card.icon className={`w-5 h-5 ${card.color}`} />
           </div>
           <div>
-            <p className="text-xs text-gray-500">{card.label}</p>
+            <p className="text-xs text-vn-muted">{card.label}</p>
             {loading ? (
               <Skeleton className="h-6 w-12 mt-1" />
             ) : (
-              <p className="text-xl font-bold text-gray-900">{card.value ?? 0}</p>
+              <p className="text-xl font-bold text-vn-text">{card.value ?? 0}</p>
             )}
           </div>
         </div>
@@ -117,27 +117,27 @@ function DeleteModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/50" onClick={onCancel} />
-      <div className="relative z-10 bg-white rounded-2xl shadow-xl p-6 max-w-md w-full mx-4">
+      <div className="relative z-10 bg-vn-solid rounded-3xl shadow-xl p-6 max-w-md w-full mx-4">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
-            <AlertTriangle className="w-5 h-5 text-red-600" />
+          <div className="w-10 h-10 bg-red-500/15 rounded-full flex items-center justify-center flex-shrink-0">
+            <AlertTriangle className="w-5 h-5 text-red-700 dark:text-red-300" />
           </div>
           <div>
-            <h3 className="font-semibold text-gray-900">Eliminar Categoria</h3>
-            <p className="text-sm text-gray-500">Esta acção não pode ser desfeita</p>
+            <h3 className="font-semibold text-vn-text">Eliminar Categoria</h3>
+            <p className="text-sm text-vn-muted">Esta acção não pode ser desfeita</p>
           </div>
         </div>
-        <p className="text-sm text-gray-700 mb-1">
-          Tem a certeza que quer eliminar <strong className="text-gray-900">"{category.name}"</strong>?
+        <p className="text-sm text-vn-text mb-1">
+          Tem a certeza que quer eliminar <strong className="text-vn-text">"{category.name}"</strong>?
         </p>
-        <p className="text-sm text-gray-500 mb-6">
+        <p className="text-sm text-vn-muted mb-6">
           Esta categoria e os seus produtos ficarão ocultos. Os produtos não serão eliminados.
         </p>
         <div className="flex gap-3 justify-end">
           <button
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700"
+            className="px-4 py-2 text-sm border border-vn-border rounded-full hover:bg-vn-hover text-vn-text"
           >
             Cancelar
           </button>
@@ -159,7 +159,7 @@ function DeleteModal({
 
 function TableSkeleton() {
   return (
-    <div className="divide-y divide-gray-100">
+    <div className="divide-y divide-vn-border">
       {Array.from({ length: 6 }).map((_, i) => (
         <div key={i} className="flex items-center gap-4 px-4 py-3">
           <Skeleton className="w-4 h-4 rounded" />
@@ -187,13 +187,13 @@ function TableSkeleton() {
 function EmptyState({ hasFilters, onNew }: { hasFilters: boolean; onNew: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
-      <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-        <Tag className="w-8 h-8 text-gray-400" />
+      <div className="w-16 h-16 bg-vn-hover rounded-full flex items-center justify-center mb-4">
+        <Tag className="w-8 h-8 text-vn-muted" />
       </div>
-      <h3 className="text-base font-semibold text-gray-900 mb-1">
+      <h3 className="text-base font-semibold text-vn-text mb-1">
         {hasFilters ? 'Nenhuma categoria encontrada' : 'Ainda não há categorias'}
       </h3>
-      <p className="text-sm text-gray-500 mb-6 max-w-xs">
+      <p className="text-sm text-vn-muted mb-6 max-w-xs">
         {hasFilters
           ? 'Tente ajustar os filtros de pesquisa.'
           : 'Crie a sua primeira categoria para organizar os produtos da loja.'}
@@ -201,7 +201,7 @@ function EmptyState({ hasFilters, onNew }: { hasFilters: boolean; onNew: () => v
       {!hasFilters && (
         <button
           onClick={onNew}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium rounded-lg"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-orange-500 hover:bg-orange-400 text-vn-ink text-sm font-medium rounded-full"
         >
           <Plus className="w-4 h-4" />
           Nova Categoria
@@ -244,7 +244,7 @@ function OrderCell({ category, onSave }: { category: Category; onSave: (id: stri
   return (
     <button
       onClick={() => { setVal(String(category.displayOrder)); setEditing(true) }}
-      className="px-2 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded border border-transparent hover:border-gray-300 min-w-[2.5rem] text-center"
+      className="px-2 py-1 text-sm text-vn-muted hover:bg-vn-hover rounded border border-transparent hover:border-vn-muted/50 min-w-[2.5rem] text-center"
       title="Clique para editar ordem"
     >
       {category.displayOrder}
@@ -537,51 +537,51 @@ export default function CategoriasAdminPage() {
 
         {/* Bulk Actions Bar */}
         {someSelected && (
-          <div className="mb-4 flex items-center gap-3 bg-orange-50 border border-orange-200 rounded-xl px-4 py-3">
-            <span className="text-sm font-medium text-orange-800">{selected.size} seleccionados</span>
+          <div className="mb-4 flex items-center gap-3 bg-orange-500/10 border border-orange-500/40 rounded-xl px-4 py-3">
+            <span className="text-sm font-medium text-vn-accent">{selected.size} seleccionados</span>
             <div className="flex gap-2 ml-2">
               <button
                 onClick={() => bulkAction('activate')}
                 disabled={bulkLoading}
-                className="px-3 py-1.5 text-xs font-medium bg-green-100 text-green-700 rounded-lg hover:bg-green-200"
+                className="px-3 py-1.5 text-xs font-medium bg-green-500/15 text-green-700 dark:text-green-300 rounded-full hover:bg-green-500/25"
               >
                 Activar
               </button>
               <button
                 onClick={() => bulkAction('deactivate')}
                 disabled={bulkLoading}
-                className="px-3 py-1.5 text-xs font-medium bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
+                className="px-3 py-1.5 text-xs font-medium bg-vn-hover text-vn-text rounded-full hover:bg-vn-border"
               >
                 Desactivar
               </button>
               <button
                 onClick={() => bulkAction('delete')}
                 disabled={bulkLoading}
-                className="px-3 py-1.5 text-xs font-medium bg-red-100 text-red-700 rounded-lg hover:bg-red-200 flex items-center gap-1"
+                className="px-3 py-1.5 text-xs font-medium bg-red-500/15 text-red-700 dark:text-red-300 rounded-full hover:bg-red-500/25 flex items-center gap-1"
               >
                 {bulkLoading && <Loader2 className="w-3 h-3 animate-spin" />}
                 Eliminar selecionados
               </button>
             </div>
-            <button onClick={() => setSelected(new Set())} className="ml-auto text-orange-600 hover:text-orange-800">
+            <button onClick={() => setSelected(new Set())} className="ml-auto text-vn-accent hover:text-vn-accent">
               <X className="w-4 h-4" />
             </button>
           </div>
         )}
 
         {/* Main card */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center gap-3 p-4 border-b border-gray-200">
+          <div className="flex flex-wrap items-center gap-3 p-4 border-b border-vn-border">
             {/* Search */}
             <div className="relative flex-1 min-w-[180px] max-w-xs">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-vn-muted" />
               <input
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Pesquisar categorias..."
-                className="pl-9 pr-4 py-2 w-full text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="pl-9 pr-4 py-2 w-full text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
               />
             </div>
 
@@ -589,7 +589,7 @@ export default function CategoriasAdminPage() {
             <select
               value={filterStatus}
               onChange={e => { setFilterStatus(e.target.value); setPage(1) }}
-              className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white"
+              className="px-3 py-2 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 bg-vn-solid"
             >
               <option value="">Estado: Todos</option>
               <option value="active">Activas</option>
@@ -599,7 +599,7 @@ export default function CategoriasAdminPage() {
             <select
               value={filterVisible}
               onChange={e => { setFilterVisible(e.target.value); setPage(1) }}
-              className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white"
+              className="px-3 py-2 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 bg-vn-solid"
             >
               <option value="">Visibilidade: Todas</option>
               <option value="visible">Visíveis</option>
@@ -609,7 +609,7 @@ export default function CategoriasAdminPage() {
             <select
               value={filterFeatured}
               onChange={e => { setFilterFeatured(e.target.value); setPage(1) }}
-              className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white"
+              className="px-3 py-2 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 bg-vn-solid"
             >
               <option value="">Destaque: Todos</option>
               <option value="yes">Em Destaque</option>
@@ -619,7 +619,7 @@ export default function CategoriasAdminPage() {
             {hasFilters && (
               <button
                 onClick={() => { setSearch(''); setFilterStatus(''); setFilterVisible(''); setFilterFeatured(''); setPage(1) }}
-                className="px-3 py-2 text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1"
+                className="px-3 py-2 text-sm text-vn-muted hover:text-vn-text flex items-center gap-1"
               >
                 <X className="w-3.5 h-3.5" /> Limpar
               </button>
@@ -628,7 +628,7 @@ export default function CategoriasAdminPage() {
             <div className="ml-auto">
               <button
                 onClick={openNew}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium rounded-lg"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-orange-500 hover:bg-orange-400 text-vn-ink text-sm font-medium rounded-full"
               >
                 <Plus className="w-4 h-4" />
                 Nova Categoria
@@ -644,48 +644,48 @@ export default function CategoriasAdminPage() {
               <EmptyState hasFilters={hasFilters} onNew={openNew} />
             ) : (
               <table className="w-full text-sm">
-                <thead className="border-b border-gray-200 bg-gray-50">
+                <thead className="border-b border-vn-border bg-vn-hover">
                   <tr>
                     <th className="py-3 pl-4 pr-2 w-8">
                       <input
                         type="checkbox"
                         checked={allSelected}
                         onChange={toggleAll}
-                        className="rounded border-gray-300 text-orange-500 focus:ring-orange-500"
+                        className="rounded border-vn-border text-vn-accent focus:ring-orange-500"
                       />
                     </th>
-                    <th className="py-3 px-3 w-12 text-left text-xs font-semibold text-gray-500 uppercase">Img</th>
-                    <th className="py-3 px-3 text-left text-xs font-semibold text-gray-500 uppercase">Nome</th>
-                    <th className="py-3 px-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Pai</th>
-                    <th className="py-3 px-3 text-left text-xs font-semibold text-gray-500 uppercase hidden sm:table-cell">Produtos</th>
-                    <th className="py-3 px-3 text-left text-xs font-semibold text-gray-500 uppercase">Estado</th>
-                    <th className="py-3 px-3 text-center text-xs font-semibold text-gray-500 uppercase hidden lg:table-cell">Visível</th>
-                    <th className="py-3 px-3 text-center text-xs font-semibold text-gray-500 uppercase hidden lg:table-cell">Destaque</th>
-                    <th className="py-3 px-3 text-center text-xs font-semibold text-gray-500 uppercase hidden xl:table-cell">Ordem</th>
-                    <th className="py-3 px-4 text-right text-xs font-semibold text-gray-500 uppercase">Acções</th>
+                    <th className="py-3 px-3 w-12 text-left text-xs font-semibold text-vn-muted uppercase">Img</th>
+                    <th className="py-3 px-3 text-left text-xs font-semibold text-vn-muted uppercase">Nome</th>
+                    <th className="py-3 px-3 text-left text-xs font-semibold text-vn-muted uppercase hidden md:table-cell">Pai</th>
+                    <th className="py-3 px-3 text-left text-xs font-semibold text-vn-muted uppercase hidden sm:table-cell">Produtos</th>
+                    <th className="py-3 px-3 text-left text-xs font-semibold text-vn-muted uppercase">Estado</th>
+                    <th className="py-3 px-3 text-center text-xs font-semibold text-vn-muted uppercase hidden lg:table-cell">Visível</th>
+                    <th className="py-3 px-3 text-center text-xs font-semibold text-vn-muted uppercase hidden lg:table-cell">Destaque</th>
+                    <th className="py-3 px-3 text-center text-xs font-semibold text-vn-muted uppercase hidden xl:table-cell">Ordem</th>
+                    <th className="py-3 px-4 text-right text-xs font-semibold text-vn-muted uppercase">Acções</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-vn-border">
                   {categories.map(cat => (
-                    <tr key={cat.id} className={`hover:bg-gray-50 transition-colors ${selected.has(cat.id) ? 'bg-orange-50/40' : ''}`}>
+                    <tr key={cat.id} className={`hover:bg-vn-hover transition-colors ${selected.has(cat.id) ? 'bg-orange-500/10' : ''}`}>
                       {/* Checkbox */}
                       <td className="pl-4 pr-2 py-3 w-8">
                         <input
                           type="checkbox"
                           checked={selected.has(cat.id)}
                           onChange={() => toggleOne(cat.id)}
-                          className="rounded border-gray-300 text-orange-500 focus:ring-orange-500"
+                          className="rounded border-vn-border text-vn-accent focus:ring-orange-500"
                         />
                       </td>
 
                       {/* Image */}
                       <td className="px-3 py-3">
-                        <div className="w-10 h-10 rounded-lg bg-gray-100 overflow-hidden flex items-center justify-center flex-shrink-0">
+                        <div className="w-10 h-10 rounded-lg bg-vn-hover overflow-hidden flex items-center justify-center flex-shrink-0">
                           {cat.image ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={cat.image} alt={cat.name} className="w-full h-full object-cover" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none' }} />
                           ) : (
-                            <Tag className="w-5 h-5 text-gray-300" />
+                            <Tag className="w-5 h-5 text-vn-muted/40" />
                           )}
                         </div>
                       </td>
@@ -697,8 +697,8 @@ export default function CategoriasAdminPage() {
                             <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: cat.color }} />
                           )}
                           <div>
-                            <p className="font-medium text-gray-900 leading-tight">{cat.name}</p>
-                            <p className="text-xs text-gray-400 mt-0.5">/{cat.slug}</p>
+                            <p className="font-medium text-vn-text leading-tight">{cat.name}</p>
+                            <p className="text-xs text-vn-muted mt-0.5">/{cat.slug}</p>
                           </div>
                         </div>
                       </td>
@@ -706,15 +706,15 @@ export default function CategoriasAdminPage() {
                       {/* Parent */}
                       <td className="px-3 py-3 hidden md:table-cell">
                         {cat.parent ? (
-                          <span className="text-sm text-gray-600">{cat.parent.name}</span>
+                          <span className="text-sm text-vn-muted">{cat.parent.name}</span>
                         ) : (
-                          <span className="text-gray-300">—</span>
+                          <span className="text-vn-muted/40">-</span>
                         )}
                       </td>
 
                       {/* Products count */}
                       <td className="px-3 py-3 hidden sm:table-cell">
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${cat._count.products > 0 ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${cat._count.products > 0 ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300' : 'bg-vn-hover text-vn-muted'}`}>
                           <Package className="w-3 h-3" />
                           {cat._count.products}
                         </span>
@@ -727,8 +727,8 @@ export default function CategoriasAdminPage() {
                           disabled={togglingId === cat.id}
                           className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                             cat.active
-                              ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                              : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                              ? 'bg-green-500/15 text-green-700 dark:text-green-300 hover:bg-green-500/25'
+                              : 'bg-vn-hover text-vn-muted hover:bg-vn-border'
                           }`}
                         >
                           {togglingId === cat.id ? (
@@ -745,7 +745,7 @@ export default function CategoriasAdminPage() {
                           onClick={() => toggleVisible(cat)}
                           disabled={togglingId === cat.id + '_v'}
                           title={cat.isVisible ? 'Tornar oculta' : 'Tornar visível'}
-                          className={`p-1.5 rounded-lg transition-colors ${cat.isVisible ? 'text-green-600 hover:bg-green-50' : 'text-gray-300 hover:bg-gray-50'}`}
+                          className={`p-1.5 rounded-lg transition-colors ${cat.isVisible ? 'text-green-700 dark:text-green-300 hover:bg-green-500/10' : 'text-vn-muted/40 hover:bg-vn-hover'}`}
                         >
                           {togglingId === cat.id + '_v'
                             ? <Loader2 className="w-4 h-4 animate-spin" />
@@ -760,7 +760,7 @@ export default function CategoriasAdminPage() {
                           onClick={() => toggleFeatured(cat)}
                           disabled={togglingId === cat.id + '_f'}
                           title={cat.isFeatured ? 'Remover destaque' : 'Adicionar destaque'}
-                          className={`p-1.5 rounded-lg transition-colors ${cat.isFeatured ? 'text-orange-500 hover:bg-orange-50' : 'text-gray-300 hover:bg-gray-50'}`}
+                          className={`p-1.5 rounded-lg transition-colors ${cat.isFeatured ? 'text-vn-accent hover:bg-orange-500/10' : 'text-vn-muted/40 hover:bg-vn-hover'}`}
                         >
                           {togglingId === cat.id + '_f'
                             ? <Loader2 className="w-4 h-4 animate-spin" />
@@ -779,21 +779,21 @@ export default function CategoriasAdminPage() {
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => openEdit(cat)}
-                            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700"
+                            className="p-1.5 rounded-lg hover:bg-vn-hover text-vn-muted hover:text-vn-text"
                             title="Editar"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleDuplicate(cat)}
-                            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700"
+                            className="p-1.5 rounded-lg hover:bg-vn-hover text-vn-muted hover:text-vn-text"
                             title="Duplicar"
                           >
                             <Copy className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => setDeleteTarget(cat)}
-                            className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-600"
+                            className="p-1.5 rounded-lg hover:bg-red-500/10 text-vn-muted hover:text-red-700 dark:hover:text-red-300"
                             title="Eliminar"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -809,15 +809,15 @@ export default function CategoriasAdminPage() {
 
           {/* Pagination */}
           {!loading && totalPages > 1 && (
-            <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200">
-              <p className="text-sm text-gray-500">
+            <div className="flex items-center justify-between px-4 py-3 border-t border-vn-border">
+              <p className="text-sm text-vn-muted">
                 {total} categorias · Página {page} de {totalPages}
               </p>
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => setPage(p => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-1.5 rounded-lg hover:bg-vn-hover disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -827,7 +827,7 @@ export default function CategoriasAdminPage() {
                     <button
                       key={p}
                       onClick={() => setPage(p)}
-                      className={`w-8 h-8 text-sm rounded-lg ${p === page ? 'bg-orange-500 text-white' : 'hover:bg-gray-100 text-gray-600'}`}
+                      className={`w-8 h-8 text-sm rounded-lg ${p === page ? 'bg-orange-500 text-vn-ink' : 'hover:bg-vn-hover text-vn-muted'}`}
                     >
                       {p}
                     </button>
@@ -836,7 +836,7 @@ export default function CategoriasAdminPage() {
                 <button
                   onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-1.5 rounded-lg hover:bg-vn-hover disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>

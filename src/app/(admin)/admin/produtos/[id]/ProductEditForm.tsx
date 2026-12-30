@@ -90,7 +90,7 @@ export function ProductEditForm({ product, categories }: Props) {
 
   return (
     <div className="space-y-4">
-      {error && <p className="text-sm text-red-500 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
+      {error && <p className="text-sm text-red-700 dark:text-red-300 bg-red-500/10 px-3 py-2 rounded-lg">{error}</p>}
 
       <div className="grid grid-cols-2 gap-4">
         <div className="col-span-2">
@@ -106,7 +106,7 @@ export function ProductEditForm({ product, categories }: Props) {
           <select
             value={form.categoryId}
             onChange={e => setForm(f => ({ ...f, categoryId: e.target.value }))}
-            className="w-full h-9 px-3 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="w-full h-9 px-3 text-sm border border-vn-border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
           >
             {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
@@ -120,11 +120,11 @@ export function ProductEditForm({ product, categories }: Props) {
           <Input value={form.internalCode} onChange={e => setForm(f => ({ ...f, internalCode: e.target.value }))} />
         </div>
         <div>
-          <Label>Preço (AOA)</Label>
+          <Label>Preço (Kz)</Label>
           <Input type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: Number(e.target.value) }))} />
         </div>
         <div>
-          <Label>Preço Promoção (AOA)</Label>
+          <Label>Preço Promoção (Kz)</Label>
           <Input type="number" value={form.salePrice ?? ''} onChange={e => setForm(f => ({ ...f, salePrice: e.target.value ? Number(e.target.value) : undefined }))} placeholder="Sem promoção" />
         </div>
         <div>
@@ -149,7 +149,7 @@ export function ProductEditForm({ product, categories }: Props) {
             value={form.description}
             onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
             rows={4}
-            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 resize-y"
+            className="w-full px-3 py-2 text-sm border border-vn-border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 resize-y"
           />
         </div>
         <div className="col-span-2">
@@ -158,7 +158,7 @@ export function ProductEditForm({ product, categories }: Props) {
             value={specsText}
             onChange={e => setSpecsText(e.target.value)}
             rows={5}
-            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 resize-y font-mono"
+            className="w-full px-3 py-2 text-sm border border-vn-border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 resize-y font-mono"
           />
         </div>
         <div className="col-span-2">
@@ -208,7 +208,7 @@ export function ProductEditForm({ product, categories }: Props) {
       </div>
 
       <div className="flex gap-3 pt-2">
-        <Button onClick={handleSave} disabled={saving} className="bg-orange-500 hover:bg-orange-600">
+        <Button onClick={handleSave} disabled={saving}>
           {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
           Guardar
         </Button>

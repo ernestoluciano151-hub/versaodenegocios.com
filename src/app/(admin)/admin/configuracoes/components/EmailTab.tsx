@@ -73,19 +73,19 @@ export function EmailTab({ data }: Props) {
   return (
     <div className="max-w-3xl space-y-6">
       {toast && (
-        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-500/10 text-green-700 dark:text-green-300 border border-green-500/30' : 'bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30'}`}>
           {toast.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
           {toast.message}
         </div>
       )}
 
       {/* Provider config */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
-        <h2 className="font-semibold text-gray-900">Configuração do Fornecedor</h2>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-5">
+        <h2 className="font-semibold text-vn-text">Configuração do Fornecedor</h2>
         <div className="grid grid-cols-1 gap-4">
           <div>
             <Label>Fornecedor</Label>
-            <div className="mt-1 flex items-center gap-2 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700">
+            <div className="mt-1 flex items-center gap-2 px-3 py-2 bg-vn-hover border border-vn-border rounded-lg text-sm text-vn-text">
               Resend
             </div>
           </div>
@@ -93,7 +93,7 @@ export function EmailTab({ data }: Props) {
             <Label>API Key</Label>
             <div className="mt-1 relative">
               <Input type={showKey ? 'text' : 'password'} value={form.apiKey} onChange={(e) => set('apiKey', e.target.value)} className="pr-10" placeholder="re_..." />
-              <button type="button" onClick={() => setShowKey((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+              <button type="button" onClick={() => setShowKey((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-vn-muted hover:text-vn-muted">
                 {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
@@ -112,8 +112,8 @@ export function EmailTab({ data }: Props) {
       </div>
 
       {/* Department emails */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
-        <h2 className="font-semibold text-gray-900">Emails por Departamento</h2>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-5">
+        <h2 className="font-semibold text-vn-text">Emails por Departamento</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <Label>Suporte</Label>
@@ -131,8 +131,8 @@ export function EmailTab({ data }: Props) {
       </div>
 
       {/* Test email */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
-        <h2 className="font-semibold text-gray-900">Testar Envio</h2>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-4">
+        <h2 className="font-semibold text-vn-text">Testar Envio</h2>
         <div className="flex gap-3">
           <Input type="email" placeholder="email@teste.com" value={testEmail} onChange={(e) => setTestEmail(e.target.value)} />
           <Button onClick={handleTest} disabled={testing} variant="outline" className="gap-2 whitespace-nowrap">
@@ -143,7 +143,7 @@ export function EmailTab({ data }: Props) {
       </div>
 
       <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={loading} className="bg-orange-500 hover:bg-orange-600 text-white gap-2">
+        <Button onClick={handleSave} disabled={loading} className="gap-2">
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Guardar
         </Button>

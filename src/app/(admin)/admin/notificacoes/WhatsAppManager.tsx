@@ -30,7 +30,7 @@ const EVENT_LABELS: Record<string, string> = {
   'admin.new_customer': '👤 Novo Cliente (Admin)',
   'admin.new_ticket': '🎫 Novo Ticket (Admin)',
   'admin.cart_abandoned': '🛒 Carrinho Abandonado (Admin)',
-  'admin.low_stock': '⚠️ Stock Baixo (Admin)',
+  'admin.low_stock': '⚠️ Stock baixo (Admin)',
 }
 
 interface Config {
@@ -158,17 +158,17 @@ export function WhatsAppManager() {
   }
 
   const statusColor: Record<string, string> = {
-    sent: 'bg-green-100 text-green-700',
-    delivered: 'bg-blue-100 text-blue-700',
-    failed: 'bg-red-100 text-red-700',
-    queued: 'bg-yellow-100 text-yellow-700',
-    read: 'bg-purple-100 text-purple-700',
+    sent: 'bg-green-500/15 text-green-700 dark:text-green-300',
+    delivered: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+    failed: 'bg-red-500/15 text-red-700 dark:text-red-300',
+    queued: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300',
+    read: 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
   }
 
   return (
     <div className="space-y-6">
       {toast && (
-        <div className="fixed top-4 right-4 z-50 bg-gray-900 text-white px-4 py-2 rounded-lg text-sm shadow-lg">{toast}</div>
+        <div className="fixed top-4 right-4 z-50 bg-vn-ink text-white px-4 py-2 rounded-lg text-sm shadow-lg">{toast}</div>
       )}
 
       <Tabs defaultValue="config">
@@ -181,13 +181,13 @@ export function WhatsAppManager() {
 
         {/* CONFIG */}
         <TabsContent value="config" className="space-y-4 mt-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
+          <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <Zap className="w-4 h-4 text-orange-500" /> Provider WhatsApp
+              <h3 className="font-semibold text-vn-text flex items-center gap-2">
+                <Zap className="w-4 h-4 text-vn-accent" /> Provider WhatsApp
               </h3>
               <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-500">Activo</span>
+                <span className="text-sm text-vn-muted">Activo</span>
                 <Switch
                   checked={config.active ?? false}
                   onCheckedChange={(v) => setConfig(c => ({ ...c, active: v }))}
@@ -233,24 +233,24 @@ export function WhatsAppManager() {
             </div>
 
             <div className="flex gap-2 pt-2">
-              <Button onClick={saveConfig} disabled={saving} className="bg-orange-500 hover:bg-orange-600">
+              <Button onClick={saveConfig} disabled={saving}>
                 {saving ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
                 Guardar Configuração
               </Button>
             </div>
 
             {config.provider === 'evolution' && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
+              <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4 text-sm text-blue-700 dark:text-blue-300">
                 <strong>Evolution API:</strong> apiKey = API Key da instância · instanceId = nome da instância
               </div>
             )}
             {config.provider === 'twilio' && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
+              <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4 text-sm text-blue-700 dark:text-blue-300">
                 <strong>Twilio:</strong> API Key = &quot;AccountSID:AuthToken&quot; · Instance ID = número de origem (+1...)
               </div>
             )}
             {config.provider === 'meta' && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
+              <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4 text-sm text-blue-700 dark:text-blue-300">
                 <strong>Meta Cloud API:</strong> API Key = Access Token · Instance ID = Phone Number ID
               </div>
             )}
@@ -260,7 +260,7 @@ export function WhatsAppManager() {
         {/* TEMPLATES */}
         <TabsContent value="templates" className="space-y-4 mt-6">
           <div className="flex justify-between items-center">
-            <p className="text-sm text-gray-500">{templates.length} template(s) configurado(s)</p>
+            <p className="text-sm text-vn-muted">{templates.length} template(s) configurado(s)</p>
             <Button variant="outline" size="sm" onClick={seedTemplates} disabled={seeding}>
               {seeding ? <RefreshCw className="w-4 h-4 animate-spin mr-1" /> : <Plus className="w-4 h-4 mr-1" />}
               Criar Templates Padrão
@@ -268,14 +268,14 @@ export function WhatsAppManager() {
           </div>
 
           {editTemplate ? (
-            <div className="bg-white rounded-xl border border-orange-200 p-6 space-y-4">
+            <div className="bg-vn-solid rounded-3xl border border-orange-500/40 p-6 space-y-4">
               <h3 className="font-semibold">Editar: {EVENT_LABELS[editTemplate.event] ?? editTemplate.event}</h3>
               <div>
                 <Label>Título</Label>
                 <Input className="mt-1" value={editTemplate.title} onChange={e => setEditTemplate(t => t ? ({ ...t, title: e.target.value }) : t)} />
               </div>
               <div>
-                <Label>Mensagem <span className="text-gray-400 text-xs">(variáveis: {'{{customerName}}'}, {'{{orderId}}'}, {'{{orderTotal}}'}, {'{{resetLink}}'}, {'{{trackingCode}}'})</span></Label>
+                <Label>Mensagem <span className="text-vn-muted text-xs">(variáveis: {'{{customerName}}'}, {'{{orderId}}'}, {'{{orderTotal}}'}, {'{{resetLink}}'}, {'{{trackingCode}}'})</span></Label>
                 <Textarea className="mt-1" rows={5} value={editTemplate.body} onChange={e => setEditTemplate(t => t ? ({ ...t, body: e.target.value }) : t)} />
               </div>
               <div className="flex items-center gap-2">
@@ -283,7 +283,7 @@ export function WhatsAppManager() {
                 <Label>Activo</Label>
               </div>
               <div className="flex gap-2">
-                <Button onClick={saveTemplate} disabled={savingTemplate} className="bg-orange-500 hover:bg-orange-600">
+                <Button onClick={saveTemplate} disabled={savingTemplate}>
                   {savingTemplate ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
                   Guardar
                 </Button>
@@ -293,22 +293,22 @@ export function WhatsAppManager() {
           ) : (
             <div className="grid gap-3">
               {templates.map(t => (
-                <div key={t.id} className="bg-white rounded-xl border border-gray-200 p-4 flex items-start justify-between gap-4">
+                <div key={t.id} className="bg-vn-solid rounded-3xl border border-vn-border p-4 flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="font-medium text-sm">{EVENT_LABELS[t.event] ?? t.event}</span>
-                      <Badge className={t.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}>
+                      <Badge className={t.active ? 'bg-green-500/15 text-green-700 dark:text-green-300' : 'bg-vn-hover text-vn-muted'}>
                         {t.active ? 'Activo' : 'Inactivo'}
                       </Badge>
                       <Badge variant="outline" className="text-xs">{t.target}</Badge>
                     </div>
-                    <p className="text-xs text-gray-500 line-clamp-2">{t.body}</p>
+                    <p className="text-xs text-vn-muted line-clamp-2">{t.body}</p>
                   </div>
                   <Button variant="outline" size="sm" onClick={() => setEditTemplate(t)}>Editar</Button>
                 </div>
               ))}
               {templates.length === 0 && (
-                <div className="text-center py-12 text-gray-400">
+                <div className="text-center py-12 text-vn-muted">
                   <MessageSquare className="w-10 h-10 mx-auto mb-3 opacity-40" />
                   <p>Nenhum template criado. Clique em &quot;Criar Templates Padrão&quot;.</p>
                 </div>
@@ -319,8 +319,8 @@ export function WhatsAppManager() {
 
         {/* SEND */}
         <TabsContent value="send" className="mt-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4 max-w-lg">
-            <h3 className="font-semibold text-gray-900">Enviar Mensagem Manual</h3>
+          <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-4 max-w-lg">
+            <h3 className="font-semibold text-vn-text">Enviar Mensagem Manual</h3>
             <div>
               <Label>Número de Telefone</Label>
               <Input className="mt-1" value={sendPhone} onChange={e => setSendPhone(e.target.value)} placeholder="+244911234567" />
@@ -338,7 +338,7 @@ export function WhatsAppManager() {
                 </SelectContent>
               </Select>
             </div>
-            <Button onClick={sendManual} disabled={sending || !sendPhone || !sendEvent} className="bg-orange-500 hover:bg-orange-600 w-full">
+            <Button onClick={sendManual} disabled={sending || !sendPhone || !sendEvent} className="w-full">
               {sending ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <Send className="w-4 h-4 mr-2" />}
               Enviar Mensagem
             </Button>
@@ -347,32 +347,32 @@ export function WhatsAppManager() {
 
         {/* HISTORY */}
         <TabsContent value="history" className="mt-6">
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="p-4 border-b border-gray-100 flex justify-between items-center">
-              <h3 className="font-semibold text-gray-900">Histórico de Mensagens</h3>
+          <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+            <div className="p-4 border-b border-vn-border flex justify-between items-center">
+              <h3 className="font-semibold text-vn-text">Histórico de Mensagens</h3>
               <Button variant="outline" size="sm" onClick={loadMessages}><RefreshCw className="w-4 h-4 mr-1" />Atualizar</Button>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-vn-border">
               {messages.map(m => (
                 <div key={m.id} className="p-4 flex items-start gap-4">
                   <div className="flex-shrink-0 pt-0.5">
                     {m.status === 'sent' || m.status === 'delivered' || m.status === 'read'
-                      ? <CheckCircle className="w-4 h-4 text-green-500" />
-                      : <XCircle className="w-4 h-4 text-red-500" />}
+                      ? <CheckCircle className="w-4 h-4 text-green-700 dark:text-green-300" />
+                      : <XCircle className="w-4 h-4 text-red-700 dark:text-red-300" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-sm font-medium">{m.customer?.name ?? m.phone}</span>
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColor[m.status] ?? 'bg-gray-100 text-gray-600'}`}>{m.status}</span>
-                      <span className="text-xs text-gray-400">{m.provider}</span>
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColor[m.status] ?? 'bg-vn-hover text-vn-muted'}`}>{m.status}</span>
+                      <span className="text-xs text-vn-muted">{m.provider}</span>
                     </div>
-                    <p className="text-xs text-gray-500 line-clamp-2">{m.body}</p>
-                    <p className="text-xs text-gray-400 mt-1">{new Date(m.createdAt).toLocaleString('pt-AO')}</p>
+                    <p className="text-xs text-vn-muted line-clamp-2">{m.body}</p>
+                    <p className="text-xs text-vn-muted mt-1">{new Date(m.createdAt).toLocaleString('pt-AO')}</p>
                   </div>
                 </div>
               ))}
               {messages.length === 0 && (
-                <div className="text-center py-12 text-gray-400">
+                <div className="text-center py-12 text-vn-muted">
                   <History className="w-10 h-10 mx-auto mb-3 opacity-40" />
                   <p>Nenhuma mensagem enviada ainda.</p>
                 </div>

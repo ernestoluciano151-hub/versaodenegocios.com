@@ -154,9 +154,9 @@ body {
 
 /* ─── Custom scrollbar ───────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #f1f1f1; }
-::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(128, 138, 155, 0.45); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(128, 138, 155, 0.7); }
 
 /* ─── Targeted transitions (not on *, which causes perf issues) ──────────────── */
 a, button, [role="button"] {

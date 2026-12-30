@@ -86,7 +86,7 @@ export class EmisGpoProvider implements PaymentGateway {
       return {
         success: false,
         transactionReference: intent.orderId,
-        error: 'EMIS_FRAME_TOKEN não configurado — obtenha-o no Portal GPO (Perfil do Utilizador → Frame token) e configure a variável de ambiente.',
+        error: 'EMIS_FRAME_TOKEN não configurado: obtenha-o no Portal GPO (Perfil do Utilizador → Frame token) e configure a variável de ambiente.',
       }
     }
 
@@ -167,7 +167,7 @@ export class EmisGpoProvider implements PaymentGateway {
    * tratado localmente pelo checkout/admin.
    */
   async cancelPayment(transactionReference: string): Promise<PaymentResult> {
-    return { success: false, transactionReference, error: 'Cancelamento automático não disponível — o token de compra expira sozinho.' }
+    return { success: false, transactionReference, error: 'Cancelamento automático não disponível: o token de compra expira sozinho.' }
   }
 
   /**

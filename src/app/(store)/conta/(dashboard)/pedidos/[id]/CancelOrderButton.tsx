@@ -34,15 +34,15 @@ export function CancelOrderButton({ orderId, createdAt }: { orderId: string; cre
       <button
         onClick={handleCancel}
         disabled={loading}
-        className="flex items-center gap-2 px-4 py-2.5 border border-red-200 text-red-600 text-sm font-medium rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
+        className="flex items-center gap-2 px-4 py-2.5 border border-red-500/30 text-red-700 dark:text-red-300 text-sm font-medium rounded-full hover:bg-red-500/10 transition-colors disabled:opacity-50"
       >
         {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />}
-        Cancelar Pedido
+        Cancelar encomenda
       </button>
       {minutesLeft > 0 && (
-        <p className="text-xs text-gray-400 mt-1">Disponível por mais {minutesLeft} min</p>
+        <p className="text-sm text-vn-muted mt-1.5">Pode cancelar durante mais {minutesLeft} min</p>
       )}
-      {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
+      {error && <p className="text-xs text-red-700 dark:text-red-300 mt-1">{error}</p>}
     </div>
   )
 }

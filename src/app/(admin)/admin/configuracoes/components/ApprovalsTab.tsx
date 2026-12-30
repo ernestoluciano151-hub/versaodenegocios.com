@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Check, X, Loader2, CheckCircle, AlertCircle, ClipboardList } from 'lucide-react'
 
 function formatDate(d: any) {
-  if (!d) return '—'
+  if (!d) return '-'
   return new Date(d).toLocaleString('pt-AO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
@@ -46,18 +46,18 @@ export function ApprovalsTab({ approvalRequests: initial }: Props) {
   return (
     <div className="max-w-3xl space-y-4">
       {toast && (
-        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+        <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${toast.type === 'success' ? 'bg-green-500/10 text-green-700 dark:text-green-300 border border-green-500/30' : 'bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30'}`}>
           {toast.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
           {toast.message}
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
-          <ClipboardList className="w-4 h-4 text-orange-500" />
-          <h2 className="font-semibold text-gray-900">Aprovações Pendentes</h2>
+      <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+        <div className="px-5 py-4 border-b border-vn-border flex items-center gap-2">
+          <ClipboardList className="w-4 h-4 text-vn-accent" />
+          <h2 className="font-semibold text-vn-text">Aprovações Pendentes</h2>
           {requests.length > 0 && (
-            <span className="ml-1 px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full text-xs font-semibold">
+            <span className="ml-1 px-2 py-0.5 bg-orange-500/15 text-vn-accent rounded-full text-xs font-semibold">
               {requests.length}
             </span>
           )}
@@ -65,30 +65,30 @@ export function ApprovalsTab({ approvalRequests: initial }: Props) {
 
         {requests.length === 0 ? (
           <div className="px-5 py-12 text-center">
-            <ClipboardList className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-            <p className="text-sm text-gray-400">Nenhuma aprovação pendente.</p>
+            <ClipboardList className="w-10 h-10 text-vn-muted/40 mx-auto mb-3" />
+            <p className="text-sm text-vn-muted">Nenhuma aprovação pendente.</p>
           </div>
         ) : (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-vn-border">
             {requests.map((req) => (
               <div key={req.id} className="p-5 space-y-4">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full font-medium">{req.type}</span>
+                      <span className="text-xs px-2 py-0.5 bg-orange-500/15 text-vn-accent rounded-full font-medium">{req.type}</span>
                     </div>
                     {req.targetLabel && (
-                      <p className="font-medium text-gray-900">{req.targetLabel}</p>
+                      <p className="font-medium text-vn-text">{req.targetLabel}</p>
                     )}
-                    <p className="text-sm text-gray-500 mt-1">
+                    <p className="text-sm text-vn-muted mt-1">
                       Solicitado por <strong>{req.requestedByName ?? req.requestedBy}</strong>
                     </p>
-                    <p className="text-xs text-gray-400 mt-0.5">{formatDate(req.createdAt)}</p>
+                    <p className="text-xs text-vn-muted mt-0.5">{formatDate(req.createdAt)}</p>
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs text-gray-500 mb-1 block">Comentário (opcional)</label>
+                  <label className="text-xs text-vn-muted mb-1 block">Comentário (opcional)</label>
                   <Textarea
                     rows={2}
                     placeholder="Adicionar um comentário..."
@@ -111,7 +111,7 @@ export function ApprovalsTab({ approvalRequests: initial }: Props) {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="text-red-600 border-red-200 hover:bg-red-50 gap-1.5"
+                    className="text-red-700 dark:text-red-300 border-red-500/30 hover:bg-red-500/10 gap-1.5"
                     onClick={() => handleAction(req.id, 'rejected')}
                     disabled={loading[req.id]}
                   >

@@ -1,6 +1,7 @@
 import { Resend } from 'resend'
 import { prisma } from '@/lib/prisma'
 import { logError } from '@/lib/logger'
+import { formatCurrency } from '@/lib/utils'
 
 const SINGLETON_ID = 'singleton'
 const APP_NAME = 'VN Commerce'
@@ -68,6 +69,11 @@ function wrapEmail(bodyHtml: string, logoUrl: string): string {
   `
 }
 
+/** O nome, a mensagem e outros textos vêm de quem preenche o formulário: nunca entram no email como HTML. */
+function esc(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
 interface SendPayload {
   to: string | string[]
   subject: string
@@ -89,7 +95,7 @@ async function sendEmail(payload: SendPayload): Promise<void> {
   const { apiKey, from } = await resolveEmailConfig()
 
   if (!apiKey) {
-    const err = new Error('Serviço de email não configurado — falta a API Key da Resend (Configurações → Email ou variável RESEND_API_KEY).')
+    const err = new Error('Serviço de email não configurado: falta a API Key da Resend (Configurações → Email ou variável RESEND_API_KEY).')
     logError(err, 'email:no-api-key')
     throw err
   }
@@ -102,6 +108,10 @@ async function sendEmail(payload: SendPayload): Promise<void> {
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/g, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim()
   const { error } = await resend.emails.send({ from, ...payload, text })
@@ -118,23 +128,40 @@ export async function sendOrderConfirmation(to: string, order: {
   customerName: string
   total: number
   items: Array<{ name: string; quantity: number; price: number }>
+  /** Só na transferência: contas para onde o cliente deve transferir. */
+  bankAccounts?: Array<{ bankName: string; accountHolder: string; iban: string | null; accountNumber: string | null }>
 }) {
   const { supportEmail, logoUrl } = await resolveEmailConfig()
   const itemsHtml = order.items
     .map(i => `
       <tr>
-        <td style="padding:8px;border-bottom:1px solid #eee">${i.name}</td>
+        <td style="padding:8px;border-bottom:1px solid #eee">${esc(i.name)}</td>
         <td style="padding:8px;border-bottom:1px solid #eee;text-align:center">${i.quantity}</td>
-        <td style="padding:8px;border-bottom:1px solid #eee;text-align:right">Kz ${i.price.toFixed(2)}</td>
+        <td style="padding:8px;border-bottom:1px solid #eee;text-align:right">${formatCurrency(i.price)}</td>
       </tr>`)
     .join('')
+
+  const bankHtml = order.bankAccounts?.length
+    ? `
+      <h3 style="color:#111;margin-bottom:4px">Falta fazer a transferência</h3>
+      <p>Transfira o total para uma destas contas e escreva <strong>#${order.id.slice(-8).toUpperCase()}</strong> na descrição. Depois envie-nos o comprovativo pelo WhatsApp.</p>
+      ${order.bankAccounts
+        .map((b) => `
+          <p style="border:1px solid #eee;border-radius:12px;padding:12px;margin:8px 0">
+            <strong>${esc(b.bankName)}</strong><br/>
+            Titular: ${esc(b.accountHolder)}
+            ${b.iban ? `<br/>IBAN: ${esc(b.iban)}` : ''}
+            ${b.accountNumber ? `<br/>Conta: ${esc(b.accountNumber)}` : ''}
+          </p>`)
+        .join('')}`
+    : ''
 
   return sendEmail({
     to,
     replyTo: supportEmail,
     subject: `Pedido #${order.id.slice(-8).toUpperCase()} recebido | ${APP_NAME}`,
     html: wrapEmail(`
-      <h2 style="color:#111">Obrigado, ${order.customerName}!</h2>
+      <h2 style="color:#111">Obrigado, ${esc(order.customerName)}!</h2>
       <p>O seu pedido <strong>#${order.id.slice(-8).toUpperCase()}</strong> foi recebido e está a ser processado.</p>
       <table style="border-collapse:collapse;width:100%;margin:16px 0">
         <thead>
@@ -146,8 +173,8 @@ export async function sendOrderConfirmation(to: string, order: {
         </thead>
         <tbody>${itemsHtml}</tbody>
       </table>
-      <p style="text-align:right;font-size:16px"><strong>Total: Kz ${order.total.toFixed(2)}</strong></p>
-      <p>Entraremos em contacto brevemente para confirmar o seu pedido.</p>
+      <p style="text-align:right;font-size:16px"><strong>Total: ${formatCurrency(order.total)}</strong></p>
+      ${bankHtml || '<p>Vamos entrar em contacto consigo para confirmar o pedido e combinar a entrega.</p>'}
     `, logoUrl),
   })
 }
@@ -164,9 +191,9 @@ export async function sendOrderStatusUpdate(to: string, data: {
     replyTo: supportEmail,
     subject: `Actualização do pedido #${data.orderId.slice(-8).toUpperCase()} | ${APP_NAME}`,
     html: wrapEmail(`
-      <h2 style="color:#111">Olá, ${data.customerName}!</h2>
-      <p>${data.message}</p>
-      <p>Estado actual: <strong>${data.status}</strong></p>
+      <h2 style="color:#111">Olá, ${esc(data.customerName)}!</h2>
+      <p>${esc(data.message)}</p>
+      <p>Estado actual: <strong>${esc(data.status)}</strong></p>
     `, logoUrl),
   })
 }
@@ -177,17 +204,17 @@ export async function sendCartAbandonmentEmail(to: string, data: {
   recoverUrl: string
 }) {
   const { logoUrl } = await resolveEmailConfig()
-  const itemsHtml = data.cartItems.map(i => `<li style="margin-bottom:4px">${i.name}: Kz ${i.price.toFixed(2)}</li>`).join('')
+  const itemsHtml = data.cartItems.map(i => `<li style="margin-bottom:4px">${esc(i.name)}: ${formatCurrency(i.price)}</li>`).join('')
 
   return sendEmail({
     to,
     subject: `Esqueceu-se de algo? | ${APP_NAME}`,
     html: wrapEmail(`
-      <h2 style="color:#111">Olá, ${data.customerName}!</h2>
+      <h2 style="color:#111">Olá, ${esc(data.customerName)}!</h2>
       <p>Deixou alguns artigos no carrinho:</p>
       <ul style="padding-left:20px">${itemsHtml}</ul>
       <a href="${data.recoverUrl}"
-        style="display:inline-block;background:#f97316;color:white;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:600;margin:16px 0">
+        style="display:inline-block;background:#fe6801;color:#111827;padding:12px 28px;border-radius:999px;text-decoration:none;font-weight:600;margin:16px 0">
         Completar compra
       </a>
     `, logoUrl),
@@ -207,11 +234,11 @@ export async function sendContactEmail(to: string, data: {
     subject: `[Contacto] ${data.subject?.trim() || 'Nova mensagem'} de ${data.name}`,
     html: wrapEmail(`
       <h2 style="color:#111">Nova mensagem de contacto</h2>
-      <p><strong>Nome:</strong> ${data.name}</p>
-      <p><strong>Email:</strong> ${data.email}</p>
-      ${data.subject ? `<p><strong>Assunto:</strong> ${data.subject}</p>` : ''}
+      <p><strong>Nome:</strong> ${esc(data.name)}</p>
+      <p><strong>Email:</strong> ${esc(data.email)}</p>
+      ${data.subject ? `<p><strong>Assunto:</strong> ${esc(data.subject)}</p>` : ''}
       <hr style="border:none;border-top:1px solid #eee;margin:16px 0"/>
-      <p>${data.message.replace(/\n/g, '<br/>')}</p>
+      <p>${esc(data.message).replace(/\n/g, '<br/>')}</p>
     `, logoUrl),
   })
 }
@@ -228,10 +255,10 @@ export async function sendOrderShippedEmail(to: string, data: {
     subject: `Pedido #${data.orderId.slice(-8).toUpperCase()} enviado | ${APP_NAME}`,
     html: wrapEmail(`
       <h2 style="color:#111">O seu pedido foi enviado! 🚚</h2>
-      <p>Olá, ${data.customerName}!</p>
+      <p>Olá, ${esc(data.customerName)}!</p>
       <p>O seu pedido <strong>#${data.orderId.slice(-8).toUpperCase()}</strong> foi despachado.</p>
-      ${data.trackingNumber ? `<p>Número de rastreio: <strong>${data.trackingNumber}</strong></p>` : ''}
-      <p>Aguarde a entrega nos próximos dias úteis.</p>
+      ${data.trackingNumber ? `<p>Número de rastreio: <strong>${esc(data.trackingNumber)}</strong></p>` : ''}
+      <p>Vamos ligar-lhe para combinar a entrega.</p>
       <p>Obrigado pela sua compra!</p>
     `, logoUrl),
   })
@@ -248,11 +275,11 @@ export async function sendAdminNewOrder(data: {
 
   return sendEmail({
     to: adminEmail,
-    subject: `Novo pedido #${data.orderId.slice(-8).toUpperCase()}: Kz ${data.total.toFixed(2)}`,
+    subject: `Novo pedido #${data.orderId.slice(-8).toUpperCase()}: ${formatCurrency(data.total)}`,
     html: wrapEmail(`
       <h2 style="color:#111">Novo pedido recebido!</h2>
-      <p>Cliente: <strong>${data.customerName}</strong></p>
-      <p>Total: <strong>Kz ${data.total.toFixed(2)}</strong></p>
+      <p>Cliente: <strong>${esc(data.customerName)}</strong></p>
+      <p>Total: <strong>${formatCurrency(data.total)}</strong></p>
     `, logoUrl),
   })
 }
@@ -267,11 +294,11 @@ export async function sendPasswordResetEmail(to: string, data: {
     subject: `Recuperação de palavra-passe | ${APP_NAME}`,
     html: wrapEmail(`
       <h2 style="color:#111">Recuperar palavra-passe</h2>
-      <p>Olá, <strong>${data.customerName}</strong>!</p>
+      <p>Olá, <strong>${esc(data.customerName)}</strong>!</p>
       <p>Recebemos um pedido para recuperar a palavra-passe da sua conta.</p>
       <p>Clique no botão abaixo para definir uma nova palavra-passe. O link é válido durante <strong>1 hora</strong>.</p>
       <a href="${data.resetUrl}"
-        style="display:inline-block;background:#f97316;color:white;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:600;margin:16px 0">
+        style="display:inline-block;background:#fe6801;color:#111827;padding:12px 28px;border-radius:999px;text-decoration:none;font-weight:600;margin:16px 0">
         Redefinir palavra-passe
       </a>
       <p style="color:#666;font-size:13px">Se não pediu a recuperação, pode ignorar este email.</p>

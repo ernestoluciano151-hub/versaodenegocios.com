@@ -74,34 +74,34 @@ export function LoyaltyManager() {
     load()
   }
 
-  if (!stats) return <div className="animate-pulse space-y-4">{[1, 2, 3].map(i => <div key={i} className="h-24 bg-gray-100 rounded-xl" />)}</div>
+  if (!stats) return <div className="animate-pulse space-y-4">{[1, 2, 3].map(i => <div key={i} className="h-24 bg-vn-hover rounded-xl" />)}</div>
 
   const { config, totalAccounts, totalPoints, tierBreakdown } = stats
 
   return (
     <div className="space-y-6">
-      {toast && <div className="fixed top-4 right-4 z-50 bg-gray-900 text-white px-4 py-2 rounded-lg text-sm shadow-lg">{toast}</div>}
+      {toast && <div className="fixed top-4 right-4 z-50 bg-vn-ink text-white px-4 py-2 rounded-lg text-sm shadow-lg">{toast}</div>}
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <p className="text-xs text-gray-500 mb-1">Total de Membros</p>
-          <p className="text-2xl font-bold text-gray-900">{totalAccounts}</p>
+        <div className="bg-vn-solid rounded-3xl border border-vn-border p-4">
+          <p className="text-xs text-vn-muted mb-1">Total de Membros</p>
+          <p className="text-2xl font-bold text-vn-text">{totalAccounts}</p>
         </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <p className="text-xs text-gray-500 mb-1">Pontos em Circulação</p>
-          <p className="text-2xl font-bold text-orange-500">{totalPoints.toLocaleString()}</p>
+        <div className="bg-vn-solid rounded-3xl border border-vn-border p-4">
+          <p className="text-xs text-vn-muted mb-1">Pontos em Circulação</p>
+          <p className="text-2xl font-bold text-vn-accent">{totalPoints.toLocaleString()}</p>
         </div>
         {[
-          { tier: 'bronze', label: '🥉 Bronze', color: 'text-amber-600' },
-          { tier: 'silver', label: '🥈 Prata', color: 'text-gray-600' },
-          { tier: 'gold', label: '🥇 Ouro', color: 'text-yellow-600' },
-          { tier: 'platinum', label: '💎 Platinum', color: 'text-purple-600' },
+          { tier: 'bronze', label: '🥉 Bronze', color: 'text-amber-700 dark:text-amber-300' },
+          { tier: 'silver', label: '🥈 Prata', color: 'text-vn-muted' },
+          { tier: 'gold', label: '🥇 Ouro', color: 'text-yellow-700 dark:text-yellow-300' },
+          { tier: 'platinum', label: '💎 Platinum', color: 'text-purple-700 dark:text-purple-300' },
         ].slice(0, 2).map(t => {
           const count = tierBreakdown.find(b => b.tier === t.tier)?._count._all ?? 0
           return (
-            <div key={t.tier} className="bg-white rounded-xl border border-gray-200 p-4">
-              <p className="text-xs text-gray-500 mb-1">{t.label}</p>
+            <div key={t.tier} className="bg-vn-solid rounded-3xl border border-vn-border p-4">
+              <p className="text-xs text-vn-muted mb-1">{t.label}</p>
               <p className={`text-2xl font-bold ${t.color}`}>{count}</p>
             </div>
           )
@@ -116,8 +116,8 @@ export function LoyaltyManager() {
         </TabsList>
 
         <TabsContent value="config" className="mt-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
-            <h3 className="font-semibold text-gray-900">Regras de Pontos</h3>
+          <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-4">
+            <h3 className="font-semibold text-vn-text">Regras de Pontos</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label>Pontos por Kwanza gasto</Label>
@@ -136,7 +136,7 @@ export function LoyaltyManager() {
                 <Input className="mt-1" type="number" value={config.referralBonus} onChange={e => setStats(s => s ? ({ ...s, config: { ...s.config, referralBonus: Number(e.target.value) } }) : s)} />
               </div>
             </div>
-            <Button onClick={saveConfig} disabled={saving} className="bg-orange-500 hover:bg-orange-600">
+            <Button onClick={saveConfig} disabled={saving}>
               {saving ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
               Guardar
             </Button>
@@ -144,18 +144,18 @@ export function LoyaltyManager() {
         </TabsContent>
 
         <TabsContent value="tiers" className="mt-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
-            <h3 className="font-semibold text-gray-900">Limiares e Descontos por Nível</h3>
+          <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-4">
+            <h3 className="font-semibold text-vn-text">Limiares e Descontos por Nível</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100 text-left">
-                    <th className="pb-3 text-gray-500 font-medium">Nível</th>
-                    <th className="pb-3 text-gray-500 font-medium">Pontos Mínimos</th>
-                    <th className="pb-3 text-gray-500 font-medium">Desconto Extra</th>
+                  <tr className="border-b border-vn-border text-left">
+                    <th className="pb-3 text-vn-muted font-medium">Nível</th>
+                    <th className="pb-3 text-vn-muted font-medium">Pontos Mínimos</th>
+                    <th className="pb-3 text-vn-muted font-medium">Desconto Extra</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-vn-border">
                   {[
                     { key: 'bronze', label: '🥉 Bronze', threshKey: null, discKey: 'bronzeDiscount' as keyof typeof config },
                     { key: 'silver', label: '🥈 Prata', threshKey: 'silverThreshold' as keyof typeof config, discKey: 'silverDiscount' as keyof typeof config },
@@ -167,12 +167,12 @@ export function LoyaltyManager() {
                       <td className="py-3">
                         {t.threshKey ? (
                           <Input type="number" value={config[t.threshKey] as number} onChange={e => setStats(s => s ? ({ ...s, config: { ...s.config, [t.threshKey!]: Number(e.target.value) } }) : s)} className="w-32" />
-                        ) : <span className="text-gray-400">0 (inicial)</span>}
+                        ) : <span className="text-vn-muted">0 (inicial)</span>}
                       </td>
                       <td className="py-3">
                         <div className="flex items-center gap-1">
                           <Input type="number" step="0.5" value={config[t.discKey] as number} onChange={e => setStats(s => s ? ({ ...s, config: { ...s.config, [t.discKey]: Number(e.target.value) } }) : s)} className="w-24" />
-                          <span className="text-gray-500">%</span>
+                          <span className="text-vn-muted">%</span>
                         </div>
                       </td>
                     </tr>
@@ -180,7 +180,7 @@ export function LoyaltyManager() {
                 </tbody>
               </table>
             </div>
-            <Button onClick={saveConfig} disabled={saving} className="bg-orange-500 hover:bg-orange-600">
+            <Button onClick={saveConfig} disabled={saving}>
               {saving ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
               Guardar Níveis
             </Button>
@@ -188,8 +188,8 @@ export function LoyaltyManager() {
         </TabsContent>
 
         <TabsContent value="award" className="mt-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4 max-w-lg">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Users className="w-4 h-4" />Atribuir Pontos Manualmente</h3>
+          <div className="bg-vn-solid rounded-3xl border border-vn-border p-6 space-y-4 max-w-lg">
+            <h3 className="font-semibold text-vn-text flex items-center gap-2"><Users className="w-4 h-4" />Atribuir Pontos Manualmente</h3>
             <div>
               <Label>ID do Cliente</Label>
               <Input className="mt-1" value={awardCustomerId} onChange={e => setAwardCustomerId(e.target.value)} placeholder="cuid do cliente..." />
@@ -202,7 +202,7 @@ export function LoyaltyManager() {
               <Label>Descrição</Label>
               <Input className="mt-1" value={awardDesc} onChange={e => setAwardDesc(e.target.value)} placeholder="Campanha especial..." />
             </div>
-            <Button onClick={awardManual} disabled={awarding} className="bg-orange-500 hover:bg-orange-600 w-full">
+            <Button onClick={awardManual} disabled={awarding} className="w-full">
               {awarding ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <Gift className="w-4 h-4 mr-2" />}
               Atribuir Pontos
             </Button>

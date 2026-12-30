@@ -65,15 +65,15 @@ const STATUS_LABELS: Record<CustomOrderStatus, string> = {
 }
 
 const STATUS_COLOR: Record<CustomOrderStatus, string> = {
-  received: 'bg-blue-100 text-blue-700',
+  received: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
   analyzing: 'bg-sky-100 text-sky-700',
-  negotiating: 'bg-purple-100 text-purple-700',
-  approved: 'bg-green-100 text-green-700',
-  rejected: 'bg-red-100 text-red-700',
-  purchasing: 'bg-orange-100 text-orange-700',
-  in_transit: 'bg-amber-100 text-amber-700',
-  delivered: 'bg-gray-100 text-gray-600',
-  cancelled: 'bg-red-100 text-red-600',
+  negotiating: 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
+  approved: 'bg-green-500/15 text-green-700 dark:text-green-300',
+  rejected: 'bg-red-500/15 text-red-700 dark:text-red-300',
+  purchasing: 'bg-orange-500/15 text-vn-accent',
+  in_transit: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  delivered: 'bg-vn-hover text-vn-muted',
+  cancelled: 'bg-red-500/15 text-red-700 dark:text-red-300',
   rejected: 'bg-rose-100 text-rose-700',
 }
 
@@ -102,11 +102,11 @@ function StatusBadge({ status }: { status: CustomOrderStatus }) {
 }
 
 function StatusIcon({ status }: { status: CustomOrderStatus }) {
-  if (status === 'delivered') return <CheckCircle className="w-5 h-5 text-emerald-500" />
-  if (['cancelled', 'rejected'].includes(status)) return <AlertCircle className="w-5 h-5 text-red-500" />
-  if (status === 'in_transit') return <Truck className="w-5 h-5 text-emerald-500" />
-  if (['purchasing', 'approved'].includes(status)) return <Package className="w-5 h-5 text-orange-500" />
-  return <Clock className="w-5 h-5 text-blue-500" />
+  if (status === 'delivered') return <CheckCircle className="w-5 h-5 text-emerald-700 dark:text-emerald-300" />
+  if (['cancelled', 'rejected'].includes(status)) return <AlertCircle className="w-5 h-5 text-red-700 dark:text-red-300" />
+  if (status === 'in_transit') return <Truck className="w-5 h-5 text-emerald-700 dark:text-emerald-300" />
+  if (['purchasing', 'approved'].includes(status)) return <Package className="w-5 h-5 text-vn-accent" />
+  return <Clock className="w-5 h-5 text-blue-700 dark:text-blue-300" />
 }
 
 function ProgressTimeline({ status }: { status: CustomOrderStatus }) {
@@ -116,9 +116,9 @@ function ProgressTimeline({ status }: { status: CustomOrderStatus }) {
     <div className="flex items-center gap-1 py-3 px-1 overflow-x-auto">
       {STATUS_PROGRESS.map((s, i) => (
         <div key={s} className="flex items-center gap-1 flex-shrink-0">
-          <div className={`w-3 h-3 rounded-full border-2 flex-shrink-0 ${i <= idx ? 'bg-orange-500 border-orange-500' : 'bg-gray-100 border-gray-300'}`} />
+          <div className={`w-3 h-3 rounded-full border-2 flex-shrink-0 ${i <= idx ? 'bg-orange-500 border-orange-500' : 'bg-vn-hover border-vn-border'}`} />
           {i < STATUS_PROGRESS.length - 1 && (
-            <div className={`h-0.5 w-5 ${i < idx ? 'bg-orange-500' : 'bg-gray-200'}`} />
+            <div className={`h-0.5 w-5 ${i < idx ? 'bg-orange-500' : 'bg-vn-border'}`} />
           )}
         </div>
       ))}
@@ -177,17 +177,17 @@ function FileUploadArea({
         onDragLeave={() => setDragOver(false)}
         onDrop={(e) => { e.preventDefault(); setDragOver(false); if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files) }}
         onClick={() => inputRef.current?.click()}
-        className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${dragOver ? 'border-orange-400 bg-orange-50' : 'border-gray-300 hover:border-orange-300 hover:bg-orange-50/30'}`}
+        className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${dragOver ? 'border-orange-400 bg-orange-500/10' : 'border-vn-border hover:border-orange-500/40 hover:bg-orange-500/10'}`}
       >
         {localUploading || uploading ? (
-          <Loader2 className="w-8 h-8 text-orange-500 mx-auto animate-spin mb-2" />
+          <Loader2 className="w-8 h-8 text-vn-accent mx-auto animate-spin mb-2" />
         ) : (
-          <Upload className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+          <Upload className="w-8 h-8 text-vn-muted/40 mx-auto mb-2" />
         )}
-        <p className="text-sm text-gray-600 font-medium">
+        <p className="text-sm text-vn-muted font-medium">
           {localUploading ? 'A fazer upload…' : 'Arraste ficheiros aqui ou clique para seleccionar'}
         </p>
-        <p className="text-xs text-gray-400 mt-1">JPG, PNG, WEBP, PDF · máx 10 MB · até 10 ficheiros</p>
+        <p className="text-xs text-vn-muted mt-1">JPG, PNG, WEBP, PDF · máx 10 MB · até 10 ficheiros</p>
         <input
           ref={inputRef}
           type="file"
@@ -197,7 +197,7 @@ function FileUploadArea({
           onChange={(e) => { if (e.target.files?.length) handleFiles(e.target.files) }}
         />
       </div>
-      {uploadError && <p className="text-xs text-red-600 mt-1">{uploadError}</p>}
+      {uploadError && <p className="text-xs text-red-700 dark:text-red-300 mt-1">{uploadError}</p>}
       {uploads.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
           {uploads.map((url) => {
@@ -205,12 +205,12 @@ function FileUploadArea({
             return (
               <div key={url} className="relative group">
                 {isPdf ? (
-                  <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
-                    <FileText className="w-6 h-6 text-gray-400" />
+                  <div className="w-16 h-16 bg-vn-hover rounded-lg flex items-center justify-center border border-vn-border">
+                    <FileText className="w-6 h-6 text-vn-muted" />
                   </div>
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={url} alt="preview" className="w-16 h-16 object-cover rounded-lg border border-gray-200" />
+                  <img src={url} alt="preview" className="w-16 h-16 object-cover rounded-lg border border-vn-border" />
                 )}
                 <button
                   type="button"
@@ -294,13 +294,13 @@ function NewOrderForm({ onSuccess, onCancel }: { onSuccess: (order: CustomOrder)
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-      <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-orange-50 to-amber-50">
-        <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-          <Plus className="w-4 h-4 text-orange-500" />
-          Nova Encomenda Personalizada
+    <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
+      <div className="px-6 py-4 border-b border-vn-border flex items-center justify-between bg-vn-hover">
+        <h2 className="font-semibold text-vn-text flex items-center gap-2">
+          <Plus className="w-4 h-4 text-vn-accent" />
+          Novo pedido Personalizada
         </h2>
-        <button onClick={onCancel} className="text-gray-400 hover:text-gray-600 transition-colors">
+        <button onClick={onCancel} className="text-vn-muted hover:text-vn-muted transition-colors">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -309,26 +309,26 @@ function NewOrderForm({ onSuccess, onCancel }: { onSuccess: (order: CustomOrder)
         {/* Row 1 */}
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
-              Nome do Produto <span className="text-red-500">*</span>
+            <label className="block text-xs font-semibold text-vn-text mb-1.5 uppercase tracking-wide">
+              Nome do Produto <span className="text-red-700 dark:text-red-300">*</span>
             </label>
             <input
               type="text"
               value={form.productName}
               onChange={e => set('productName', e.target.value)}
               placeholder="ex: Camisola Nike Air Max"
-              className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2.5 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
               required
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
-              Origem do Produto <span className="text-red-500">*</span>
+            <label className="block text-xs font-semibold text-vn-text mb-1.5 uppercase tracking-wide">
+              Origem do Produto <span className="text-red-700 dark:text-red-300">*</span>
             </label>
             <select
               value={form.origin}
               onChange={e => set('origin', e.target.value)}
-              className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent bg-white"
+              className="w-full px-3 py-2.5 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent bg-vn-solid"
             >
               {Object.entries(ORIGIN_LABELS).map(([k, v]) => (
                 <option key={k} value={k}>{v}</option>
@@ -340,36 +340,36 @@ function NewOrderForm({ onSuccess, onCancel }: { onSuccess: (order: CustomOrder)
         {/* Row 2 */}
         <div className="grid sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
-              Quantidade <span className="text-red-500">*</span>
+            <label className="block text-xs font-semibold text-vn-text mb-1.5 uppercase tracking-wide">
+              Quantidade <span className="text-red-700 dark:text-red-300">*</span>
             </label>
             <input
               type="number"
               min="1"
               value={form.quantity}
               onChange={e => set('quantity', e.target.value)}
-              className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2.5 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
               required
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">Cor</label>
+            <label className="block text-xs font-semibold text-vn-text mb-1.5 uppercase tracking-wide">Cor</label>
             <input
               type="text"
               value={form.color}
               onChange={e => set('color', e.target.value)}
               placeholder="ex: Preto, Azul"
-              className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2.5 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">Tamanho</label>
+            <label className="block text-xs font-semibold text-vn-text mb-1.5 uppercase tracking-wide">Tamanho</label>
             <input
               type="text"
               value={form.size}
               onChange={e => set('size', e.target.value)}
               placeholder="ex: M, XL, 42"
-              className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2.5 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
             />
           </div>
         </div>
@@ -377,17 +377,17 @@ function NewOrderForm({ onSuccess, onCancel }: { onSuccess: (order: CustomOrder)
         {/* Row 3 */}
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">Modelo / Referência</label>
+            <label className="block text-xs font-semibold text-vn-text mb-1.5 uppercase tracking-wide">Modelo / Referência</label>
             <input
               type="text"
               value={form.model}
               onChange={e => set('model', e.target.value)}
               placeholder="ex: AJ1 High OG"
-              className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2.5 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
+            <label className="block text-xs font-semibold text-vn-text mb-1.5 uppercase tracking-wide">
               Orçamento Estimado (Kz)
             </label>
             <input
@@ -396,14 +396,14 @@ function NewOrderForm({ onSuccess, onCancel }: { onSuccess: (order: CustomOrder)
               value={form.budget}
               onChange={e => set('budget', e.target.value)}
               placeholder="ex: 50000"
-              className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2.5 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
             />
           </div>
         </div>
 
         {/* Product link */}
         <div>
-          <label className="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
+          <label className="block text-xs font-semibold text-vn-text mb-1.5 uppercase tracking-wide">
             Link do Produto (opcional)
           </label>
           <input
@@ -411,13 +411,13 @@ function NewOrderForm({ onSuccess, onCancel }: { onSuccess: (order: CustomOrder)
             value={form.productLink}
             onChange={e => set('productLink', e.target.value)}
             placeholder="https://..."
-            className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            className="w-full px-3 py-2.5 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
           />
         </div>
 
         {/* Notes */}
         <div>
-          <label className="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
+          <label className="block text-xs font-semibold text-vn-text mb-1.5 uppercase tracking-wide">
             Observações Adicionais
           </label>
           <textarea
@@ -425,13 +425,13 @@ function NewOrderForm({ onSuccess, onCancel }: { onSuccess: (order: CustomOrder)
             value={form.notes}
             onChange={e => set('notes', e.target.value)}
             placeholder="Prazo desejado, especificações especiais, materiais preferidos..."
-            className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none"
+            className="w-full px-3 py-2.5 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none"
           />
         </div>
 
         {/* Image upload */}
         <div>
-          <label className="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
+          <label className="block text-xs font-semibold text-vn-text mb-1.5 uppercase tracking-wide">
             Imagens / Referências (opcional)
           </label>
           <FileUploadArea
@@ -443,7 +443,7 @@ function NewOrderForm({ onSuccess, onCancel }: { onSuccess: (order: CustomOrder)
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3">
+          <div className="bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-sm rounded-lg px-4 py-3">
             {error}
           </div>
         )}
@@ -452,7 +452,7 @@ function NewOrderForm({ onSuccess, onCancel }: { onSuccess: (order: CustomOrder)
           <button
             type="submit"
             disabled={submitting || uploading}
-            className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 text-white text-sm font-semibold rounded-lg hover:bg-orange-600 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 text-vn-ink text-sm font-semibold rounded-full hover:bg-orange-400 disabled:opacity-50 transition-colors"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             {submitting ? 'A enviar…' : 'Enviar Encomenda'}
@@ -460,7 +460,7 @@ function NewOrderForm({ onSuccess, onCancel }: { onSuccess: (order: CustomOrder)
           <button
             type="button"
             onClick={onCancel}
-            className="px-5 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors"
+            className="px-5 py-2.5 border border-vn-border text-vn-text text-sm font-medium rounded-full hover:bg-vn-hover transition-colors"
           >
             Cancelar
           </button>
@@ -506,7 +506,7 @@ function OrderCard({ order, onUpdate }: { order: CustomOrder; onUpdate: (id: str
   const hasQuote = order.quotedPrice != null
 
   return (
-    <div className={`bg-white rounded-2xl border transition-all ${expanded ? 'border-orange-300 shadow-md' : 'border-gray-200 hover:border-gray-300'}`}>
+    <div className={`bg-vn-solid rounded-3xl border transition-all ${expanded ? 'border-orange-500/40 shadow-md' : 'border-vn-border hover:border-vn-muted/50'}`}>
       {/* Card header */}
       <button
         onClick={() => setExpanded(prev => !prev)}
@@ -517,76 +517,76 @@ function OrderCard({ order, onUpdate }: { order: CustomOrder; onUpdate: (id: str
             <StatusIcon status={order.status} />
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-gray-900 text-sm">{order.productName}</span>
+                <span className="font-bold text-vn-text text-sm">{order.productName}</span>
                 <StatusBadge status={order.status} />
               </div>
-              <div className="flex items-center gap-3 mt-1 flex-wrap text-xs text-gray-500">
+              <div className="flex items-center gap-3 mt-1 flex-wrap text-xs text-vn-muted">
                 <span className="font-mono">{order.reference}</span>
                 <span>{ORIGIN_LABELS[order.origin]}</span>
                 <span>Qtd: {order.quantity}</span>
                 {order.color && <span>Cor: {order.color}</span>}
                 {order.size && <span>Tam: {order.size}</span>}
               </div>
-              <p className="text-xs text-gray-400 mt-0.5">{formatDate(order.createdAt)}</p>
+              <p className="text-xs text-vn-muted mt-0.5">{formatDate(order.createdAt)}</p>
             </div>
           </div>
           <div className="flex items-center gap-3 flex-shrink-0">
             {order.budget && (
-              <span className="text-sm font-semibold text-gray-700 hidden sm:block">
+              <span className="text-sm font-semibold text-vn-text hidden sm:block">
                 {formatCurrency(Number(order.budget))}
               </span>
             )}
-            {expanded ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
+            {expanded ? <ChevronUp className="w-4 h-4 text-vn-muted" /> : <ChevronDown className="w-4 h-4 text-vn-muted" />}
           </div>
         </div>
       </button>
 
       {/* Expanded content */}
       {expanded && (
-        <div className="border-t border-gray-100">
+        <div className="border-t border-vn-border">
           {/* Progress timeline */}
           {!isClosed && (
             <div className="px-5 pt-3 pb-1">
-              <p className="text-xs text-gray-500 font-medium mb-1">Progresso</p>
+              <p className="text-xs text-vn-muted font-medium mb-1">Progresso</p>
               <ProgressTimeline status={order.status} />
             </div>
           )}
 
           {/* Quote info */}
           {hasQuote && (
-            <div className="mx-5 mb-4 bg-green-50 border border-green-200 rounded-xl p-4">
-              <p className="text-xs font-semibold text-green-800 uppercase tracking-wide mb-2">Orçamento Recebido</p>
+            <div className="mx-5 mb-4 bg-green-500/10 border border-green-500/30 rounded-xl p-4">
+              <p className="text-xs font-semibold text-green-700 dark:text-green-300 uppercase tracking-wide mb-2">Orçamento Recebido</p>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <span className="text-gray-500 text-xs">Valor</span>
-                  <p className="font-bold text-green-700">{formatCurrency(Number(order.quotedPrice))}</p>
+                  <span className="text-vn-muted text-xs">Valor</span>
+                  <p className="font-bold text-green-700 dark:text-green-300">{formatCurrency(Number(order.quotedPrice))}</p>
                 </div>
                 {order.quotedDeadline && (
                   <div>
-                    <span className="text-gray-500 text-xs">Prazo</span>
-                    <p className="font-semibold text-gray-800">{order.quotedDeadline}</p>
+                    <span className="text-vn-muted text-xs">Prazo</span>
+                    <p className="font-semibold text-vn-text">{order.quotedDeadline}</p>
                   </div>
                 )}
               </div>
               {order.quotedConditions && (
-                <p className="text-xs text-gray-600 mt-2">{order.quotedConditions}</p>
+                <p className="text-xs text-vn-muted mt-2">{order.quotedConditions}</p>
               )}
             </div>
           )}
 
           {/* Details */}
           <div className="px-5 pb-3 grid sm:grid-cols-2 gap-3 text-sm">
-            {order.model && <div><span className="text-xs text-gray-400">Modelo:</span> <span className="text-gray-800">{order.model}</span></div>}
-            {order.budget && <div><span className="text-xs text-gray-400">Orçamento cliente:</span> <span className="text-gray-800">{formatCurrency(Number(order.budget))}</span></div>}
+            {order.model && <div><span className="text-xs text-vn-muted">Modelo:</span> <span className="text-vn-text">{order.model}</span></div>}
+            {order.budget && <div><span className="text-xs text-vn-muted">Orçamento cliente:</span> <span className="text-vn-text">{formatCurrency(Number(order.budget))}</span></div>}
             {order.notes && (
               <div className="sm:col-span-2">
-                <span className="text-xs text-gray-400">Notas:</span>
-                <p className="text-gray-700 mt-0.5">{order.notes}</p>
+                <span className="text-xs text-vn-muted">Notas:</span>
+                <p className="text-vn-text mt-0.5">{order.notes}</p>
               </div>
             )}
             {order.productLink && (
               <div className="sm:col-span-2">
-                <a href={order.productLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-orange-500 hover:underline text-xs">
+                <a href={order.productLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-vn-accent hover:underline text-xs">
                   <ExternalLink className="w-3 h-3" /> Ver produto original
                 </a>
               </div>
@@ -596,12 +596,12 @@ function OrderCard({ order, onUpdate }: { order: CustomOrder; onUpdate: (id: str
           {/* Images */}
           {order.images.length > 0 && (
             <div className="px-5 pb-4">
-              <p className="text-xs text-gray-500 font-medium mb-2">Imagens</p>
+              <p className="text-xs text-vn-muted font-medium mb-2">Imagens</p>
               <div className="flex gap-2 flex-wrap">
                 {order.images.map((url) => (
                   <a key={url} href={url} target="_blank" rel="noopener noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={url} alt="" className="w-16 h-16 object-cover rounded-lg border border-gray-200 hover:opacity-80 transition-opacity" />
+                    <img src={url} alt="" className="w-16 h-16 object-cover rounded-lg border border-vn-border hover:opacity-80 transition-opacity" />
                   </a>
                 ))}
               </div>
@@ -609,26 +609,26 @@ function OrderCard({ order, onUpdate }: { order: CustomOrder; onUpdate: (id: str
           )}
 
           {/* Message thread */}
-          <div className="border-t border-gray-100 px-5 py-4 space-y-3">
-            <p className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+          <div className="border-t border-vn-border px-5 py-4 space-y-3">
+            <p className="text-xs font-semibold text-vn-text uppercase tracking-wide">
               Mensagens {order.messages.length > 0 && `(${order.messages.length})`}
             </p>
             <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
               {order.messages.length === 0 ? (
-                <p className="text-sm text-gray-400 py-4 text-center">Sem mensagens ainda. Envie uma mensagem para o nosso equipa.</p>
+                <p className="text-sm text-vn-muted py-4 text-center">Sem mensagens ainda. Envie uma mensagem para o nosso equipa.</p>
               ) : (
                 order.messages.map((m) => (
                   <div key={m.id} className={`flex ${m.author === 'customer' ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-xs lg:max-w-md px-3.5 py-2.5 rounded-2xl text-sm ${
                       m.author === 'customer'
-                        ? 'bg-orange-500 text-white rounded-br-none'
-                        : 'bg-gray-100 text-gray-800 rounded-bl-none'
+                        ? 'bg-orange-500 text-vn-ink rounded-br-none'
+                        : 'bg-vn-hover text-vn-text rounded-bl-none'
                     }`}>
                       {m.author !== 'customer' && m.authorName && (
-                        <p className="text-xs font-semibold text-gray-500 mb-0.5">{m.authorName}</p>
+                        <p className="text-xs font-semibold text-vn-muted mb-0.5">{m.authorName}</p>
                       )}
                       <p>{m.text}</p>
-                      <p className={`text-xs mt-1 ${m.author === 'customer' ? 'text-orange-200' : 'text-gray-400'}`}>
+                      <p className={`text-xs mt-1 ${m.author === 'customer' ? 'text-orange-200' : 'text-vn-muted'}`}>
                         {formatDate(m.createdAt)}
                       </p>
                     </div>
@@ -644,12 +644,12 @@ function OrderCard({ order, onUpdate }: { order: CustomOrder; onUpdate: (id: str
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Escreva uma mensagem…"
-                  className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="flex-1 px-3 py-2 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
                 />
                 <button
                   type="submit"
                   disabled={sending || !replyText.trim()}
-                  className="p-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:opacity-50 transition-colors"
+                  className="p-2 bg-orange-500 text-vn-ink rounded-lg hover:bg-orange-400 disabled:opacity-50 transition-colors"
                 >
                   {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 </button>
@@ -705,16 +705,16 @@ export default function EncomendasPersonalizadasPage() {
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Encomendas Personalizadas</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Solicite produtos sob medida e acompanhe o estado em tempo real.
+          <h1 className="text-2xl font-bold text-vn-text">Pedidos especiais</h1>
+          <p className="text-sm text-vn-muted mt-1">
+            Procura algo que não está na loja? Diga-nos o que é e damos-lhe um preço.
           </p>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           <button
             onClick={() => fetchOrders(true)}
             disabled={refreshing}
-            className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+            className="p-2 text-vn-muted hover:text-vn-muted transition-colors"
             title="Actualizar"
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
@@ -722,10 +722,10 @@ export default function EncomendasPersonalizadasPage() {
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-white text-sm font-semibold rounded-lg hover:bg-orange-600 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-vn-ink text-sm font-semibold rounded-full hover:bg-orange-400 transition-colors"
             >
               <Plus className="w-4 h-4" />
-              Nova Encomenda
+              Novo pedido
             </button>
           )}
         </div>
@@ -743,13 +743,13 @@ export default function EncomendasPersonalizadasPage() {
       {orders.length > 0 && !showForm && (
         <div className="grid grid-cols-3 gap-3">
           {[
-            { label: 'Total', value: orders.length, color: 'text-gray-900' },
-            { label: 'Em curso', value: inProgress.length, color: 'text-orange-600' },
-            { label: 'Concluídas', value: orders.filter(o => o.status === 'delivered').length, color: 'text-emerald-600' },
+            { label: 'Total', value: orders.length, color: 'text-vn-text' },
+            { label: 'Em curso', value: inProgress.length, color: 'text-vn-accent' },
+            { label: 'Concluídas', value: orders.filter(o => o.status === 'delivered').length, color: 'text-emerald-700 dark:text-emerald-300' },
           ].map(({ label, value, color }) => (
-            <div key={label} className="bg-white rounded-xl border border-gray-200 p-4 text-center">
+            <div key={label} className="bg-vn-solid rounded-3xl border border-vn-border p-4 text-center">
               <p className={`text-2xl font-bold ${color}`}>{value}</p>
-              <p className="text-xs text-gray-500 mt-0.5">{label}</p>
+              <p className="text-xs text-vn-muted mt-0.5">{label}</p>
             </div>
           ))}
         </div>
@@ -759,12 +759,12 @@ export default function EncomendasPersonalizadasPage() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map(i => (
-            <div key={i} className="bg-white rounded-2xl border border-gray-200 p-5 animate-pulse">
+            <div key={i} className="bg-vn-solid rounded-3xl border border-vn-border p-5 animate-pulse">
               <div className="flex gap-3">
-                <div className="w-5 h-5 bg-gray-200 rounded-full" />
+                <div className="w-5 h-5 bg-vn-border rounded-full" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-4 bg-gray-200 rounded w-48" />
-                  <div className="h-3 bg-gray-100 rounded w-32" />
+                  <div className="h-4 bg-vn-border rounded w-48" />
+                  <div className="h-3 bg-vn-hover rounded w-32" />
                 </div>
               </div>
             </div>
@@ -772,20 +772,20 @@ export default function EncomendasPersonalizadasPage() {
         </div>
       ) : orders.length === 0 ? (
         /* Empty state */
-        <div className="bg-white rounded-2xl border border-gray-200 p-16 text-center">
-          <div className="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <div className="bg-vn-solid rounded-3xl border border-vn-border p-16 text-center">
+          <div className="w-16 h-16 bg-orange-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <ClipboardList className="w-8 h-8 text-orange-400" />
           </div>
-          <h3 className="font-semibold text-gray-900 mb-1">Sem encomendas personalizadas</h3>
-          <p className="text-sm text-gray-400 mb-5">
-            Não encontra um produto na loja? Peça-nos e importamos para si.
+          <h3 className="font-semibold text-vn-text mb-1">Ainda não fez pedidos especiais</h3>
+          <p className="text-sm text-vn-muted mb-5">
+            Pode colar o link do produto ou enviar uma fotografia.
           </p>
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-500 text-white text-sm font-semibold rounded-lg hover:bg-orange-600 transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-500 text-vn-ink text-sm font-semibold rounded-full hover:bg-orange-400 transition-colors"
           >
             <Plus className="w-4 h-4" />
-            Fazer Primeira Encomenda
+            Fazer um pedido
           </button>
         </div>
       ) : (
@@ -793,7 +793,7 @@ export default function EncomendasPersonalizadasPage() {
           {/* In progress */}
           {inProgress.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Em Andamento ({inProgress.length})</h2>
+              <h2 className="text-sm font-semibold text-vn-muted uppercase tracking-wide">Em Andamento ({inProgress.length})</h2>
               {inProgress.map(order => (
                 <OrderCard key={order.id} order={order} onUpdate={handleUpdate} />
               ))}
@@ -802,7 +802,7 @@ export default function EncomendasPersonalizadasPage() {
           {/* Closed */}
           {closed.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide">Historial ({closed.length})</h2>
+              <h2 className="text-sm font-semibold text-vn-muted uppercase tracking-wide">Historial ({closed.length})</h2>
               {closed.map(order => (
                 <OrderCard key={order.id} order={order} onUpdate={handleUpdate} />
               ))}

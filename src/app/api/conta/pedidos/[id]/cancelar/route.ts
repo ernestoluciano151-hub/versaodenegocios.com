@@ -64,7 +64,7 @@ export async function POST(req: NextRequest,
             type: 'in',
             quantity: item.quantity,
             reference: `Pedido #${id.slice(-8).toUpperCase()}`,
-            notes: 'Reposição — cancelado pelo cliente',
+            notes: 'Reposição: cancelado pelo cliente',
           },
         })
       }

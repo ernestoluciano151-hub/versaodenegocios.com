@@ -12,6 +12,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { OrderStatus, PaymentStatus } from '@/types'
 
+export const metadata = { title: 'Resumo' }
+
 async function getDashboardData() {
   const now = new Date()
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
@@ -97,65 +99,65 @@ async function DashboardContent() {
     <div className="p-6 space-y-6">
       {/* Row 1 — Core KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatsCard title="Receita Total" value={data.totalRevenue} currency icon={DollarSign} />
-        <StatsCard title="Receita do Mês" value={data.monthRevenue} currency icon={TrendingUp} change={data.monthRevenueChange} />
-        <StatsCard title="Pedidos do Mês" value={data.monthOrders} icon={ShoppingBag} change={data.monthOrdersChange} />
-        <StatsCard title="Clientes Ativos" value={data.totalCustomers} icon={Users} />
+        <StatsCard title="Receita total" value={data.totalRevenue} currency icon={DollarSign} />
+        <StatsCard title="Receita do mês" value={data.monthRevenue} currency icon={TrendingUp} change={data.monthRevenueChange} />
+        <StatsCard title="Encomendas do mês" value={data.monthOrders} icon={ShoppingBag} change={data.monthOrdersChange} />
+        <StatsCard title="Clientes activos" value={data.totalCustomers} icon={Users} />
       </div>
 
       {/* Row 2 — Sprint 6 KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-gray-100 p-5 flex items-start gap-4">
-          <div className="p-2.5 rounded-lg bg-purple-50">
-            <ClipboardList className="w-5 h-5 text-purple-600" />
+        <div className="bg-vn-solid rounded-3xl border border-vn-border p-5 flex items-start gap-4">
+          <div className="p-2.5 rounded-lg bg-purple-500/10">
+            <ClipboardList className="w-5 h-5 text-purple-700 dark:text-purple-300" />
           </div>
           <div>
-            <p className="text-xs text-gray-500 font-medium">Encomendas Custom</p>
-            <p className="text-2xl font-bold text-gray-900 mt-0.5">{data.customOrdersTotal}</p>
+            <p className="text-xs text-vn-muted font-medium">Pedidos especiais</p>
+            <p className="text-2xl font-bold text-vn-text mt-0.5">{data.customOrdersTotal}</p>
             <div className="flex gap-3 mt-1.5 text-xs">
-              <span className="text-amber-600 font-medium">{data.customOrdersPending} pendentes</span>
-              <span className="text-blue-600 font-medium">{data.customOrdersInProgress} em curso</span>
+              <span className="text-amber-700 dark:text-amber-300 font-medium">{data.customOrdersPending} pendentes</span>
+              <span className="text-blue-700 dark:text-blue-300 font-medium">{data.customOrdersInProgress} em curso</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-100 p-5 flex items-start gap-4">
-          <div className="p-2.5 rounded-lg bg-red-50">
-            <UserX className="w-5 h-5 text-red-500" />
+        <div className="bg-vn-solid rounded-3xl border border-vn-border p-5 flex items-start gap-4">
+          <div className="p-2.5 rounded-lg bg-red-500/10">
+            <UserX className="w-5 h-5 text-red-700 dark:text-red-300" />
           </div>
           <div>
-            <p className="text-xs text-gray-500 font-medium">CRM — Clientes</p>
-            <p className="text-2xl font-bold text-gray-900 mt-0.5">{data.suspendedCustomers + data.bannedCustomers}</p>
+            <p className="text-xs text-vn-muted font-medium">Contas bloqueadas</p>
+            <p className="text-2xl font-bold text-vn-text mt-0.5">{data.suspendedCustomers + data.bannedCustomers}</p>
             <div className="flex gap-3 mt-1.5 text-xs">
-              <span className="text-orange-600 font-medium">{data.suspendedCustomers} suspensos</span>
-              <span className="text-red-600 font-medium">{data.bannedCustomers} banidos</span>
+              <span className="text-vn-accent font-medium">{data.suspendedCustomers} suspensos</span>
+              <span className="text-red-700 dark:text-red-300 font-medium">{data.bannedCustomers} banidos</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-100 p-5 flex items-start gap-4">
-          <div className="p-2.5 rounded-lg bg-green-50">
-            <Share2 className="w-5 h-5 text-green-600" />
+        <div className="bg-vn-solid rounded-3xl border border-vn-border p-5 flex items-start gap-4">
+          <div className="p-2.5 rounded-lg bg-green-500/10">
+            <Share2 className="w-5 h-5 text-green-700 dark:text-green-300" />
           </div>
           <div>
-            <p className="text-xs text-gray-500 font-medium">Afiliados Ativos</p>
-            <p className="text-2xl font-bold text-gray-900 mt-0.5">{data.affiliatesTotal}</p>
+            <p className="text-xs text-vn-muted font-medium">Afiliados activos</p>
+            <p className="text-2xl font-bold text-vn-text mt-0.5">{data.affiliatesTotal}</p>
             {data.affiliatesPendingPayout > 0 && (
-              <p className="mt-1.5 text-xs text-amber-600 font-medium">
+              <p className="mt-1.5 text-xs text-amber-700 dark:text-amber-300 font-medium">
                 {data.affiliatesPendingPayout} pagamento{data.affiliatesPendingPayout !== 1 ? 's' : ''} pendente{data.affiliatesPendingPayout !== 1 ? 's' : ''}
               </p>
             )}
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-100 p-5 flex items-start gap-4">
-          <div className="p-2.5 rounded-lg bg-blue-50">
-            <Bell className="w-5 h-5 text-blue-600" />
+        <div className="bg-vn-solid rounded-3xl border border-vn-border p-5 flex items-start gap-4">
+          <div className="p-2.5 rounded-lg bg-blue-500/10">
+            <Bell className="w-5 h-5 text-blue-700 dark:text-blue-300" />
           </div>
           <div>
-            <p className="text-xs text-gray-500 font-medium">Notificações</p>
-            <p className="text-2xl font-bold text-gray-900 mt-0.5">{data.unreadNotifications}</p>
-            <p className="mt-1.5 text-xs text-gray-500">não lidas</p>
+            <p className="text-xs text-vn-muted font-medium">Notificações</p>
+            <p className="text-2xl font-bold text-vn-text mt-0.5">{data.unreadNotifications}</p>
+            <p className="mt-1.5 text-xs text-vn-muted">não lidas</p>
           </div>
         </div>
       </div>
@@ -164,30 +166,30 @@ async function DashboardContent() {
         {/* Recent orders */}
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle>Pedidos Recentes</CardTitle>
+            <CardTitle>Encomendas recentes</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100">
-                    <th className="text-left py-2 px-3 text-xs font-semibold text-gray-500">Pedido</th>
-                    <th className="text-left py-2 px-3 text-xs font-semibold text-gray-500">Cliente</th>
-                    <th className="text-left py-2 px-3 text-xs font-semibold text-gray-500">Estado</th>
-                    <th className="text-left py-2 px-3 text-xs font-semibold text-gray-500">Total</th>
-                    <th className="text-left py-2 px-3 text-xs font-semibold text-gray-500">Data</th>
+                  <tr className="border-b border-vn-border">
+                    <th className="text-left py-2 px-3 text-xs font-semibold text-vn-muted">Pedido</th>
+                    <th className="text-left py-2 px-3 text-xs font-semibold text-vn-muted">Cliente</th>
+                    <th className="text-left py-2 px-3 text-xs font-semibold text-vn-muted">Estado</th>
+                    <th className="text-left py-2 px-3 text-xs font-semibold text-vn-muted">Total</th>
+                    <th className="text-left py-2 px-3 text-xs font-semibold text-vn-muted">Data</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-vn-border">
                   {data.recentOrders.map((order) => (
-                    <tr key={order.id} className="hover:bg-gray-50">
-                      <td className="py-2.5 px-3 font-mono text-xs text-gray-500">#{order.id.slice(-8).toUpperCase()}</td>
+                    <tr key={order.id} className="hover:bg-vn-hover">
+                      <td className="py-2.5 px-3 font-mono text-xs text-vn-muted">#{order.id.slice(-8).toUpperCase()}</td>
                       <td className="py-2.5 px-3">{order.customer?.name ?? order.guestName ?? 'Convidado'}</td>
                       <td className="py-2.5 px-3">
                         <OrderStatusBadge status={order.status as OrderStatus} />
                       </td>
                       <td className="py-2.5 px-3 font-medium">{formatCurrency(Number(order.total))}</td>
-                      <td className="py-2.5 px-3 text-gray-500 text-xs">{formatDate(order.createdAt)}</td>
+                      <td className="py-2.5 px-3 text-vn-muted text-xs">{formatDate(order.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -200,22 +202,22 @@ async function DashboardContent() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-orange-500" />
-              Stock Baixo
+              <AlertTriangle className="w-4 h-4 text-vn-accent" />
+              Stock baixo
             </CardTitle>
           </CardHeader>
           <CardContent>
             {data.lowStockProducts.length === 0 ? (
-              <p className="text-sm text-gray-500">Nenhum produto com stock baixo.</p>
+              <p className="text-sm text-vn-muted">Nenhum produto com stock baixo.</p>
             ) : (
               <ul className="space-y-3">
                 {data.lowStockProducts.map((p) => (
                   <li key={p.id} className="flex items-center justify-between">
                     <div className="flex items-center gap-2 min-w-0">
-                      <Package className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                      <span className="text-sm text-gray-700 truncate">{p.name}</span>
+                      <Package className="w-4 h-4 text-vn-muted flex-shrink-0" />
+                      <span className="text-sm text-vn-text truncate">{p.name}</span>
                     </div>
-                    <span className={`text-xs font-bold ml-2 flex-shrink-0 ${p.stock === 0 ? 'text-red-600' : 'text-orange-500'}`}>
+                    <span className={`text-xs font-bold ml-2 flex-shrink-0 ${p.stock === 0 ? 'text-red-700 dark:text-red-300' : 'text-vn-accent'}`}>
                       {p.stock === 0 ? 'Esgotado' : `${p.stock} un`}
                     </span>
                   </li>
@@ -232,9 +234,9 @@ async function DashboardContent() {
 export default function DashboardPage() {
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <TopBar title="Dashboard" />
+      <TopBar title="Resumo" />
       <div className="flex-1 overflow-y-auto">
-        <Suspense fallback={<div className="p-6 text-gray-500">A carregar...</div>}>
+        <Suspense fallback={<div className="p-6 text-vn-muted">A carregar...</div>}>
           <DashboardContent />
         </Suspense>
       </div>

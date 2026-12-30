@@ -65,15 +65,14 @@ export async function GET(req: NextRequest) {
     newCustomers,
     topProducts,
     funnelData,
-    eventsByDay,
   ] = await Promise.all([
     prisma.analyticsEvent.count({ where: { type: 'page_view', createdAt: { gte: from } } }),
     prisma.analyticsEvent.count({ where: { type: 'product_view', createdAt: { gte: from } } }),
     prisma.analyticsEvent.count({ where: { type: 'add_to_cart', createdAt: { gte: from } } }),
     prisma.analyticsEvent.count({ where: { type: 'checkout_started', createdAt: { gte: from } } }),
     prisma.analyticsEvent.count({ where: { type: 'order_completed', createdAt: { gte: from } } }),
-    prisma.order.count({ where: { createdAt: { gte: from } } }),
-    prisma.order.aggregate({ where: { createdAt: { gte: from } }, _sum: { total: true } }),
+    prisma.order.count({ where: { createdAt: { gte: from }, status: { not: 'cancelled' } } }),
+    prisma.order.aggregate({ where: { createdAt: { gte: from }, status: { not: 'cancelled' } }, _sum: { total: true } }),
     prisma.customer.count({ where: { createdAt: { gte: from } } }),
     // Top products by order items
     prisma.orderItem.groupBy({
@@ -82,7 +81,7 @@ export async function GET(req: NextRequest) {
       _count: { _all: true },
       orderBy: { _sum: { quantity: 'desc' } },
       take: 10,
-      where: { order: { createdAt: { gte: from } } },
+      where: { order: { createdAt: { gte: from }, status: { not: 'cancelled' } } },
     }),
     // Funnel
     Promise.all([
@@ -92,14 +91,6 @@ export async function GET(req: NextRequest) {
       prisma.analyticsEvent.count({ where: { type: 'checkout_started', createdAt: { gte: from } } }),
       prisma.analyticsEvent.count({ where: { type: 'order_completed', createdAt: { gte: from } } }),
     ]),
-    // Events per day (last 7 days)
-    prisma.$queryRaw`
-      SELECT DATE(created_at) as date, type, COUNT(*) as count
-      FROM analytics_events
-      WHERE created_at >= ${from}
-      GROUP BY DATE(created_at), type
-      ORDER BY date ASC
-    `,
   ])
 
   // Get product names for top products
@@ -118,10 +109,10 @@ export async function GET(req: NextRequest) {
   const [fv, fpv, fatc, fcs, foc] = funnelData
   const funnelSteps = [
     { name: 'Visitas', count: fv, pct: 100 },
-    { name: 'Produto Visto', count: fpv, pct: fv ? Math.round((fpv / fv) * 100) : 0 },
-    { name: 'Adicionado Carrinho', count: fatc, pct: fpv ? Math.round((fatc / fpv) * 100) : 0 },
-    { name: 'Checkout Iniciado', count: fcs, pct: fatc ? Math.round((fcs / fatc) * 100) : 0 },
-    { name: 'Compra Concluída', count: foc, pct: fcs ? Math.round((foc / fcs) * 100) : 0 },
+    { name: 'Produto visto', count: fpv, pct: fv ? Math.round((fpv / fv) * 100) : 0 },
+    { name: 'Posto no carrinho', count: fatc, pct: fpv ? Math.round((fatc / fpv) * 100) : 0 },
+    { name: 'Pagamento iniciado', count: fcs, pct: fatc ? Math.round((fcs / fatc) * 100) : 0 },
+    { name: 'Compra concluída', count: foc, pct: fcs ? Math.round((foc / fcs) * 100) : 0 },
   ]
 
   return NextResponse.json({
@@ -140,6 +131,5 @@ export async function GET(req: NextRequest) {
     },
     funnel: funnelSteps,
     topProducts: topProductsWithNames,
-    eventsByDay,
   })
 }

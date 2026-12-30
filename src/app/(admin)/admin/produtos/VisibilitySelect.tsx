@@ -6,14 +6,14 @@ import { Eye, EyeOff, Settings, Package, BookOpen, Lock, Star, Archive, ChevronD
 type Visibility = 'visible' | 'hidden' | 'maintenance' | 'out_of_stock' | 'catalog_only' | 'members_only' | 'affiliates_only' | 'archived'
 
 const OPTIONS: { value: Visibility; label: string; icon: React.ElementType; color: string; bg: string }[] = [
-  { value: 'visible',        label: 'Visível na loja',         icon: Eye,        color: 'text-green-600',  bg: 'bg-green-50 border-green-200' },
-  { value: 'hidden',         label: 'Oculto da loja',          icon: EyeOff,     color: 'text-gray-500',   bg: 'bg-gray-50 border-gray-200' },
-  { value: 'maintenance',    label: 'Em manutenção',           icon: Settings,   color: 'text-yellow-600', bg: 'bg-yellow-50 border-yellow-200' },
-  { value: 'out_of_stock',   label: 'Esgotado',                icon: Package,    color: 'text-red-600',    bg: 'bg-red-50 border-red-200' },
-  { value: 'catalog_only',   label: 'Apenas catálogo',         icon: BookOpen,   color: 'text-blue-600',   bg: 'bg-blue-50 border-blue-200' },
-  { value: 'members_only',   label: 'Apenas registados',       icon: Lock,       color: 'text-purple-600', bg: 'bg-purple-50 border-purple-200' },
-  { value: 'affiliates_only',label: 'Apenas afiliados',        icon: Star,       color: 'text-orange-600', bg: 'bg-orange-50 border-orange-200' },
-  { value: 'archived',       label: 'Arquivado',               icon: Archive,    color: 'text-gray-400',   bg: 'bg-gray-100 border-gray-300' },
+  { value: 'visible',        label: 'Visível na loja',         icon: Eye,        color: 'text-green-700 dark:text-green-300',  bg: 'bg-green-500/10 border-green-500/30' },
+  { value: 'hidden',         label: 'Oculto da loja',          icon: EyeOff,     color: 'text-vn-muted',   bg: 'bg-vn-hover border-vn-border' },
+  { value: 'maintenance',    label: 'Em manutenção',           icon: Settings,   color: 'text-yellow-700 dark:text-yellow-300', bg: 'bg-yellow-500/10 border-yellow-500/30' },
+  { value: 'out_of_stock',   label: 'Esgotado',                icon: Package,    color: 'text-red-700 dark:text-red-300',    bg: 'bg-red-500/10 border-red-500/30' },
+  { value: 'catalog_only',   label: 'Apenas catálogo',         icon: BookOpen,   color: 'text-blue-700 dark:text-blue-300',   bg: 'bg-blue-500/10 border-blue-500/30' },
+  { value: 'members_only',   label: 'Apenas registados',       icon: Lock,       color: 'text-purple-700 dark:text-purple-300', bg: 'bg-purple-500/10 border-purple-500/30' },
+  { value: 'affiliates_only',label: 'Apenas afiliados',        icon: Star,       color: 'text-vn-accent', bg: 'bg-orange-500/10 border-orange-500/40' },
+  { value: 'archived',       label: 'Arquivado',               icon: Archive,    color: 'text-vn-muted',   bg: 'bg-vn-hover border-vn-border' },
 ]
 
 interface Props {
@@ -57,18 +57,18 @@ export function VisibilitySelect({ productId, initialVisibility }: Props) {
       </button>
 
       {open && (
-        <div className="absolute top-full mt-1 left-0 z-30 bg-white rounded-xl border border-gray-200 shadow-xl py-1 min-w-48">
+        <div className="absolute top-full mt-1 left-0 z-30 bg-vn-solid rounded-3xl border border-vn-border shadow-xl py-1 min-w-48">
           {OPTIONS.map(opt => {
             const OptIcon = opt.icon
             return (
               <button
                 key={opt.value}
                 onClick={() => change(opt.value)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-gray-50 transition-colors ${opt.value === visibility ? 'font-semibold' : ''}`}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-vn-hover transition-colors ${opt.value === visibility ? 'font-semibold' : ''}`}
               >
                 <OptIcon className={`w-4 h-4 ${opt.color}`} />
                 <span className={opt.color}>{opt.label}</span>
-                {opt.value === visibility && <span className="ml-auto text-orange-500">✓</span>}
+                {opt.value === visibility && <span className="ml-auto text-vn-accent">✓</span>}
               </button>
             )
           })}

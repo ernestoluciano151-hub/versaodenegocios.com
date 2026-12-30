@@ -60,7 +60,7 @@ export default function ContaPerfilPage() {
   async function savePassword(e: React.FormEvent) {
     e.preventDefault()
     if (pw.new !== pw.confirm) { flash('As palavras-passe não coincidem.', 'err'); return }
-    if (pw.new.length < 6) { flash('A nova palavra-passe deve ter pelo menos 6 caracteres.', 'err'); return }
+    if (pw.new.length < 8) { flash('A nova palavra-passe deve ter pelo menos 8 caracteres.', 'err'); return }
     setSavingPw(true)
     const res = await fetch('/api/conta/profile', {
       method: 'PATCH',
@@ -72,29 +72,29 @@ export default function ContaPerfilPage() {
     setSavingPw(false)
   }
 
-  if (loading) return <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-orange-500" /></div>
+  if (loading) return <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-vn-accent" /></div>
   if (!profile) return null
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">O Meu Perfil</h1>
-        <p className="text-gray-500 text-sm mt-1">Gerir os seus dados pessoais e segurança</p>
+        <h1 className="text-2xl font-bold text-vn-text">Perfil</h1>
+        <p className="text-vn-muted text-sm mt-1">Os seus dados, a palavra-passe e os avisos que quer receber.</p>
       </div>
 
       {successMsg && (
-        <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl flex items-center gap-2">
+        <div className="bg-green-500/10 border border-green-500/30 text-green-700 dark:text-green-300 px-4 py-3 rounded-xl flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 flex-shrink-0" />{successMsg}
         </div>
       )}
       {errorMsg && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl">{errorMsg}</div>
+        <div className="bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 px-4 py-3 rounded-xl">{errorMsg}</div>
       )}
 
       {/* Personal info */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <h2 className="font-semibold text-gray-900 flex items-center gap-2 mb-5">
-          <User className="w-4 h-4 text-orange-500" /> Dados Pessoais
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6">
+        <h2 className="font-semibold text-vn-text flex items-center gap-2 mb-5">
+          <User className="w-4 h-4 text-vn-accent" /> Dados Pessoais
         </h2>
         <form onSubmit={saveProfile} className="space-y-4">
           <div className="grid sm:grid-cols-2 gap-4">
@@ -104,8 +104,8 @@ export default function ContaPerfilPage() {
             </div>
             <div>
               <Label>Email</Label>
-              <Input value={profile.email} disabled className="mt-1 bg-gray-50 text-gray-400" />
-              <p className="text-xs text-gray-400 mt-1">O email não pode ser alterado</p>
+              <Input value={profile.email} disabled className="mt-1 bg-vn-hover text-vn-muted" />
+              <p className="text-xs text-vn-muted mt-1">O email não pode ser alterado</p>
             </div>
             <div>
               <Label>Telefone</Label>
@@ -117,8 +117,8 @@ export default function ContaPerfilPage() {
             </div>
           </div>
           <div className="pt-2">
-            <p className="text-xs text-gray-400 mb-3">Cliente desde {new Date(profile.createdAt).toLocaleDateString('pt-AO', { dateStyle: 'long' })}</p>
-            <Button type="submit" disabled={savingProfile} className="bg-orange-500 hover:bg-orange-600">
+            <p className="text-xs text-vn-muted mb-3">Cliente desde {new Date(profile.createdAt).toLocaleDateString('pt-AO', { dateStyle: 'long' })}</p>
+            <Button type="submit" disabled={savingProfile}>
               {savingProfile && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
               Guardar alterações
             </Button>
@@ -127,29 +127,29 @@ export default function ContaPerfilPage() {
       </div>
 
       {/* Password */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <h2 className="font-semibold text-gray-900 flex items-center gap-2 mb-5">
-          <Lock className="w-4 h-4 text-orange-500" /> Segurança
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6">
+        <h2 className="font-semibold text-vn-text flex items-center gap-2 mb-5">
+          <Lock className="w-4 h-4 text-vn-accent" /> Segurança
         </h2>
         <form onSubmit={savePassword} className="space-y-4 max-w-md">
           <div>
             <Label>Palavra-passe actual</Label>
             <div className="relative mt-1">
               <Input type={showPw ? 'text' : 'password'} value={pw.current} onChange={e => setPw(p => ({ ...p, current: e.target.value }))} required />
-              <button type="button" onClick={() => setShowPw(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+              <button type="button" onClick={() => setShowPw(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-vn-muted">
                 {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
           </div>
           <div>
             <Label>Nova palavra-passe</Label>
-            <Input type="password" value={pw.new} onChange={e => setPw(p => ({ ...p, new: e.target.value }))} placeholder="Min. 6 caracteres" required className="mt-1" />
+            <Input type="password" value={pw.new} onChange={e => setPw(p => ({ ...p, new: e.target.value }))} placeholder="Pelo menos 8 caracteres" required className="mt-1" />
           </div>
           <div>
             <Label>Confirmar nova palavra-passe</Label>
             <Input type="password" value={pw.confirm} onChange={e => setPw(p => ({ ...p, confirm: e.target.value }))} required className="mt-1" />
           </div>
-          <Button type="submit" disabled={savingPw} className="bg-orange-500 hover:bg-orange-600">
+          <Button type="submit" disabled={savingPw}>
             {savingPw && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
             Alterar palavra-passe
           </Button>
@@ -157,9 +157,9 @@ export default function ContaPerfilPage() {
       </div>
 
       {/* Preferences */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <h2 className="font-semibold text-gray-900 flex items-center gap-2 mb-5">
-          <Bell className="w-4 h-4 text-orange-500" /> Preferências
+      <div className="bg-vn-solid rounded-3xl border border-vn-border p-6">
+        <h2 className="font-semibold text-vn-text flex items-center gap-2 mb-5">
+          <Bell className="w-4 h-4 text-vn-accent" /> Preferências
         </h2>
         <div className="space-y-4">
           {[
@@ -169,8 +169,8 @@ export default function ContaPerfilPage() {
           ].map(({ key, label, desc, apiKey }) => (
             <div key={key} className="flex items-center justify-between py-2">
               <div>
-                <p className="text-sm font-medium text-gray-900">{label}</p>
-                <p className="text-xs text-gray-400">{desc}</p>
+                <p className="text-sm font-medium text-vn-text">{label}</p>
+                <p className="text-xs text-vn-muted">{desc}</p>
               </div>
               <Switch
                 checked={prefs[key as keyof typeof prefs]}
@@ -201,7 +201,7 @@ export default function ContaPerfilPage() {
             </div>
           ))}
         </div>
-        {savingPrefs && <p className="text-xs text-orange-500 mt-3 flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" /> A guardar preferências…</p>}
+        {savingPrefs && <p className="text-xs text-vn-accent mt-3 flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" /> A guardar preferências</p>}
       </div>
     </div>
   )

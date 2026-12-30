@@ -165,8 +165,8 @@ function NotificationsPageInner() {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Notificações</h1>
-          <p className="text-gray-500 text-sm mt-1">
+          <h1 className="text-2xl font-bold text-vn-text">Notificações</h1>
+          <p className="text-vn-muted text-sm mt-1">
             {unreadCount > 0 ? `${unreadCount} não lida${unreadCount !== 1 ? 's' : ''}` : 'Todas lidas'}
             {pagination && ` · ${pagination.total} no total`}
           </p>
@@ -176,7 +176,7 @@ function NotificationsPageInner() {
             variant="ghost"
             onClick={markAllRead}
             disabled={markingAll}
-            className="gap-2 text-gray-600 text-sm"
+            className="gap-2 text-vn-muted text-sm"
           >
             {markingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCheck className="w-4 h-4" />}
             Marcar todas como lidas
@@ -186,18 +186,18 @@ function NotificationsPageInner() {
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-vn-muted" />
         <input
           type="text"
           placeholder="Pesquisar notificações..."
           value={searchInput}
           onChange={e => handleSearchChange(e.target.value)}
-          className="w-full pl-9 pr-9 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent bg-white"
+          className="w-full pl-9 pr-9 py-2.5 text-sm border border-vn-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent bg-vn-solid"
         />
         {searchInput && (
           <button
             onClick={() => handleSearchChange('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-vn-muted hover:text-vn-muted"
           >
             <X className="w-4 h-4" />
           </button>
@@ -213,8 +213,8 @@ function NotificationsPageInner() {
               onClick={() => handleFilterChange(tab.key)}
               className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
                 filter === tab.key
-                  ? 'bg-orange-500 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? 'bg-orange-500 text-vn-ink'
+                  : 'bg-vn-hover text-vn-muted hover:bg-vn-border'
               }`}
             >
               {tab.label}
@@ -224,22 +224,22 @@ function NotificationsPageInner() {
       </div>
 
       {/* List */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
         {loading ? (
           <div className="flex justify-center py-16">
-            <Loader2 className="w-6 h-6 animate-spin text-orange-500" />
+            <Loader2 className="w-6 h-6 animate-spin text-vn-accent" />
           </div>
         ) : notifications.length === 0 ? (
           <div className="text-center py-16">
-            <Bell className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-            <p className="text-gray-500 font-medium">Nenhuma notificação</p>
-            <p className="text-gray-400 text-sm mt-1">
+            <Bell className="w-12 h-12 text-vn-muted/40 mx-auto mb-3" />
+            <p className="text-vn-muted font-medium">Nenhuma notificação</p>
+            <p className="text-vn-muted text-sm mt-1">
               {search ? 'Nenhum resultado para a pesquisa' : 'Ainda não tem notificações nesta categoria'}
             </p>
           </div>
         ) : (
           <>
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-vn-border">
               {notifications.map((n) => {
                 const route = getCustomerRoute(n.type, n.data)
                 const clickable = !!route || !n.read
@@ -249,24 +249,24 @@ function NotificationsPageInner() {
                     key={n.id}
                     onClick={() => handleClick(n)}
                     className={`px-5 py-4 flex items-start gap-4 transition-colors
-                      ${n.read ? 'bg-white' : 'bg-orange-50/50'}
-                      ${clickable ? 'cursor-pointer hover:bg-orange-50' : ''}
+                      ${n.read ? 'bg-vn-solid' : 'bg-orange-500/10'}
+                      ${clickable ? 'cursor-pointer hover:bg-orange-500/10' : ''}
                     `}
                   >
-                    <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-lg flex-shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-orange-500/15 flex items-center justify-center text-lg flex-shrink-0">
                       {TYPE_ICONS[n.type] ?? '🔔'}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className={`text-sm font-medium truncate ${n.read ? 'text-gray-700' : 'text-gray-900'}`}>
+                          <p className={`text-sm font-medium truncate ${n.read ? 'text-vn-text' : 'text-vn-text'}`}>
                             {n.title}
                           </p>
-                          <p className="text-sm text-gray-500 mt-0.5 line-clamp-2">{n.message}</p>
+                          <p className="text-sm text-vn-muted mt-0.5 line-clamp-2">{n.message}</p>
                           <div className="flex items-center gap-2 mt-1">
-                            <p className="text-xs text-gray-400">{timeAgo(n.createdAt)}</p>
+                            <p className="text-xs text-vn-muted">{timeAgo(n.createdAt)}</p>
                             {route && (
-                              <span className="text-xs text-orange-500">Ver detalhes →</span>
+                              <span className="text-xs text-vn-accent">Ver detalhes →</span>
                             )}
                           </div>
                         </div>
@@ -274,7 +274,7 @@ function NotificationsPageInner() {
                           <button
                             onClick={e => { e.stopPropagation(); markRead(n.id) }}
                             disabled={marking === n.id}
-                            className="flex-shrink-0 text-xs text-orange-500 hover:underline"
+                            className="flex-shrink-0 text-xs text-vn-accent hover:underline"
                           >
                             {marking === n.id
                               ? <Loader2 className="w-3 h-3 animate-spin" />
@@ -299,7 +299,7 @@ function NotificationsPageInner() {
               </div>
             )}
             {!loadingMore && pagination && !pagination.hasMore && notifications.length > 0 && (
-              <p className="text-center text-xs text-gray-400 py-4">
+              <p className="text-center text-xs text-vn-muted py-4">
                 Fim das notificações ({pagination.total} no total)
               </p>
             )}
@@ -314,7 +314,7 @@ export default function ContaNotificacoesPage() {
   return (
     <Suspense fallback={
       <div className="flex justify-center py-16">
-        <Loader2 className="w-6 h-6 animate-spin text-orange-500" />
+        <Loader2 className="w-6 h-6 animate-spin text-vn-accent" />
       </div>
     }>
       <NotificationsPageInner />
