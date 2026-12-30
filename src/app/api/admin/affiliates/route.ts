@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAdmin } from '@/lib/admin-auth'
+import { requirePermission } from '@/lib/admin-auth'
 import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
@@ -9,7 +9,7 @@ function generateCode(): string {
 }
 
 export async function GET(req: NextRequest) {
-  const { error: authError } = await requireAdmin(req)
+  const { error: authError } = await requirePermission('canViewFinancial', req)
   if (authError) return authError
 
   const { searchParams } = new URL(req.url)
@@ -67,7 +67,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const { error: authError } = await requireAdmin(req)
+  const { error: authError } = await requirePermission('canViewFinancial', req)
   if (authError) return authError
 
   const body = await req.json()

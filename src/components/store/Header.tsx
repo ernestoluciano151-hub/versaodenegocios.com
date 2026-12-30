@@ -8,6 +8,7 @@ import { useMounted } from '@/lib/useMounted'
 import { useCartStore } from '@/store/cart'
 import { useUIStore } from '@/store/ui'
 import { useWishlistStore } from '@/store/wishlist'
+import { IdleLogout } from '@/components/IdleLogout'
 import { Logo } from './Logo'
 import { ThemeToggle } from './ThemeToggle'
 import { SECTION_LINKS, isActive, type NavLink } from './navLinks'
@@ -30,6 +31,7 @@ export const Header = memo(function Header() {
   const [categories, setCategories] = useState<NavCategory[]>([])
   const [shopOpen, setShopOpen] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
+  const [endsAt, setEndsAt] = useState<number>()
 
   useEffect(() => {
     fetch('/api/categories')
@@ -52,10 +54,11 @@ export const Header = memo(function Header() {
     let cancelled = false
     fetch('/api/auth/session')
       .then((r) => (r.ok ? r.json() : null))
-      .then((s: { user?: { type?: string } } | null) => {
+      .then((s: { user?: { type?: string }; endsAt?: number } | null) => {
         if (cancelled) return
         const customer = s?.user?.type === 'customer'
         setSignedIn(customer)
+        setEndsAt(s?.endsAt)
         useWishlistStore.getState().sync(customer)
       })
       .catch(() => {})
@@ -76,6 +79,7 @@ export const Header = memo(function Header() {
 
   return (
     <>
+      {signedIn && <IdleLogout kind="customer" endsAt={endsAt} onEnd={() => setSignedIn(false)} />}
       <div className="bg-vn-ink text-gray-100 text-xs min-h-7 px-4 py-1.5 text-center">
         Entrega em Luanda. Pode pagar quando receber.
       </div>

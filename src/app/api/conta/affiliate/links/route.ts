@@ -30,10 +30,14 @@ export async function POST(req: NextRequest) {
   if (authError) return authError
 
   const body = await req.json()
-  const { name, targetType, targetId, url } = body
+  const { name, targetType, targetId } = body
+  const path = String(body.url ?? '').trim() || '/'
 
-  if (!name || !url) {
-    return NextResponse.json({ error: 'name e url são obrigatórios.' }, { status: 400 })
+  // Só páginas desta loja: aceita o endereço completo ou só a parte depois do domínio
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncomerce.com'
+  const target = URL.canParse(path, baseUrl) ? new URL(path, baseUrl) : null
+  if (!name || !target || target.origin !== new URL(baseUrl).origin) {
+    return NextResponse.json({ error: 'Escreva um nome e o endereço de uma página desta loja.' }, { status: 400 })
   }
 
   const affiliate = await prisma.affiliate.findUnique({
@@ -52,16 +56,15 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vncomerce.com'
-  const trackingUrl = `${baseUrl}${url.startsWith('/') ? url : '/' + url}?ref=${affiliate.code}`
+  target.searchParams.set('ref', affiliate.code)
 
   const link = await prisma.affiliateLink.create({
     data: {
       affiliateId: affiliate.id,
       name,
-      targetType: targetType ?? null,
+      targetType: targetType ?? 'homepage',
       targetId: targetId ?? null,
-      url: trackingUrl,
+      url: target.toString(),
       active: true,
     },
   })

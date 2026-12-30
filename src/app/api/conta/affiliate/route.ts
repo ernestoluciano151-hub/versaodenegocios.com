@@ -36,8 +36,15 @@ export async function GET(req: NextRequest) {
       ? ((affiliate.totalSales / affiliate.totalClicks) * 100).toFixed(1)
       : '0'
 
+  // Comissões de encomendas ainda por entregar: não entram no saldo
+  const awaiting = await prisma.affiliateCommission.aggregate({
+    where: { affiliateId: affiliate.id, status: 'pending' },
+    _sum: { amount: true },
+  })
+
   return NextResponse.json({
     ...affiliate,
+    awaitingAmount: Number(awaiting._sum.amount ?? 0),
     conversionRate,
     clicks: [],
     _count: { commissions: affiliate.commissions.length, clicks: affiliate.totalClicks, referrals: affiliate.totalSales },

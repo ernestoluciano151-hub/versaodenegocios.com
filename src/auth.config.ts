@@ -1,4 +1,5 @@
 import type { NextAuthConfig } from 'next-auth'
+import { MAX_SESSION_MS } from '@/lib/session-limits'
 
 const isProd = process.env.NODE_ENV === 'production'
 
@@ -7,10 +8,8 @@ export const authConfig: NextAuthConfig = {
   trustHost: true,
   session: {
     strategy: 'jwt',
-    // Sessions expire after 24 h for admins (enforced in middleware via token.type).
-    // Customer sessions live for 30 days — the JWT maxAge governs both,
-    // so we set a conservative default and rely on the authorized() callback.
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    // Tempo máximo. O fecho por inactividade está em lib/session-limits.ts
+    maxAge: MAX_SESSION_MS / 1000,
   },
   // ── Cookie hardening ──────────────────────────────────────────────────────
   cookies: {
@@ -42,7 +41,6 @@ export const authConfig: NextAuthConfig = {
         token.type = (user as { type?: string }).type ?? 'admin'
         token.role = (user as { role?: string }).role
         token.permissions = (user as { permissions?: unknown }).permissions ?? {}
-        // Stamp login time — used to enforce shorter admin sessions
         token.loginAt = Date.now()
       }
       // OAuth providers (Google, Microsoft, Apple) are always customers
@@ -58,6 +56,10 @@ export const authConfig: NextAuthConfig = {
         u.type = token.type as string
         u.role = token.role as string
         u.permissions = token.permissions
+      }
+      // Hora a que a sessão acaba de qualquer maneira (para o aviso no navegador)
+      if (typeof token.loginAt === 'number') {
+        (session as { endsAt?: number }).endsAt = token.loginAt + MAX_SESSION_MS
       }
       return session
     },
@@ -77,15 +79,6 @@ export const authConfig: NextAuthConfig = {
         if (!token || type !== 'admin') {
           const loginUrl = new URL('/admin/login', nextUrl)
           loginUrl.searchParams.set('callbackUrl', pathname)
-          return Response.redirect(loginUrl)
-        }
-
-        // Admin sessions expire after 8 hours regardless of JWT maxAge
-        const loginAt = (token as { loginAt?: number }).loginAt
-        const ADMIN_SESSION_MS = 8 * 60 * 60 * 1000
-        if (loginAt && Date.now() - loginAt > ADMIN_SESSION_MS) {
-          const loginUrl = new URL('/admin/login', nextUrl)
-          loginUrl.searchParams.set('expired', '1')
           return Response.redirect(loginUrl)
         }
       }

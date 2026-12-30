@@ -8,10 +8,14 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { sessionEndMessage } from '@/components/IdleLogout'
+import { useMounted } from '@/lib/useMounted'
 import { loginSchema, type LoginFormData } from '@/lib/validations'
 
 export default function AdminLoginPage() {
   const [error, setError] = useState('')
+  const mounted = useMounted()
+  const notice = mounted ? sessionEndMessage(new URLSearchParams(window.location.search).get('motivo')) : ''
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema) })
@@ -61,6 +65,9 @@ export default function AdminLoginPage() {
               />
             </div>
 
+            {notice && !error && (
+              <div role="status" className="bg-orange-500/10 border border-orange-500/30 text-vn-text rounded-2xl p-3 text-sm">{notice}</div>
+            )}
             {error && (
               <div className="bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 rounded-2xl p-3 text-sm">
                 {error}

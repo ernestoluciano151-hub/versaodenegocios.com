@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { auth } from '@/lib/auth'
 import { Sidebar } from '@/components/admin/Sidebar'
 import { MobileSidebar } from '@/components/admin/MobileSidebar'
+import { IdleLogout } from '@/components/IdleLogout'
 import { ToastProvider } from '@/components/ui/toast'
 import type { PermissionMap } from '@/lib/permissions'
 
@@ -12,12 +13,13 @@ export const metadata: Metadata = {
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth()
-  const user = session?.user as { role?: string; permissions?: PermissionMap } | null
+  const user = session?.user as { type?: string; role?: string; permissions?: PermissionMap } | null
   const role = user?.role ?? ''
   const permissions = user?.permissions ?? {}
 
   return (
     <ToastProvider>
+      {user?.type === 'admin' && <IdleLogout kind="admin" endsAt={(session as { endsAt?: number }).endsAt} />}
       <div className="flex h-dvh bg-vn-bg text-vn-text overflow-hidden">
         <Sidebar role={role} permissions={permissions} />
         <MobileSidebar role={role} permissions={permissions} />

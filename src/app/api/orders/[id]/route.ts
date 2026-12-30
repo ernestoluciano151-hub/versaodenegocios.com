@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { sendOrderShippedEmail } from '@/lib/email'
 import { logError } from '@/lib/logger'
 import { revokePointsForOrder } from '@/lib/loyalty'
-import { cancelCommissionForOrder } from '@/lib/affiliate'
+import { syncCommissionWithOrder } from '@/lib/affiliate'
 
 export const dynamic = 'force-dynamic'
 
@@ -134,7 +134,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   // não pode bloquear o cancelamento em si)
   if (statusChanged && status === 'cancelled') {
     try { await revokePointsForOrder(id) } catch (err) { logError(err, 'orders:revoke-points') }
-    try { await cancelCommissionForOrder(id) } catch (err) { logError(err, 'orders:cancel-commission') }
+  }
+  // A comissão do afiliado acompanha o estado: conta quando é entregue
+  if (statusChanged) {
+    try { await syncCommissionWithOrder(id) } catch (err) { logError(err, 'orders:sync-commission') }
   }
 
   // Audit log — record every status change

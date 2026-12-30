@@ -52,6 +52,9 @@ export function getCustomerRoute(type: string, data?: NotificationData | null): 
     case 'order_delivered':
     case 'order':
       return data?.orderId ? `/conta/pedidos/${data.orderId}` : '/conta/pedidos'
+    case 'affiliate':
+    case 'affiliate_payout':
+      return '/conta/afiliado'
     case 'payment':
       return '/conta/pagamentos'
     case 'promotion':

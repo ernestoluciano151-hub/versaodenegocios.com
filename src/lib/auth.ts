@@ -8,6 +8,7 @@ import { verifyPassword, hashPassword } from '@/lib/password'
 import { loadRolePermissions } from '@/lib/permissions.server'
 import { getClientIp } from '@/lib/client-ip'
 import { isSessionCurrent, passwordStamp } from '@/lib/session-guard'
+import { isSessionExpired } from '@/lib/session-limits'
 import { normalizeEmail } from '@/lib/registration'
 import { logError } from '@/lib/logger'
 
@@ -38,6 +39,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.role = (user as { role?: string }).role
         token.permissions = (user as { permissions?: unknown }).permissions ?? {}
         token.loginAt = Date.now()
+        token.seenAt = token.loginAt
         token.pwd = (user as { pwd?: string }).pwd
       }
       // OAuth providers — always customer, and ensure we store the DB customer ID
@@ -52,14 +54,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           }
         }
       }
-      // Sessão já aberta: deixa de valer se a palavra-passe mudou ou a conta foi desactivada
+      // Sessão já aberta: deixa de valer se passou do tempo, se a palavra-passe mudou
+      // ou se a conta foi desactivada
       if (!user) {
         try {
           if (!(await isSessionCurrent(token))) return null
         } catch (err) {
           // Uma falha momentânea da base de dados não deve pôr toda a gente fora
           logError(err, 'auth:session-check')
+          if (isSessionExpired(token)) return null
         }
+        // Só as páginas e /api/auth/session passam por aqui e renovam o cookie. As
+        // consultas automáticas (notificações) não contam como estar a usar a loja.
+        token.seenAt = Date.now()
       }
       return token
     },

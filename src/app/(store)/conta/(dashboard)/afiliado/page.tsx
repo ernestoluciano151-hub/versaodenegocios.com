@@ -6,6 +6,7 @@ import {
   CheckCircle, Clock, QrCode, Plus, X, Loader2, AlertCircle,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { isValidIban, PAYOUT_METHODS, payoutMethodLabel, type PayoutDetails } from '@/lib/affiliate/payout'
 import { formatCurrency } from '@/lib/utils'
 
 // ---- Types ----
@@ -25,6 +26,7 @@ interface PayoutRequest {
   id: string
   amount: number
   method?: string
+  notes?: string | null
   status: PayoutStatus
   createdAt: string
 }
@@ -53,6 +55,9 @@ interface Affiliate {
   totalPaid: number
   balance: number
   pendingBalance: number
+  /** Comissões de encomendas ainda por entregar */
+  awaitingAmount: number
+  paymentDetails?: PayoutDetails | null
   commissions: Commission[]
   payoutRequests: PayoutRequest[]
   links: AffiliateLink[]
@@ -69,16 +74,16 @@ const AFFILIATE_STATUS_LABELS: Record<string, string> = {
 
 const COMMISSION_STATUS_COLORS: Record<CommissionStatus, string> = {
   pending:   'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300',
-  approved:  'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+  approved:  'bg-green-500/15 text-green-700 dark:text-green-300',
   paid:      'bg-green-500/15 text-green-700 dark:text-green-300',
   cancelled: 'bg-red-500/15 text-red-700 dark:text-red-300',
 }
 
 const COMMISSION_STATUS_LABELS: Record<CommissionStatus, string> = {
-  pending:   'Pendente',
-  approved:  'Aprovado',
-  paid:      'Pago',
-  cancelled: 'Cancelado',
+  pending:   'À espera da entrega',
+  approved:  'Confirmada',
+  paid:      'Paga',
+  cancelled: 'Anulada',
 }
 
 const PAYOUT_STATUS_COLORS: Record<PayoutStatus, string> = {
@@ -89,10 +94,10 @@ const PAYOUT_STATUS_COLORS: Record<PayoutStatus, string> = {
 }
 
 const PAYOUT_STATUS_LABELS: Record<PayoutStatus, string> = {
-  pending:  'Pendente',
-  approved: 'Aprovado',
+  pending:  'A tratar',
+  approved: 'A tratar',
   paid:     'Pago',
-  rejected: 'Rejeitado',
+  rejected: 'Recusado',
 }
 
 type Tab = 'dashboard' | 'links' | 'comissoes' | 'pagamentos'
@@ -107,12 +112,15 @@ export default function AfiliadoPage() {
   const [showPayoutModal, setShowPayoutModal] = useState(false)
   const [payoutAmount, setPayoutAmount] = useState('')
   const [payoutMethod, setPayoutMethod] = useState('')
+  const [payoutIban, setPayoutIban] = useState('')
+  const [payoutHolder, setPayoutHolder] = useState('')
   const [payoutError, setPayoutError] = useState('')
   const [submittingPayout, setSubmittingPayout] = useState(false)
   const [showLinkForm, setShowLinkForm] = useState(false)
   const [newLinkName, setNewLinkName] = useState('')
   const [newLinkTarget, setNewLinkTarget] = useState<'homepage' | 'product' | 'category'>('homepage')
   const [newLinkUrl, setNewLinkUrl] = useState('')
+  const [linkError, setLinkError] = useState('')
   const [creatingLink, setCreatingLink] = useState(false)
 
   const load = useCallback(async () => {
@@ -146,15 +154,26 @@ export default function AfiliadoPage() {
     setTimeout(() => setCopied(false), 2000)
   }
 
+  function openPayout() {
+    setPayoutError('')
+    setPayoutIban(affiliate?.paymentDetails?.iban ?? '')
+    setPayoutHolder(affiliate?.paymentDetails?.holder ?? '')
+    setShowPayoutModal(true)
+  }
+
   async function requestPayout() {
     if (!payoutAmount || Number(payoutAmount) <= 0) return
+    if (payoutMethod === 'bank_transfer' && !isValidIban(payoutIban)) {
+      setPayoutError('O IBAN não está certo. Tem de começar por AO06 e ter 25 caracteres.')
+      return
+    }
     setSubmittingPayout(true)
     setPayoutError('')
     try {
       const res = await fetch('/api/conta/affiliate/payout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: Number(payoutAmount), method: payoutMethod }),
+        body: JSON.stringify({ amount: Number(payoutAmount), method: payoutMethod, details: { iban: payoutIban, holder: payoutHolder } }),
       })
       if (res.ok) {
         await load()
@@ -173,6 +192,7 @@ export default function AfiliadoPage() {
   async function createLink() {
     if (!newLinkName.trim()) return
     setCreatingLink(true)
+    setLinkError('')
     try {
       const res = await fetch('/api/conta/affiliate/links', {
         method: 'POST',
@@ -184,6 +204,9 @@ export default function AfiliadoPage() {
         setShowLinkForm(false)
         setNewLinkName('')
         setNewLinkUrl('')
+      } else {
+        const data = await res.json().catch(() => null)
+        setLinkError(data?.error ?? 'Não conseguimos criar o link. Tente de novo.')
       }
     } finally {
       setCreatingLink(false)
@@ -227,7 +250,8 @@ export default function AfiliadoPage() {
     )
   }
 
-  const pendingEarnings = Number(affiliate.totalEarned) - Number(affiliate.totalPaid)
+  const balance = Number(affiliate.balance)
+  const canAskPayout = affiliate.status === 'active' && balance > 0
   const conversionRate = affiliate.totalClicks > 0
     ? ((affiliate.totalSales / affiliate.totalClicks) * 100).toFixed(1)
     : '0.0'
@@ -257,7 +281,7 @@ export default function AfiliadoPage() {
       {affiliate.status === 'pending' && (
         <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 text-sm text-yellow-700 dark:text-yellow-300 flex items-center gap-2">
           <Clock className="w-4 h-4 flex-shrink-0" />
-          A sua candidatura está a ser analisada. Receberá uma notificação quando for aprovada.
+          A sua candidatura está a ser analisada. Avisamos nas suas notificações quando for aprovada.
         </div>
       )}
 
@@ -306,31 +330,33 @@ export default function AfiliadoPage() {
                 <h3 className="font-semibold text-vn-text text-sm">Saldo disponível</h3>
                 <Button
                   size="sm"
-                  onClick={() => setShowPayoutModal(true)}
+                  onClick={openPayout}
+                  disabled={!canAskPayout}
                   className="bg-orange-500 hover:bg-orange-400 text-vn-ink text-xs"
                 >
                   Pedir pagamento
                 </Button>
               </div>
               <p className="text-2xl font-bold text-vn-accent mb-3">
-                {formatCurrency(Number(affiliate.balance ?? pendingEarnings))}
+                {formatCurrency(balance)}
               </p>
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs text-vn-muted">
-                  <span>Disponível</span>
-                  <span>{formatCurrency(Number(affiliate.totalPaid))} pago</span>
-                </div>
-                <div className="w-full h-2 bg-vn-hover rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-orange-500 rounded-full transition-all"
-                    style={{
-                      width: Number(affiliate.totalEarned) > 0
-                        ? `${(Number(affiliate.totalPaid) / Number(affiliate.totalEarned)) * 100}%`
-                        : '0%'
-                    }}
-                  />
-                </div>
-              </div>
+              <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
+                {[
+                  { label: 'À espera da entrega', value: affiliate.awaitingAmount },
+                  { label: 'Pagamentos a tratar', value: affiliate.pendingBalance },
+                  { label: 'Já recebido', value: affiliate.totalPaid },
+                ].map(row => (
+                  <div key={row.label} className="flex sm:block justify-between bg-vn-hover rounded-2xl px-4 py-2.5">
+                    <dt className="text-vn-muted">{row.label}</dt>
+                    <dd className="font-semibold text-vn-text">{formatCurrency(Number(row.value))}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-sm text-vn-muted mt-3">
+                {balance < 0
+                  ? 'Uma encomenda já paga foi cancelada ou devolvida. O valor é descontado nas próximas comissões.'
+                  : 'A comissão entra no saldo quando a encomenda é entregue ao cliente.'}
+              </p>
             </div>
           )}
 
@@ -433,6 +459,7 @@ export default function AfiliadoPage() {
                     />
                   </div>
                 </div>
+                {linkError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{linkError}</p>}
                 <div className="flex items-center justify-end gap-2">
                   <Button size="sm" variant="ghost" onClick={() => setShowLinkForm(false)}>Cancelar</Button>
                   <Button
@@ -521,7 +548,8 @@ export default function AfiliadoPage() {
           <div className="flex justify-end">
             <Button
               size="sm"
-              onClick={() => setShowPayoutModal(true)}
+              onClick={openPayout}
+              disabled={!canAskPayout}
               className="bg-orange-500 hover:bg-orange-400 text-vn-ink"
             >
               <Plus className="w-4 h-4 mr-1" /> Pedir pagamento
@@ -557,11 +585,12 @@ export default function AfiliadoPage() {
                       <td className="py-3 px-4 font-bold text-vn-text">
                         {formatCurrency(Number(p.amount))}
                       </td>
-                      <td className="py-3 px-4 text-vn-muted text-xs">{p.method ?? 'Por definir'}</td>
+                      <td className="py-3 px-4 text-vn-muted text-xs">{payoutMethodLabel(p.method)}</td>
                       <td className="py-3 px-4">
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${PAYOUT_STATUS_COLORS[p.status]}`}>
                           {PAYOUT_STATUS_LABELS[p.status]}
                         </span>
+                        {p.status === 'rejected' && p.notes && <p className="text-xs text-vn-muted mt-1">{p.notes}</p>}
                       </td>
                     </tr>
                   ))}
@@ -589,7 +618,7 @@ export default function AfiliadoPage() {
 
             <div className="bg-orange-500/10 rounded-xl p-3 mb-4 flex items-center gap-2 text-sm text-vn-accent">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
-              Saldo disponível: <strong>{formatCurrency(Number(affiliate.balance ?? pendingEarnings))}</strong>
+              Saldo disponível: <strong>{formatCurrency(balance)}</strong>
             </div>
 
             <div className="space-y-3">
@@ -611,11 +640,33 @@ export default function AfiliadoPage() {
                   className="w-full text-sm border border-vn-border rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-500"
                 >
                   <option value="">Escolha</option>
-                  <option value="multicaixa">Multicaixa Express</option>
-                  <option value="bank_transfer">Transferência bancária</option>
-                  <option value="cash">Numerário</option>
+                  {Object.entries(PAYOUT_METHODS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </div>
+              {payoutMethod === 'bank_transfer' && (
+                <>
+                  <div>
+                    <label htmlFor="payout-iban" className="text-sm text-vn-text font-medium mb-1 block">IBAN</label>
+                    <input
+                      id="payout-iban"
+                      value={payoutIban}
+                      onChange={e => setPayoutIban(e.target.value)}
+                      placeholder="AO06 0000 0000 0000 0000 0000 0"
+                      autoComplete="off"
+                      className="w-full text-sm border border-vn-border rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="payout-holder" className="text-sm text-vn-text font-medium mb-1 block">Nome do titular</label>
+                    <input
+                      id="payout-holder"
+                      value={payoutHolder}
+                      onChange={e => setPayoutHolder(e.target.value)}
+                      className="w-full text-sm border border-vn-border rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    />
+                  </div>
+                </>
+              )}
             </div>
 
             {payoutError && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">{payoutError}</p>}
@@ -627,7 +678,7 @@ export default function AfiliadoPage() {
               <Button
                 className="flex-1 bg-orange-500 hover:bg-orange-400 text-vn-ink"
                 onClick={requestPayout}
-                disabled={submittingPayout || !payoutMethod || !payoutAmount || Number(payoutAmount) <= 0}
+                disabled={submittingPayout || !payoutMethod || !payoutAmount || Number(payoutAmount) <= 0 || (payoutMethod === 'bank_transfer' && (!payoutIban || !payoutHolder.trim()))}
               >
                 {submittingPayout ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
                 Pedir

@@ -1,5 +1,6 @@
 import { createHmac } from 'crypto'
 import { prisma } from '@/lib/prisma'
+import { isSessionExpired } from '@/lib/session-limits'
 
 /**
  * Marca da palavra-passe com que a sessão foi aberta. Vai dentro do cookie de
@@ -16,12 +17,15 @@ interface TokenLike {
   sub?: unknown
   type?: unknown
   pwd?: unknown
+  loginAt?: unknown
+  seenAt?: unknown
+  iat?: unknown
 }
 
-/** A conta ainda existe, está activa e tem a mesma palavra-passe de quando a sessão foi aberta? */
+/** A sessão ainda está dentro do tempo, a conta existe, está activa e tem a mesma palavra-passe de quando a sessão foi aberta? */
 export async function isSessionCurrent(token: TokenLike): Promise<boolean> {
   const id = (token.id ?? token.sub) as string | undefined
-  if (!id || typeof token.pwd !== 'string') return false
+  if (!id || typeof token.pwd !== 'string' || isSessionExpired(token)) return false
 
   const select = { password: true, active: true } as const
   const account = token.type === 'admin'

@@ -3,6 +3,7 @@ import { useState, Suspense } from 'react'
 import { signIn } from 'next-auth/react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { sessionEndMessage } from '@/components/IdleLogout'
 import { safePath } from '@/lib/safePath'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,6 +15,7 @@ import { SocialLoginButtons } from '@/components/store/SocialLoginButtons'
 function LoginForm() {
   const searchParams = useSearchParams()
   const callbackUrl = safePath(searchParams.get('callbackUrl'))
+  const notice = sessionEndMessage(searchParams.get('motivo'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -38,6 +40,7 @@ function LoginForm() {
   return (
     <>
       <form onSubmit={handleSubmit} className="space-y-4">
+        {notice && !error && <div role="status" className="bg-orange-500/10 border border-orange-500/30 text-vn-text text-sm px-4 py-3 rounded-2xl">{notice}</div>}
         {error && <div role="alert" className="bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-sm px-4 py-3 rounded-2xl">{error}</div>}
         <div>
           <Label htmlFor="email">Email</Label>
