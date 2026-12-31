@@ -1,6 +1,5 @@
 'use client'
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { XCircle, Loader2 } from 'lucide-react'
 
 const CANCEL_WINDOW_MS = 60 * 60 * 1000 // 1 hour
@@ -8,7 +7,6 @@ const CANCEL_WINDOW_MS = 60 * 60 * 1000 // 1 hour
 export function CancelOrderButton({ orderId, createdAt }: { orderId: string; createdAt: string }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const router = useRouter()
 
   const elapsed = Date.now() - new Date(createdAt).getTime()
   const minutesLeft = Math.max(0, Math.floor((CANCEL_WINDOW_MS - elapsed) / 60_000))
@@ -24,7 +22,7 @@ export function CancelOrderButton({ orderId, createdAt }: { orderId: string; cre
       setLoading(false)
       return
     }
-    router.refresh()
+    window.location.reload()
   }
 
   if (elapsed > CANCEL_WINDOW_MS) return null

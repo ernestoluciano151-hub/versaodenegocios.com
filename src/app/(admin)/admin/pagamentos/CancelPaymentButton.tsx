@@ -1,12 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { XCircle } from 'lucide-react'
 
 export function CancelPaymentButton({ paymentId }: { paymentId: string }) {
-  const router = useRouter()
   const [loading, setLoading] = useState(false)
 
   async function cancel() {
@@ -19,7 +17,7 @@ export function CancelPaymentButton({ paymentId }: { paymentId: string }) {
         alert(body?.error ?? 'Não foi possível cancelar o pagamento.')
         return
       }
-      router.refresh()
+      window.location.reload()
     } finally {
       setLoading(false)
     }

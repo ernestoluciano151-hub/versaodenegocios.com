@@ -71,7 +71,7 @@ export function ProductEditForm({ product, categories }: Props) {
         body: JSON.stringify({ ...form, salePrice: form.salePrice ?? null, purchasePrice: form.purchasePrice ?? null, technicalSpecs: parseSpecs(specsText) }),
       })
       if (!res.ok) throw new Error('Erro ao guardar')
-      router.refresh()
+      window.location.reload()
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erro desconhecido')
     } finally {

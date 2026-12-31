@@ -220,7 +220,7 @@ export function ProductsCatalog({ products: initialProducts, total, pages, page,
       body: JSON.stringify({ ids, action, value }),
     })
     setSelected(new Set())
-    startTransition(() => router.refresh())
+    window.location.reload()
   }, [router])
 
   const bulkAction = (a: string, v?: string) => doAction(a, [...selected], v)

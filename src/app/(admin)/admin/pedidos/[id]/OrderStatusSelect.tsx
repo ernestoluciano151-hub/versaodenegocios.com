@@ -1,6 +1,5 @@
 'use client'
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { ORDER_STATUS_LABELS, type OrderStatus } from '@/types'
 import { Loader2, AlertTriangle } from 'lucide-react'
 
@@ -17,7 +16,6 @@ export function OrderStatusSelect({
   currentStatus: OrderStatus
   currentTrackingNumber?: string | null
 }) {
-  const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState<OrderStatus>(currentStatus)
   const [tracking, setTracking] = useState(currentTrackingNumber ?? '')
@@ -25,7 +23,7 @@ export function OrderStatusSelect({
   const [error, setError] = useState<string | null>(null)
 
   // Ressincronizar com o estado real vindo do servidor sempre que a prop
-  // muda (ex.: depois de um router.refresh() bem sucedido, ou se outra
+  // muda (ex.: se outra
   // pessoa/aba alterou o pedido entretanto). Ajuste feito durante o render
   // — não num efeito — seguindo o padrão recomendado pelo React para
   // "resetar estado quando uma prop muda", sem risco de cascata de renders.
@@ -63,7 +61,7 @@ export function OrderStatusSelect({
         setStatus(currentStatus) // reverter para o estado real — não deixar o UI mentir
         return
       }
-      router.refresh()
+      window.location.reload()
     } catch {
       setError('Falha de rede ao guardar o estado. Verifique a ligação e tente novamente.')
       setStatus(currentStatus)

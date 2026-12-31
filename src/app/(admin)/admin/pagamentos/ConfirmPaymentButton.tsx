@@ -1,12 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { CheckCircle } from 'lucide-react'
 
 export function ConfirmPaymentButton({ paymentId }: { paymentId: string }) {
-  const router = useRouter()
   const [loading, setLoading] = useState(false)
 
   async function confirm() {
@@ -19,7 +17,7 @@ export function ConfirmPaymentButton({ paymentId }: { paymentId: string }) {
         alert(body?.error ?? 'Não foi possível confirmar o pagamento. Tente novamente.')
         return
       }
-      router.refresh()
+      window.location.reload()
     } catch {
       alert('Falha de rede ao confirmar o pagamento. Verifique a ligação e tente novamente.')
     } finally {
