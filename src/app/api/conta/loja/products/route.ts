@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const { error, store } = await requireStore(req)
   if (error) return error
   const products = await prisma.product.findMany({
-    where: { storeId: store.id, deletedAt: null },
+    where: { storeId: store.id, kind: 'physical', deletedAt: null },
     select: {
       id: true, slug: true, name: true, brand: true, description: true, categoryId: true, condition: true, warranty: true, images: true,
       price: true, salePrice: true, purchasePrice: true, stock: true, reviewStatus: true, reviewReason: true, paused: true,
@@ -39,9 +39,10 @@ export async function POST(req: NextRequest) {
   const product = readProduct(await req.json().catch(() => null))
   const problem = productError(product, process.env.CLOUDINARY_CLOUD_NAME)
   if (problem) return NextResponse.json({ error: problem }, { status: 400 })
+  if (!store.address) return NextResponse.json({ error: 'Escreva primeiro a morada de recolha, em Dados. É onde vamos buscar os produtos.' }, { status: 409 })
   const [category, count] = await Promise.all([
     prisma.category.findFirst({ where: { id: product.categoryId, active: true, deletedAt: null }, select: { id: true } }),
-    prisma.product.count({ where: { storeId: store.id, deletedAt: null } }),
+    prisma.product.count({ where: { storeId: store.id, kind: 'physical', deletedAt: null } }),
   ])
   if (!category) return NextResponse.json({ error: 'Escolha a categoria.' }, { status: 400 })
   if (count >= MAX_PRODUCTS) return NextResponse.json({ error: `Pode ter até ${MAX_PRODUCTS} produtos. Fale connosco se precisar de mais.` }, { status: 409 })

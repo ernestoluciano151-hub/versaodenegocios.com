@@ -3,11 +3,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
-import { ChevronRight, CreditCard, Package, Store, Truck } from 'lucide-react'
+import { ChevronRight, CirclePlay, CreditCard, Package, Store, Truck } from 'lucide-react'
+import { CourseGrid } from '@/components/courses/CourseCard'
 import { Pagination } from '@/components/store/Pagination'
 import { ProductGrid } from '@/components/store/ProductGrid'
 import { StoreSearch } from '@/components/store/StoreSearch'
 import { ON_SALE } from '@/lib/affiliate/stores'
+import { findDigital } from '@/lib/courses/catalog'
+import { count } from '@/lib/courses/rules'
 import { prisma } from '@/lib/prisma'
 import { PARTNER_STORE } from '@/lib/stores'
 
@@ -41,16 +44,17 @@ export default async function LojaPage({ params, searchParams }: Props) {
   const category = text(sp.categoria)
   const page = Math.min(1000, Math.max(1, Math.floor(Number(sp.pagina)) || 1))
 
-  const onSale = { storeId: store.id, ...ON_SALE }
+  const onSale = { storeId: store.id, kind: 'physical' as const, ...ON_SALE }
   const where = {
     ...onSale,
     ...(category ? { category: { slug: category } } : {}),
     ...(query ? { OR: [{ name: { contains: query, mode: 'insensitive' as const } }, { brand: { contains: query, mode: 'insensitive' as const } }] } : {}),
   }
-  const [categories, found, products] = await Promise.all([
+  const [categories, found, products, digital] = await Promise.all([
     prisma.category.findMany({ where: { products: { some: onSale } }, select: { slug: true, name: true }, orderBy: { name: 'asc' } }),
     prisma.product.count({ where }),
     prisma.product.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (page - 1) * PER_PAGE, take: PER_PAGE }),
+    findDigital({ storeId: store.id }),
   ])
 
   const href = (changes: Record<string, string>) => {
@@ -58,10 +62,11 @@ export default async function LojaPage({ params, searchParams }: Props) {
     return `/lojas/${store.slug}${q.size > 0 ? `?${q}` : ''}`
   }
   const total = store._count.products
+  const goods = total - digital.length
   const facts = [
-    { icon: Package, title: total === 1 ? '1 produto' : `${total} produtos`, text: 'à venda nesta loja' },
-    { icon: Truck, title: 'Entrega connosco', text: 'feita pela VN Commerce' },
-    { icon: CreditCard, title: 'Pagamento', text: 'na entrega ou por transferência' },
+    goods > 0 || digital.length === 0 ? { icon: Package, title: goods === 1 ? '1 produto' : `${goods} produtos`, text: 'à venda nesta loja' } : { icon: Package, title: count(digital.length, 'curso ou infoproduto', 'cursos e infoprodutos'), text: 'à venda nesta loja' },
+    goods > 0 || digital.length === 0 ? { icon: Truck, title: 'Entrega connosco', text: 'feita pela VN Commerce' } : { icon: CirclePlay, title: 'Na área de membros', text: 'abre quando o pagamento é confirmado' },
+    { icon: CreditCard, title: 'Pagamento', text: digital.length === 0 ? 'na entrega ou por transferência' : goods > 0 ? 'produtos na entrega ou por transferência, cursos por transferência' : 'por transferência' },
   ]
 
   return (
@@ -92,7 +97,7 @@ export default async function LojaPage({ params, searchParams }: Props) {
         </ul>
       </header>
 
-      {total > 0 && (
+      {goods > 0 && (
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <StoreSearch label="Procurar nesta loja" defaultValue={query} hidden={{ categoria: category }} />
           {categories.length > 1 && (
@@ -112,13 +117,16 @@ export default async function LojaPage({ params, searchParams }: Props) {
 
       {products.length > 0
         ? <ProductGrid products={products} />
-        : (
+        : (goods > 0 || digital.length === 0) && (
           <div className="vn-card px-6 py-14 text-center text-vn-muted">
             {total === 0
               ? <p>Ainda não foi publicado nenhum conteúdo ou produto. Volte mais tarde.</p>
               : <><p className="mb-5">Não encontrámos nenhum produto assim nesta loja.</p><Link href={`/lojas/${store.slug}`} className="vn-btn-soft">Ver todos</Link></>}
           </div>
         )}
+      {digital.length > 0 && page === 1 && !query && !category && (
+        <section className={goods > 0 ? 'mt-12' : ''}><h2 className="vn-title mb-5">Cursos e infoprodutos</h2><CourseGrid items={digital} /></section>
+      )}
       <Pagination page={page} totalPages={Math.ceil(found / PER_PAGE)} href={(n) => href({ pagina: n > 1 ? String(n) : '' })} />
     </div>
   )

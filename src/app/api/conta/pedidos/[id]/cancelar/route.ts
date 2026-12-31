@@ -43,6 +43,11 @@ export async function POST(req: NextRequest,
     return NextResponse.json({ error: 'O prazo de cancelamento (1 hora) já expirou.' }, { status: 400 })
   }
 
+  // Com o curso já aberto não se desfaz sozinho: é preciso falar connosco
+  if (await prisma.courseAccess.count({ where: { orderId: id, revokedAt: null } }) > 0) {
+    return NextResponse.json({ error: 'Já tem acesso a um curso ou infoproduto desta encomenda. Fale connosco para a anular.' }, { status: 409 })
+  }
+
   // Cancel order and restore stock in a transaction
   await prisma.$transaction(async (tx) => {
     await tx.order.update({
@@ -52,7 +57,7 @@ export async function POST(req: NextRequest,
 
     // Repor stock APENAS se foi deduzido (cash on delivery não deduz no checkout)
     if (order.stockDeducted) {
-      const items = await tx.orderItem.findMany({ where: { orderId: id }, select: { productId: true, quantity: true } })
+      const items = await tx.orderItem.findMany({ where: { orderId: id, product: { kind: 'physical' } }, select: { productId: true, quantity: true } })
       for (const item of items) {
         await tx.product.update({
           where: { id: item.productId },

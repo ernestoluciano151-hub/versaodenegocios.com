@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
+import { DIGITAL_CATEGORY } from '@/lib/courses/rules'
 import { prisma } from '@/lib/prisma'
 import { slugify } from '@/lib/utils'
 
@@ -21,7 +22,8 @@ export async function GET(req: NextRequest) {
     const skip      = (page - 1) * limit
 
     // Build where clause
-    const where: Record<string, unknown> = {}
+    // A categoria dos cursos e infoprodutos é interna: não se edita aqui
+    const where: Record<string, unknown> = { id: { not: DIGITAL_CATEGORY } }
 
     if (search) {
       where.OR = [
@@ -59,6 +61,7 @@ export async function GET(req: NextRequest) {
       }),
       prisma.category.count({ where }),
       prisma.category.findMany({
+        where: { id: { not: DIGITAL_CATEGORY } },
         select: {
           active: true,
           isVisible: true,

@@ -1,10 +1,16 @@
 import type { Metadata } from 'next'
-import { GraduationCap } from 'lucide-react'
-import { EmptySection } from '@/components/store/EmptySection'
+import { CatalogPage } from '@/components/courses/CatalogPage'
+import { ON_SALE } from '@/lib/affiliate/stores'
+import { prisma } from '@/lib/prisma'
 
-// Fora do Google enquanto não houver nada publicado.
-export const metadata: Metadata = { title: 'Cursos', robots: { index: false, follow: true } }
+export const dynamic = 'force-dynamic'
 
-export default function Page() {
-  return <EmptySection title="Cursos" icon={GraduationCap} />
+export async function generateMetadata(): Promise<Metadata> {
+  // Fora do Google enquanto não houver nada publicado
+  const open = await prisma.product.count({ where: { ...ON_SALE, kind: 'course' } })
+  return { title: 'Cursos', description: 'Cursos online na VN Commerce. Aprenda ao seu ritmo.', robots: open > 0 ? undefined : { index: false, follow: true } }
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  return <CatalogPage kind="course" searchParams={await searchParams} />
 }

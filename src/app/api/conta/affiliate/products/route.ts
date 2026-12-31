@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { effectiveRate } from '@/lib/affiliate/commission'
 import { feeOf, isBlocked, ON_SALE, pricesOf, productsOfStore, rulesOf } from '@/lib/affiliate/stores'
 import { notOwnedBy } from '@/lib/stores'
+import { productHref } from '@/lib/courses/rules'
 import { requireCustomer } from '@/lib/customer-auth'
 import { prisma } from '@/lib/prisma'
 
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
   const lists = await Promise.all(affiliate.stores.map(async ({ store }) => {
     const products = await prisma.product.findMany({
       where: { AND: [ON_SALE, productsOfStore(store.id), { commissionRate: { gt: 0 } }] },
-      select: { id: true, name: true, slug: true, images: true, stock: true, price: true, salePrice: true, purchasePrice: true, commissionRate: true },
+      select: { id: true, name: true, slug: true, kind: true, images: true, stock: true, price: true, salePrice: true, purchasePrice: true, commissionRate: true },
       orderBy: { name: 'asc' },
       take: 200,
     })
@@ -34,7 +35,7 @@ export async function GET(req: NextRequest) {
       return [{
         id: p.id, name: p.name, image: p.images[0] ?? null, store: store.name, inStock: p.stock > 0,
         price, rate, amount: Math.round(price * rate) / 100,
-        url: `${baseUrl}/produtos/${p.slug}?ref=${affiliate.code}`,
+        url: `${baseUrl}${productHref(p.kind, p.slug)}?ref=${affiliate.code}`,
       }]
     })
   }))

@@ -15,31 +15,36 @@ interface Sale {
   fee: number | string
   affiliateAmount: number | string
   net: number | string
-  items: { name: string; quantity: number }[]
+  items: { name: string; quantity: number; digital?: boolean }[]
   status: 'pending' | 'approved' | 'paid' | 'cancelled'
   preparedAt: string | null
   createdAt: string
   order: { status: string }
 }
 
-const canPrepare = (s: Sale) => s.status === 'pending' && !s.preparedAt && ['confirmed', 'processing'].includes(s.order.status)
+const onlyDigital = (s: Sale) => s.items.every((i) => i.digital)
+const canPrepare = (s: Sale) => !onlyDigital(s) && s.status === 'pending' && !s.preparedAt && ['confirmed', 'processing'].includes(s.order.status)
 
 function stage(s: Sale): string {
   if (s.status === 'cancelled') return 'Anulada'
+  if (onlyDigital(s)) {
+    if (s.status !== 'pending') return 'Paga. O valor já entrou no saldo.'
+    return s.order.status === 'awaiting_confirmation' ? 'À espera do pagamento do cliente' : 'O valor entra no saldo quando a encomenda ficar entregue.'
+  }
   if (s.status !== 'pending') return 'Entregue. O valor já entrou no saldo.'
   if (s.order.status === 'shipped') return 'A caminho do cliente'
   if (s.preparedAt) return 'Pronta. Vamos buscar.'
   return canPrepare(s) ? 'Já pode preparar' : 'Ainda por confirmar. Guarde os produtos, mas espere.'
 }
 
-export function SalesPanel({ onChanged }: { onChanged: () => Promise<void> }) {
+export function SalesPanel({ digital, onChanged }: { digital: boolean; onChanged: () => Promise<void> }) {
   const { data, state, saving, send, reload } = useList<Sale[]>('/api/conta/loja/sales')
   const sales = data ?? []
   return (
     <section className="vn-card overflow-hidden" aria-labelledby="sales-title">
       <div className="p-4 sm:p-5 border-b border-vn-border">
         <h2 id="sales-title" className="font-semibold text-vn-text">Encomendas</h2>
-        <p className="text-sm text-vn-muted mt-0.5">Avise quando os produtos estiverem prontos e nós vamos buscá-los.</p>
+        <p className="text-sm text-vn-muted mt-0.5">{digital ? 'O valor entra no saldo quando o pagamento do cliente é confirmado.' : 'Avise quando os produtos estiverem prontos e nós vamos buscá-los.'}</p>
       </div>
       <PanelState state={state} onRetry={reload} />
       {state === 'ready' && sales.length === 0 && (
@@ -54,7 +59,7 @@ export function SalesPanel({ onChanged }: { onChanged: () => Promise<void> }) {
             <li key={s.id} className={`p-4 sm:p-5 flex flex-wrap items-start justify-between gap-4 ${s.status === 'cancelled' ? 'opacity-70' : ''}`}>
               <div className="min-w-0">
                 <p className="text-sm text-vn-muted">#{s.orderId.slice(-8).toUpperCase()}, {formatDate(s.createdAt)}</p>
-                <ul className="font-medium text-vn-text">{s.items.map((i, n) => <li key={n}>{i.quantity} x {i.name}</li>)}</ul>
+                <ul className="font-medium text-vn-text">{s.items.map((i, n) => <li key={n}>{i.digital ? i.name : `${i.quantity} x ${i.name}`}</li>)}</ul>
                 <p className={`text-sm mt-1 ${canPrepare(s) ? 'font-semibold text-vn-accent' : 'text-vn-muted'}`}>{stage(s)}</p>
               </div>
               <div className="ml-auto text-right text-sm text-vn-muted">

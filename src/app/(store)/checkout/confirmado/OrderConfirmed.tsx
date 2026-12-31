@@ -58,7 +58,8 @@ export function OrderConfirmed({ accounts, whatsappUrl }: { accounts: BankAccoun
         <h2 className="text-lg font-bold text-vn-text mb-3">O que acontece a seguir</h2>
         <ol className="list-decimal pl-5 space-y-2 text-vn-text marker:text-vn-accent marker:font-bold">
           {isTransfer ? <li>Confirmamos o pagamento assim que recebermos o comprovativo.</li> : <li>Entramos em contacto consigo para confirmar a encomenda.</li>}
-          <li>Combinamos o dia e a hora da entrega em Luanda.</li>
+          {order?.digital && <li>Com o pagamento confirmado, abrimos o acesso na sua <Link href="/membros" className="font-semibold text-vn-accent hover:underline">área de membros</Link> e avisamos por email.</li>}
+          {order?.digital !== 'all' && <li>Combinamos o dia e a hora da entrega em Luanda.</li>}
           {order?.paymentMethod === 'cash_on_delivery' && <li>Paga em dinheiro quando receber.</li>}
         </ol>
         {order && !signedIn && (

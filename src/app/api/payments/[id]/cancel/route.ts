@@ -4,6 +4,7 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { logError } from '@/lib/logger'
 import { revokePointsForOrder } from '@/lib/loyalty'
 import { syncEarningsWithOrder } from '@/lib/orders/earnings'
+import { syncAccess } from '@/lib/courses/access'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       order: {
         select: {
           id: true, status: true, stockDeducted: true, customerId: true, total: true,
-          items: { select: { productId: true, quantity: true } },
+          items: { where: { product: { kind: 'physical' } }, select: { productId: true, quantity: true } },
         },
       },
     },
@@ -85,6 +86,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // pode bloquear o cancelamento do pagamento em si.
   if (!orderWasAlreadyCancelled) {
     try { await revokePointsForOrder(order.id) } catch (err) { logError(err, 'payments:cancel:revoke-points') }
+    await syncAccess(order.id)
     try { await syncEarningsWithOrder(order.id) } catch (err) { logError(err, 'payments:cancel:cancel-commission') }
   }
 

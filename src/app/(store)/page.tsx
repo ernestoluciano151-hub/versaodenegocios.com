@@ -37,7 +37,7 @@ function SectionHeader({ title, href, link = 'Ver mais' }: { title: string; href
 /** Escolhe os produtos de cada secção: disponíveis primeiro e sem repetir nenhum. */
 async function getSections() {
   const all = await prisma.product
-    .findMany({ where: { active: true, visibility: 'visible', deletedAt: null }, orderBy: { updatedAt: 'desc' }, take: 100 })
+    .findMany({ where: { kind: 'physical', active: true, visibility: 'visible', deletedAt: null }, orderBy: { updatedAt: 'desc' }, take: 100 })
     .catch(() => [])
   const pool = [...all].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0))
   const used = new Set<string>()

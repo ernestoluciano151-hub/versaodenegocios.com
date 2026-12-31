@@ -185,6 +185,28 @@ enum StoreStatus {
   suspended
 }
 
+/// physical = entrega-se; course = curso com aulas; download = ficheiros (PDF, modelos, kits)
+enum ProductKind {
+  physical
+  course
+  download
+}
+
+/// Qualquer aula pode ter tambem texto e ficheiros
+enum LessonKind {
+  video
+  text
+}
+
+/// Estado do video na Cloudflare Stream
+enum VideoState {
+  none
+  uploading
+  processing
+  ready
+  error
+}
+
 enum ProductReviewStatus {
   pending
   approved
@@ -291,6 +313,9 @@ model Customer {
   loyaltyAccount      LoyaltyAccount?
   affiliateProfile    Affiliate?
   store               Store?
+  courseAccesses      CourseAccess[]
+  lessonProgress      LessonProgress[]
+  certificates        Certificate[]
   affiliateReferrals  AffiliateReferral[] @relation("ReferredCustomer")
   analyticsEvents     AnalyticsEvent[]
   pushSubscriptions   PushSubscription[]
@@ -456,6 +481,8 @@ model Product {
   reviewReason     String?
   /// O lojista tirou-o da venda por agora
   paused           Boolean              @default(false)
+  /// Cursos e infoprodutos nao tem stock nem entrega. Ver src/lib/courses
+  kind             ProductKind          @default(physical)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -472,7 +499,13 @@ model Product {
   inventoryMoves   InventoryMovement[]
   analyticsEvents  AnalyticsEvent[]
   variants         ProductVariant[]
+  digital         DigitalProduct?
+  modules         CourseModule[]
+  files           DigitalFile[]
+  accesses        CourseAccess[]
+  certificates    Certificate[]
 
+  @@index([kind, active])
   @@index([active, categoryId])
   @@index([active, featured])
   @@index([active, createdAt])
@@ -537,6 +570,7 @@ model Order {
   payments     Payment[]
   couponUsages CouponUsage[]
   storeSales   StoreSale[]
+  accesses     CourseAccess[]
 
   @@index([customerId])
   @@index([status])
@@ -1001,6 +1035,8 @@ model Store {
   nif             String?
   /// Onde a VN Commerce recolhe os produtos
   address         String?
+  /// So vende cursos e infoprodutos: nao tem morada de recolha
+  onlyDigital     Boolean     @default(false)
   /// Parte de cada venda que fica para a VN Commerce (%)
   feeRate         Decimal     @default(10) @db.Decimal(5, 2)
   termsAcceptedAt DateTime?
@@ -1536,4 +1572,138 @@ model ProductReview {
   @@index([productId])
   @@index([customerId])
   @@map("product_reviews")
+}
+
+// ─── Cursos e infoprodutos ───────────────────────────────────────────────────
+
+/// O que um curso ou infoproduto tem a mais do que um produto normal
+model DigitalProduct {
+  productId   String   @id
+  author      String
+  topic       String
+  level       String?
+  /// Dias de acesso depois de o pagamento ser confirmado. Vazio = para sempre
+  accessDays  Int?
+  /// "O que vai aprender" ou "O que recebe"
+  outcomes    String[]
+  certificate Boolean  @default(false)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("digital_products")
+}
+
+model CourseModule {
+  id        String @id @default(cuid())
+  productId String
+  title     String
+  position  Int
+
+  product Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  lessons CourseLesson[]
+
+  @@index([productId, position])
+  @@map("course_modules")
+}
+
+model CourseLesson {
+  id         String     @id @default(cuid())
+  moduleId   String
+  title      String
+  kind       LessonKind
+  text       String?    @db.Text
+  /// Aula que se pode ver antes de comprar
+  preview    Boolean    @default(false)
+  position   Int
+  videoId    String?
+  /// Video que esta a ser enviado. So troca com o actual quando chega inteiro
+  nextVideoId String?
+  videoState VideoState @default(none)
+  /// Endereco da nossa conta na Cloudflare, para mostrar o video
+  videoHost  String?
+  /// Segundos. Enquanto carrega e o tempo reservado
+  duration   Int        @default(0)
+
+  module   CourseModule     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  files    DigitalFile[]
+  progress LessonProgress[]
+
+  @@index([moduleId, position])
+  @@map("course_lessons")
+}
+
+/// Ficheiro guardado no servidor, fora da pasta publica. So quem comprou o descarrega
+model DigitalFile {
+  id        String   @id @default(cuid())
+  productId String
+  lessonId  String?
+  name      String
+  size      Int
+  /// false enquanto ainda esta a carregar
+  ready     Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  product Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  lesson  CourseLesson? @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([lessonId])
+  @@map("digital_files")
+}
+
+/// Quem pode ver o que comprou. Uma linha por cliente e produto
+model CourseAccess {
+  id         String    @id @default(cuid())
+  customerId String
+  productId  String
+  orderId    String?
+  grantedAt  DateTime  @default(now())
+  /// Vazio = para sempre
+  expiresAt  DateTime?
+  /// Encomenda anulada ou devolvida
+  revokedAt  DateTime?
+  /// Email de acesso ja enviado
+  noticeAt   DateTime?
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [productId], references: [id])
+  order    Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@unique([customerId, productId])
+  @@index([productId])
+  @@index([orderId])
+  @@map("course_accesses")
+}
+
+model LessonProgress {
+  customerId String
+  lessonId   String
+  seconds    Int      @default(0)
+  done       Boolean  @default(false)
+  updatedAt  DateTime @updatedAt
+
+  customer Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  lesson   CourseLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([customerId, lessonId])
+  @@map("lesson_progress")
+}
+
+model Certificate {
+  id           String   @id @default(cuid())
+  /// Codigo publico, para confirmar que o certificado e verdadeiro
+  code         String   @unique
+  customerId   String
+  productId    String
+  customerName String
+  courseName   String
+  author       String
+  minutes      Int
+  issuedAt     DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [productId], references: [id])
+
+  @@unique([customerId, productId])
+  @@map("certificates")
 }

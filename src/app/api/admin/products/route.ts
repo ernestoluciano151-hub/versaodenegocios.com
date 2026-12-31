@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { MAIN_STORE_ID, productsOfStore } from '@/lib/affiliate/stores'
 import { requireAdmin, requirePermission } from '@/lib/admin-auth'
@@ -6,7 +7,7 @@ import { requireAdmin, requirePermission } from '@/lib/admin-auth'
 export const dynamic = 'force-dynamic'
 
 // Os produtos das lojas parceiras tratam-se em /admin/lojas, com revisão própria
-const OWN = productsOfStore(MAIN_STORE_ID)
+const OWN: Prisma.ProductWhereInput = { AND: [productsOfStore(MAIN_STORE_ID), { kind: 'physical' }] }
 
 // GET /api/admin/products
 // Params: q, categoryId, visibility, condition, stockStatus, page, limit, sort, order

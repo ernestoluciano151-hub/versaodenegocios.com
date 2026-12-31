@@ -64,6 +64,7 @@ export async function GET() {
     const products = await prisma.product.findMany({
       where: {
         active: true,
+        kind: 'physical',
         visibility: 'visible',
         deletedAt: null,
       },

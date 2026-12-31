@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { readStoreDetails, storeDetailsError } from '@/lib/stores/details'
-import { Field } from './Field'
-import { ImagePicker } from './ImagePicker'
+import { Field } from '@/components/stores/Field'
+import { ImagePicker } from '@/components/stores/ImagePicker'
 import type { MyStore } from './types'
 
 export function DetailsPanel({ store, onSaved }: { store: MyStore; onSaved: () => Promise<void> }) {
@@ -20,7 +20,7 @@ export function DetailsPanel({ store, onSaved }: { store: MyStore; onSaved: () =
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    const problem = storeDetailsError({ ...readStoreDetails(form), name: 'Loja', nif: '000000000' })
+    const problem = storeDetailsError({ ...readStoreDetails(form), name: 'Loja', nif: '000000000', onlyDigital: store.onlyDigital })
     setError(problem)
     if (problem) return
     setSaving(true)
@@ -48,7 +48,7 @@ export function DetailsPanel({ store, onSaved }: { store: MyStore; onSaved: () =
       </fieldset>
       <Field id="store-description" label="O que vende"><Textarea id="store-description" value={form.description} maxLength={400} onChange={set('description')} /></Field>
       <Field id="store-phone" label="Telefone"><Input id="store-phone" type="tel" value={form.phone} onChange={set('phone')} /></Field>
-      <Field id="store-address" label="Morada de recolha" hint="É onde vamos buscar os produtos. Os clientes não a vêem."><Input id="store-address" value={form.address} maxLength={200} onChange={set('address')} /></Field>
+      <Field id="store-address" label="Morada de recolha" hint={store.onlyDigital ? 'Só é precisa se quiser vender também produtos com entrega. É onde os vamos buscar.' : 'É onde vamos buscar os produtos. Os clientes não a vêem.'}><Input id="store-address" value={form.address} maxLength={200} onChange={set('address')} /></Field>
       {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
       <Button type="submit" loading={saving}>Guardar</Button>
     </form>

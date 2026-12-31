@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { PAYOUT_METHODS, payoutMethodLabel, readPayout } from '@/lib/affiliate/payout'
 import { parseMoney } from '@/lib/money'
 import { formatCurrency, formatDate } from '@/lib/utils'
-import { Field } from './Field'
+import { Field } from '@/components/stores/Field'
 import type { MyStore } from './types'
 
 interface Payout {

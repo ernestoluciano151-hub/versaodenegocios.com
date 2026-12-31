@@ -1,8 +1,9 @@
 export const dynamic = 'force-dynamic'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
+import { isDigital, productHref } from '@/lib/courses/rules'
 import { isPartner } from '@/lib/stores/partner'
 import { formatCurrency, calculateDiscount } from '@/lib/utils'
 import { ProductGrid } from '@/components/store/ProductGrid'
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { slug } = await params
   const product = await prisma.product.findUnique({
     where: { slug, active: true, visibility: 'visible', deletedAt: null },
@@ -31,6 +32,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   })
 
   if (!product) notFound()
+  if (isDigital(product.kind)) {
+    const query = new URLSearchParams(Object.entries(await searchParams).flatMap(([key, value]) => (typeof value === 'string' ? [[key, value]] : []))).toString()
+    permanentRedirect(`${productHref(product.kind, slug)}${query && `?${query}`}`)
+  }
 
   const related = await prisma.product.findMany({
     where: { active: true, visibility: 'visible', deletedAt: null, categoryId: product.categoryId, id: { not: product.id } },

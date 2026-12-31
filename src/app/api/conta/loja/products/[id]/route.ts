@@ -17,7 +17,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 
   const { id } = await params
   const body = await req.json().catch(() => null) as Record<string, unknown> | null
-  const before = await prisma.product.findFirst({ where: { id, storeId: store.id, deletedAt: null } })
+  const before = await prisma.product.findFirst({ where: { id, storeId: store.id, kind: 'physical', deletedAt: null } })
   if (!before) return NextResponse.json({ error: 'Produto não encontrado.' }, { status: 404 })
 
   if (typeof body?.paused === 'boolean') {
@@ -53,7 +53,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
   const { error, store } = await requireStore(req)
   if (error) return error
   const { count } = await prisma.product.updateMany({
-    where: { id: (await params).id, storeId: store.id, deletedAt: null },
+    where: { id: (await params).id, storeId: store.id, kind: 'physical', deletedAt: null },
     data: { deletedAt: new Date(), active: false, visibility: 'archived' },
   })
   if (count === 0) return NextResponse.json({ error: 'Produto não encontrado.' }, { status: 404 })

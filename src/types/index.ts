@@ -56,6 +56,8 @@ export interface CartItem {
   savedForLater?: boolean
   /** Produto de uma loja parceira: os cupões não descontam nele */
   partner?: boolean
+  /** Curso ou infoproduto: não tem entrega nem pagamento na entrega */
+  kind?: 'course' | 'download'
 }
 
 export interface CartState {

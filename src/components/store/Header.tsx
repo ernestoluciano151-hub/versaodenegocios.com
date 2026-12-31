@@ -21,6 +21,8 @@ interface NavCategory {
 }
 
 const PROMO_LINK: NavLink = { href: '/produtos?promocao=true', label: 'Promoções' }
+/** Cursos e infoprodutos não se entregam nem se pagam na entrega. */
+const DIGITAL_AREAS = ['/cursos', '/infoprodutos', '/membros', '/certificado', '/produtor']
 const ICON_BUTTON = 'p-2.5 rounded-full text-vn-muted hover:text-vn-accent hover:bg-vn-hover'
 
 export const Header = memo(function Header() {
@@ -80,9 +82,11 @@ export const Header = memo(function Header() {
   return (
     <>
       {signedIn && <IdleLogout kind="customer" endsAt={endsAt} onEnd={() => setSignedIn(false)} />}
-      <div className="bg-vn-ink text-gray-100 text-xs min-h-7 px-4 py-1.5 text-center">
-        Entrega em Luanda. Pode pagar quando receber.
-      </div>
+      {!DIGITAL_AREAS.some((area) => isActive(pathname, area)) && (
+        <div className="bg-vn-ink text-gray-100 text-xs min-h-7 px-4 py-1.5 text-center">
+          Entrega em Luanda. Pode pagar quando receber.
+        </div>
+      )}
 
       <header className="sticky top-3 z-40 mt-3 px-3 sm:px-6 lg:px-8">
         <div className="vn-glass relative max-w-7xl mx-auto rounded-full h-14 lg:h-16 pl-3 pr-2 lg:pl-4 lg:pr-3 flex items-center justify-between gap-2 lg:gap-5">

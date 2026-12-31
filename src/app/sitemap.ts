@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { productHref, SECTION } from '@/lib/courses/rules'
 import { prisma } from '@/lib/prisma'
 import { OPEN_PARTNER } from '@/lib/stores'
 
@@ -16,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, categories, stores] = await Promise.all([
     prisma.product.findMany({
       where: { active: true, visibility: 'visible', deletedAt: null },
-      select: { slug: true, updatedAt: true },
+      select: { slug: true, updatedAt: true, kind: true },
       orderBy: { createdAt: 'desc' },
     }),
     prisma.category.findMany({
@@ -35,6 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...categories.map((c) => ({ url: `${SITE_URL}/categoria/${encodeURIComponent(c.slug)}`, lastModified: c.updatedAt })),
     ...(stores.length > 0 ? [{ url: `${SITE_URL}/lojas` }] : []),
     ...stores.map((s) => ({ url: `${SITE_URL}/lojas/${encodeURIComponent(s.slug)}` })),
-    ...products.map((p) => ({ url: `${SITE_URL}/produtos/${encodeURIComponent(p.slug)}`, lastModified: p.updatedAt })),
+    ...(['course', 'download'] as const).filter((kind) => products.some((p) => p.kind === kind)).map((kind) => ({ url: `${SITE_URL}${SECTION[kind].path}` })),
+    ...products.map((p) => ({ url: `${SITE_URL}${productHref(p.kind, encodeURIComponent(p.slug))}`, lastModified: p.updatedAt })),
   ]
 }

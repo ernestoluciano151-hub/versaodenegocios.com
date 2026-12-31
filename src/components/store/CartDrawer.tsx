@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { X, Trash2, ShoppingBag } from 'lucide-react'
+import { SECTION } from '@/lib/courses/rules'
 import { useMounted } from '@/lib/useMounted'
 import { useCartStore } from '@/store/cart'
 import { useUIStore } from '@/store/ui'
@@ -67,7 +68,7 @@ export function CartDrawer() {
                       </button>
                     </div>
                     <div className="flex items-center justify-between gap-2 mt-2">
-                      <QuantityStepper value={item.quantity} max={item.stock} onChange={(q) => updateQuantity(item.productId, q)} />
+                      {item.kind ? <p className="text-sm text-vn-muted">{SECTION[item.kind].item}</p> : <QuantityStepper value={item.quantity} max={item.stock} onChange={(q) => updateQuantity(item.productId, q)} />}
                       <p className="text-sm font-bold">{formatCurrency((item.salePrice ?? item.price) * item.quantity)}</p>
                     </div>
                   </div>

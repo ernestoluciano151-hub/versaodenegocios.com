@@ -7,6 +7,8 @@ export interface LastOrder {
   total: number
   email: string
   paymentMethod: string
+  /** Tem cursos ou infoprodutos: só isso, ou também coisas para entregar */
+  digital?: 'all' | 'some'
 }
 
 export function saveLastOrder(order: LastOrder) {

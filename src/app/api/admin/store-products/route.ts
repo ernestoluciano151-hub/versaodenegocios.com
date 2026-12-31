@@ -18,9 +18,9 @@ export async function GET(req: NextRequest) {
     prisma.product.findMany({
       where: { reviewStatus, deletedAt: null },
       select: {
-        id: true, slug: true, name: true, brand: true, description: true, condition: true, warranty: true, images: true, stock: true,
+        id: true, slug: true, name: true, kind: true, brand: true, description: true, condition: true, warranty: true, images: true, stock: true,
         price: true, salePrice: true, active: true, paused: true, reviewReason: true, updatedAt: true,
-        category: { select: { name: true } }, store: { select: { name: true, status: true } },
+        category: { select: { name: true } }, digital: { select: { topic: true, level: true, accessDays: true, outcomes: true } }, store: { select: { name: true, status: true } },
       },
       orderBy: { updatedAt: reviewStatus === 'pending' ? 'asc' : 'desc' },
       take: 200,

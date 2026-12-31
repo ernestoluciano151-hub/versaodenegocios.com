@@ -2,6 +2,8 @@ export const dynamic = 'force-dynamic'
 
 import { Suspense } from 'react'
 import { MAIN_STORE_ID, productsOfStore } from '@/lib/affiliate/stores'
+import type { Prisma } from '@prisma/client'
+import { DIGITAL_CATEGORY } from '@/lib/courses/rules'
 import { prisma } from '@/lib/prisma'
 import { TopBar } from '@/components/admin/TopBar'
 import { ProductsCatalog } from './ProductsCatalog'
@@ -55,7 +57,7 @@ export default async function ProdutosAdminPage({
   const orderBy = ALLOWED_SORT.has(sort) ? { [sort]: order } : { updatedAt: 'desc' as const }
 
   // Os produtos das lojas parceiras tratam-se em /admin/lojas
-  const OWN = productsOfStore(MAIN_STORE_ID)
+  const OWN: Prisma.ProductWhereInput = { AND: [productsOfStore(MAIN_STORE_ID), { kind: 'physical' }] }
   const where = { AND: [OWN, buildWhere({ q, categoryId, visibility, condition, stockStatus })] }
 
   // ── "Low stock" filter needs JS-side filtering (field comparison) ──
@@ -98,6 +100,7 @@ export default async function ProdutosAdminPage({
   try { archived = await prisma.product.count({ where: { AND: [OWN], visibility: 'archived' as never } }) } catch { archived = 0 }
 
   const categories = await prisma.category.findMany({
+    where: { id: { not: DIGITAL_CATEGORY } },
     select: { id: true, name: true },
     orderBy: { name: 'asc' },
   })

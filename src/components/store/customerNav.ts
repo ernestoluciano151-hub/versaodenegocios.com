@@ -1,5 +1,5 @@
 import {
-  Bell, ClipboardList, CreditCard, Heart, HelpCircle, LayoutDashboard, MapPin, ShoppingBag, Star, Store, User, Users, type LucideIcon,
+  Bell, CirclePlay, ClipboardList, CreditCard, Heart, HelpCircle, LayoutDashboard, MapPin, ShoppingBag, Star, Store, User, Users, type LucideIcon,
 } from 'lucide-react'
 
 export interface CustomerNavItem {
@@ -13,6 +13,7 @@ export interface CustomerNavItem {
 export const CUSTOMER_NAV: CustomerNavItem[] = [
   { href: '/conta', label: 'Resumo', icon: LayoutDashboard, exact: true },
   { href: '/conta/pedidos', label: 'Encomendas', icon: ShoppingBag },
+  { href: '/membros', label: 'Área de membros', icon: CirclePlay },
   { href: '/conta/favoritos', label: 'Favoritos', icon: Heart },
   { href: '/conta/enderecos', label: 'Endereços', icon: MapPin },
   { href: '/conta/pagamentos', label: 'Pagamentos', icon: CreditCard },

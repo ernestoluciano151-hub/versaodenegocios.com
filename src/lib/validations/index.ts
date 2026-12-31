@@ -43,8 +43,21 @@ const checkoutBaseSchema = z.object({
 /** Used by react-hook-form on the checkout page (form fields only) */
 export const checkoutFormSchema = checkoutBaseSchema.refine(mcxPhoneRule.check, mcxPhoneRule.params)
 
-/** Full schema used by the API route (includes cart items + idempotency key) */
+/** Só cursos e infoprodutos no carrinho: não há morada para pedir. */
+const NO_ADDRESS = { street: z.string().default(''), city: z.string().default(''), province: z.string().default('') }
+export const digitalCheckoutFormSchema = checkoutBaseSchema.extend(NO_ADDRESS).refine(mcxPhoneRule.check, mcxPhoneRule.params)
+
+/** A morada de quem tem alguma coisa para receber em casa. Devolve o que falta, ou vazio. */
+export function addressError(data: { street: string; city: string; province: string }): string {
+  return checkoutBaseSchema.pick({ street: true, city: true, province: true }).safeParse(data).error?.issues[0]?.message ?? ''
+}
+
+/**
+ * Full schema used by the API route (includes cart items + idempotency key).
+ * A morada só se exige depois de se saber o que está no carrinho (addressError).
+ */
 export const checkoutSchema = checkoutBaseSchema.extend({
+  ...NO_ADDRESS,
   items: z.array(cartItemSchema).min(1, 'Carrinho vazio'),
   idempotencyKey: z.string().uuid('Chave de idempotência inválida').optional(),
 }).refine(mcxPhoneRule.check, mcxPhoneRule.params)

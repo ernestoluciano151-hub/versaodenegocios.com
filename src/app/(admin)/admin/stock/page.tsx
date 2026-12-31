@@ -14,7 +14,7 @@ async function getStockData(filter?: string) {
   // product's own minStock rather than a hardcoded threshold.
   const [allProducts, movements] = await Promise.all([
     prisma.product.findMany({
-      where: { AND: [productsOfStore(MAIN_STORE_ID)], active: true },
+      where: { AND: [productsOfStore(MAIN_STORE_ID)], kind: 'physical', active: true },
       select: { id: true, name: true, brand: true, sku: true, stock: true, minStock: true, images: true, category: { select: { name: true } } },
       orderBy: { stock: 'asc' },
     }),

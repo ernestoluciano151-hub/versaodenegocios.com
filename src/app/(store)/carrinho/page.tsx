@@ -7,6 +7,7 @@ import { ShoppingBag, Trash2 } from 'lucide-react'
 import { QuantityStepper } from '@/components/store/QuantityStepper'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { productHref, SECTION } from '@/lib/courses/rules'
 import { useMounted } from '@/lib/useMounted'
 import { formatCurrency } from '@/lib/utils'
 import { useCartStore } from '@/store/cart'
@@ -74,13 +75,13 @@ export default function CarrinhoPage() {
         <ul className="lg:col-span-2 vn-card divide-y divide-vn-border px-4 sm:px-6 mb-6 lg:mb-0">
           {activeItems.map((item) => (
             <li key={item.productId} className="flex gap-4 py-5">
-              <Link href={`/produtos/${item.slug}`} className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-2xl bg-white border border-vn-border overflow-hidden" tabIndex={-1} aria-hidden>
+              <Link href={productHref(item.kind, item.slug)} className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-2xl bg-white border border-vn-border overflow-hidden" tabIndex={-1} aria-hidden>
                 <Image src={item.image} alt="" fill sizes="96px" className="object-contain p-2" />
               </Link>
               <div className="flex-1 min-w-0">
                 <div className="flex items-start gap-2">
                   <div className="flex-1 min-w-0">
-                    <Link href={`/produtos/${item.slug}`} className="font-semibold text-vn-text hover:text-vn-accent line-clamp-2 leading-snug">{item.name}</Link>
+                    <Link href={productHref(item.kind, item.slug)} className="font-semibold text-vn-text hover:text-vn-accent line-clamp-2 leading-snug">{item.name}</Link>
                     <p className="text-sm text-vn-muted mt-0.5">{formatCurrency(item.salePrice ?? item.price)}</p>
                   </div>
                   <button type="button" onClick={() => removeItem(item.productId)} className="p-2 -mt-1 -mr-2 rounded-full text-vn-muted hover:text-red-600 hover:bg-vn-hover" aria-label={`Retirar ${item.name}`}>
@@ -88,7 +89,7 @@ export default function CarrinhoPage() {
                   </button>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
-                  <QuantityStepper value={item.quantity} max={item.stock} onChange={(q) => updateQuantity(item.productId, q)} />
+                  {item.kind ? <p className="text-sm text-vn-muted">{SECTION[item.kind].item}</p> : <QuantityStepper value={item.quantity} max={item.stock} onChange={(q) => updateQuantity(item.productId, q)} />}
                   <p className="font-bold text-vn-text">{formatCurrency((item.salePrice ?? item.price) * item.quantity)}</p>
                 </div>
               </div>

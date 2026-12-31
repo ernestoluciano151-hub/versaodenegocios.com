@@ -8,12 +8,15 @@ import { ReasonForm } from '@/components/stores/ReasonForm'
 import { Segmented } from '@/components/stores/Segmented'
 import { useList } from '@/components/stores/useList'
 import { Button } from '@/components/ui/button'
+import { accessLabel, isDigital, productHref, SECTION, type DigitalKind } from '@/lib/courses/rules'
 import { formatCurrency } from '@/lib/utils'
 
 interface Product {
   id: string
   slug: string
   name: string
+  kind: 'physical' | DigitalKind
+  digital: { topic: string; level: string | null; accessDays: number | null; outcomes: string[] } | null
   brand: string
   description: string
   condition: string
@@ -87,7 +90,7 @@ export function ProductReviewPanel() {
                     <strong>{formatCurrency(Number(p.salePrice ?? p.price))}</strong>
                     {p.salePrice !== null && <span className="text-vn-muted line-through ml-2">{formatCurrency(Number(p.price))}</span>}
                   </p>
-                  <p className="text-sm text-vn-muted mt-0.5">{[p.brand, p.category.name, p.condition, `${p.stock} em stock`, p.warranty && `garantia: ${p.warranty}`].filter(Boolean).join(' · ')}</p>
+                  <p className="text-sm text-vn-muted mt-0.5">{isDigital(p.kind) ? [SECTION[p.kind].item, p.brand, p.digital?.topic, p.digital?.level, `acesso: ${accessLabel(p.digital?.accessDays ?? null).toLowerCase()}`].filter(Boolean).join(' · ') : [p.brand, p.category.name, p.condition, `${p.stock} em stock`, p.warranty && `garantia: ${p.warranty}`].filter(Boolean).join(' · ')}</p>
                   <ul className="flex flex-wrap gap-2 mt-3">
                     {p.images.map((url) => (
                       <li key={url}>
@@ -98,11 +101,13 @@ export function ProductReviewPanel() {
                     ))}
                   </ul>
                   <p className="text-sm text-vn-text mt-3 max-w-prose whitespace-pre-line break-words">{p.description}</p>
+                  {!!p.digital?.outcomes.length && <ul className="list-disc pl-5 mt-2 text-sm text-vn-text">{p.digital.outcomes.map((o) => <li key={o}>{o}</li>)}</ul>}
                   {p.reviewReason && <p className="text-sm text-vn-muted mt-2">Recusado: {p.reviewReason}</p>}
                   {view === 'aprovados' && !p.active && <p className="text-sm text-vn-muted mt-2">{p.paused ? 'O lojista tirou-o da venda por agora.' : 'Fora da venda, porque a loja está fechada.'}</p>}
                 </div>
-                <div className="flex gap-2 ml-auto">
-                  {view === 'aprovados' && p.active && <a href={`/produtos/${p.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center h-8 px-3 text-xs font-semibold rounded-full bg-vn-hover text-vn-text">Ver na loja</a>}
+                <div className="flex flex-wrap gap-2 ml-auto">
+                  {isDigital(p.kind) && <a href={`/membros/${p.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center h-8 px-3 text-xs font-semibold rounded-full bg-vn-hover text-vn-text">Ver o conteúdo</a>}
+                  {view === 'aprovados' && p.active && <a href={productHref(p.kind, p.slug)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center h-8 px-3 text-xs font-semibold rounded-full bg-vn-hover text-vn-text">Ver na loja</a>}
                   {view !== 'recusados' && <Button size="sm" variant="outline" disabled={saving} onClick={() => setRefusing(p.id)}>{view === 'aprovados' ? 'Tirar da venda' : 'Recusar'}</Button>}
                   {view !== 'aprovados' && <Button size="sm" disabled={saving} onClick={() => decide(p, 'aprovar')}>Aprovar</Button>}
                 </div>

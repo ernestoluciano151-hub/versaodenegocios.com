@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getPaymentProvider } from '@/lib/payments'
 import type { PaymentResult } from '@/lib/payments/payment-gateway.interface'
+import { alreadyOwned } from '@/lib/courses/access'
+import { isDigital } from '@/lib/courses/rules'
 import { getCustomerSession } from '@/lib/customer-auth'
 import { sendOrderConfirmation, sendAdminNewOrder } from '@/lib/email'
 import { awardPurchasePoints } from '@/lib/loyalty'
@@ -11,7 +13,7 @@ import { isPartner } from '@/lib/stores/partner'
 import { syncEarningsWithOrder } from '@/lib/orders/earnings'
 import { notifyStoresOfOrder } from '@/lib/stores/notices'
 import { createStoreSales } from '@/lib/stores/sales'
-import { checkoutSchema } from '@/lib/validations'
+import { addressError, checkoutSchema } from '@/lib/validations'
 import { rateLimit } from '@/lib/rate-limit'
 import { logError } from '@/lib/logger'
 import { getClientIp } from '@/lib/client-ip'
@@ -92,7 +94,7 @@ export async function POST(req: NextRequest) {
   const productIds = items.map((i) => i.productId)
   const products = await prisma.product.findMany({
     where: { id: { in: productIds }, active: true, visibility: 'visible', deletedAt: null },
-    select: { id: true, name: true, price: true, salePrice: true, stock: true, storeId: true, store: { select: { name: true } } },
+    select: { id: true, name: true, price: true, salePrice: true, stock: true, kind: true, storeId: true, store: { select: { name: true } } },
   })
 
   const productMap = Object.fromEntries(products.map((p) => [p.id, p]))
@@ -113,6 +115,28 @@ export async function POST(req: NextRequest) {
       )
     }
   }
+
+  // ── Cursos e infoprodutos: precisam de conta, e pagam-se antes de abrir ───
+  const loggedCustomer = await getCustomerSession(req).catch(() => null)
+  const digital = products.filter((p) => isDigital(p.kind))
+  const onlyDigital = digital.length === products.length
+  if (digital.length > 0) {
+    if (!loggedCustomer) {
+      return NextResponse.json({ error: 'Para comprar cursos e infoprodutos precisa de entrar na sua conta. É lá que os vai abrir.' }, { status: 401 })
+    }
+    if (paymentMethod === 'cash_on_delivery') {
+      return NextResponse.json({ error: 'Os cursos e infoprodutos pagam-se antes de abrir. Escolha outra forma de pagar.' }, { status: 400 })
+    }
+    if (items.some((i) => i.quantity > 1 && isDigital(productMap[i.productId].kind)) || new Set(productIds).size !== productIds.length) {
+      return NextResponse.json({ error: 'De cada curso ou infoproduto só precisa de comprar um.' }, { status: 400 })
+    }
+    const [owned] = await alreadyOwned(loggedCustomer.id, digital.map((p) => p.id))
+    if (owned) {
+      return NextResponse.json({ error: `Já tem "${productMap[owned].name}" na sua área de membros. Retire-o do carrinho para continuar.` }, { status: 409 })
+    }
+  }
+  const missingAddress = onlyDigital ? '' : addressError({ street, city, province })
+  if (missingAddress) return NextResponse.json({ error: missingAddress }, { status: 400 })
 
   // Server-authoritative subtotal (ignore client-supplied prices)
   let subtotal = 0
@@ -161,7 +185,6 @@ export async function POST(req: NextRequest) {
   // 1º: sessão iniciada (garante que o pedido aparece na conta do cliente,
   //     mesmo que digite outro email no formulário)
   // 2º: fallback por email digitado
-  const loggedCustomer = await getCustomerSession(req).catch(() => null)
   const existingCustomer = loggedCustomer
     ? { id: loggedCustomer.id }
     : await prisma.customer.findUnique({ where: { email }, select: { id: true } })
@@ -205,7 +228,7 @@ export async function POST(req: NextRequest) {
           couponCode: couponCode ?? undefined,
           idempotencyKey: idempotencyKey ?? undefined,
           stockDeducted: deductStockNow,
-          shippingAddress: { name, email, phone, street, city, province, country },
+          shippingAddress: onlyDigital ? { name, email, phone } : { name, email, phone, street, city, province, country },
           items: {
             create: items.map((item) => {
               const product = productMap[item.productId]
@@ -231,7 +254,7 @@ export async function POST(req: NextRequest) {
       await createStoreSales(tx, newOrder.id, items.map((item) => {
         const product = productMap[item.productId]
         return {
-          productId: product.id, name: product.name, storeId: product.storeId, quantity: item.quantity,
+          productId: product.id, name: product.name, storeId: product.storeId, quantity: item.quantity, digital: isDigital(product.kind),
           unitPrice: product.salePrice ? Number(product.salePrice) : Number(product.price),
         }
       }))
@@ -423,6 +446,7 @@ export async function POST(req: NextRequest) {
         paymentMethod,
         hasAccount: !!customerId,
         bankAccounts,
+        digital: onlyDigital ? 'all' : digital.length > 0 ? 'some' : undefined,
         items: items.map((i) => {
           const p = productMap[i.productId]
           const unitPrice = p.salePrice ? Number(p.salePrice) : Number(p.price)

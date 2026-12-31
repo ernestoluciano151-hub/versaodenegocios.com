@@ -8,10 +8,12 @@ export interface SaleLine {
   storeId: string | null
   quantity: number
   unitPrice: number
+  /** Curso ou infoproduto: não há nada para preparar */
+  digital: boolean
 }
 
 /** Linha guardada na venda, para o lojista ver o que tem de preparar. */
-export interface SaleItem { productId: string; name: string; quantity: number; price: number }
+export interface SaleItem { productId: string; name: string; quantity: number; price: number; digital?: boolean }
 
 /**
  * Regista o que cada loja parceira tem a receber de uma encomenda, com a taxa
@@ -24,7 +26,7 @@ export async function createStoreSales(tx: Prisma.TransactionClient, orderId: st
   const stores = await tx.store.findMany({ where: { id: { in: partner.map((l) => storeOf(l)) } }, select: { id: true, feeRate: true } })
   for (const store of stores) {
     const items: SaleItem[] = partner.filter((l) => l.storeId === store.id)
-      .map((l) => ({ productId: l.productId, name: l.name, quantity: l.quantity, price: l.unitPrice }))
+      .map((l) => ({ productId: l.productId, name: l.name, quantity: l.quantity, price: l.unitPrice, ...(l.digital ? { digital: true } : {}) }))
     const gross = cents(items.reduce((sum, i) => sum + i.price * i.quantity, 0))
     const fee = cents(gross * (Number(store.feeRate) / 100))
     await tx.storeSale.create({

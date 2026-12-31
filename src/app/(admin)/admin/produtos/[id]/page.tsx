@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { isPartner } from '@/lib/stores/partner'
 import Link from 'next/link'
 import Image from 'next/image'
+import { DIGITAL_CATEGORY } from '@/lib/courses/rules'
 import { prisma } from '@/lib/prisma'
 import { TopBar } from '@/components/admin/TopBar'
 import { Badge } from '@/components/ui/badge'
@@ -33,7 +34,7 @@ export default async function AdminProductDetailPage({ params }: { params: Promi
   if (!product) notFound()
   if (isPartner(product.storeId)) redirect('/admin/lojas?aba=produtos')
 
-  const categories = await prisma.category.findMany({ orderBy: { name: 'asc' } })
+  const categories = await prisma.category.findMany({ where: { id: { not: DIGITAL_CATEGORY } }, orderBy: { name: 'asc' } })
 
   const totalSold = product.orderItems.reduce((sum, i) => sum + i.quantity, 0)
   const totalRevenue = product.orderItems.reduce((sum, i) => sum + Number(i.salePrice ?? i.price) * i.quantity, 0)

@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
   const taken = await prisma.store.findFirst({ where: { name: { equals: details.name, mode: 'insensitive' }, ...notOwnedBy(customer.id) }, select: { id: true } })
   if (taken) return NextResponse.json({ error: 'Já existe uma loja com esse nome. Escolha outro.' }, { status: 409 })
 
-  const data = { ...details, status: 'pending' as const, active: false, reason: null, decidedAt: null, decidedBy: null, termsAcceptedAt: new Date() }
+  const data = { ...details, address: details.address || null, status: 'pending' as const, active: false, reason: null, decidedAt: null, decidedBy: null, termsAcceptedAt: new Date() }
   const base = slugify(details.name) || 'loja'
   for (let attempt = 0; ; attempt++) {
     const slug = attempt === 0 ? base : `${base}-${Math.random().toString(36).slice(2, 6)}`
@@ -80,12 +80,14 @@ export async function PATCH(req: NextRequest) {
 
   const body = await req.json().catch(() => null) as Record<string, unknown> | null
   const { description, phone, address } = readStoreDetails(body)
-  const problem = storeDetailsError({ name: 'Loja', nif: '000000000', description, phone, address })
+  // Quem passa a ter morada pode também vender produtos com entrega
+  const onlyDigital = store.onlyDigital && !address
+  const problem = storeDetailsError({ name: 'Loja', nif: '000000000', description, phone, address, onlyDigital })
   if (problem) return NextResponse.json({ error: problem }, { status: 400 })
   const logo = typeof body?.logo === 'string' && body.logo ? body.logo : null
   if (logo && !isOwnImage(logo, process.env.CLOUDINARY_CLOUD_NAME)) return NextResponse.json({ error: 'Carregue o logótipo a partir do seu aparelho.' }, { status: 400 })
 
-  await prisma.store.update({ where: { id: store.id }, data: { description, phone, address, logo } })
+  await prisma.store.update({ where: { id: store.id }, data: { description, phone, address: address || null, onlyDigital, logo } })
   await audit({ userId: null, name: customer.name }, 'UPDATE_STORE', 'Store', store.id, { description, phone, address, logo })
   return NextResponse.json({ ok: true })
 }

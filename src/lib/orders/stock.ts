@@ -35,8 +35,9 @@ export async function deductStockOnGpoPayment(orderId: string): Promise<boolean>
       return false
     }
 
+    // Os cursos e infoprodutos não têm stock
     const items = await tx.orderItem.findMany({
-      where: { orderId },
+      where: { orderId, product: { kind: 'physical' } },
       select: { productId: true, quantity: true },
     })
 

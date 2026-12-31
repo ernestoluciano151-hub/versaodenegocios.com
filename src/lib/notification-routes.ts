@@ -59,6 +59,8 @@ export function getCustomerRoute(type: string, data?: NotificationData | null): 
       return '/conta/afiliado'
     case 'store':
       return '/conta/loja'
+    case 'access':
+      return '/membros'
     case 'payment':
       return '/conta/pagamentos'
     case 'promotion':

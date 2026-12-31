@@ -52,11 +52,11 @@ export async function refreshStoreProducts(tx: Prisma.TransactionClient, storeId
   })
 }
 
-/** Os produtos das lojas parceiras só mudam pelo dono ou pela revisão em /admin/lojas. */
+/** Os produtos das lojas parceiras só mudam pelo dono ou pela revisão em /admin/lojas, e os cursos no editor deles. */
 export async function isPartnerProduct(id: string): Promise<boolean> {
-  return (await prisma.product.count({ where: { id, storeId: { not: null }, NOT: { storeId: MAIN_STORE_ID } } })) > 0
+  return (await prisma.product.count({ where: { id, OR: [{ kind: { not: 'physical' } }, { storeId: { not: null }, NOT: { storeId: MAIN_STORE_ID } }] } })) > 0
 }
-export const partnerProductError = () => NextResponse.json({ error: 'Este produto é de uma loja parceira. Trate dele em Lojas parceiras.' }, { status: 409 })
+export const partnerProductError = () => NextResponse.json({ error: 'Este produto trata-se em Lojas parceiras ou em Cursos e infoprodutos.' }, { status: 409 })
 
 interface Notice { title: string; message: string; route?: string }
 

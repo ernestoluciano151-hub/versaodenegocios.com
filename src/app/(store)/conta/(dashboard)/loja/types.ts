@@ -7,6 +7,7 @@ export interface MyStore {
   phone: string | null
   nif: string | null
   address: string | null
+  onlyDigital: boolean
   status: 'pending' | 'active' | 'rejected' | 'suspended'
   reason: string | null
   balance: number | string
@@ -24,4 +25,4 @@ export interface StoreOverview {
 
 export interface Category { id: string; name: string }
 
-export type Tab = 'resumo' | 'produtos' | 'encomendas' | 'afiliados' | 'comissoes' | 'dinheiro' | 'dados'
+export type Tab = 'resumo' | 'produtos' | 'cursos' | 'encomendas' | 'afiliados' | 'comissoes' | 'dinheiro' | 'dados'

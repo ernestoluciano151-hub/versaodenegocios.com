@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
+import { DIGITAL_CATEGORY } from '@/lib/courses/rules'
 import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
@@ -37,7 +38,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const categories = await prisma.category.findMany({
-      where:   { deletedAt: null },
+      where:   { deletedAt: null, id: { not: DIGITAL_CATEGORY } },
       orderBy: { displayOrder: 'asc' },
       select: {
         id:           true,

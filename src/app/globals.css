@@ -116,6 +116,10 @@
   }
   .vn-input::placeholder { color: var(--vn-muted); opacity: 0.8; }
   .vn-input:focus { outline: 2px solid var(--brand); outline-offset: 0; }
+  .vn-progress { display: block; width: 100%; height: 0.5rem; appearance: none; border: 0; border-radius: 9999px; overflow: hidden; background: var(--vn-border); }
+  .vn-progress::-webkit-progress-bar { background: var(--vn-border); }
+  .vn-progress::-webkit-progress-value { background: var(--brand); border-radius: 9999px; }
+  .vn-progress::-moz-progress-bar { background: var(--brand); border-radius: 9999px; }
   .vn-title { font-size: 1.5rem; line-height: 2rem; font-weight: 800; letter-spacing: -0.01em; color: var(--vn-text); }
 }
 
@@ -246,3 +250,13 @@ img[width][height] {
   body { font-size: 12pt; }
 }
 .animate-slide-in { animation: slide-in-left 280ms ease forwards; }
+
+/* Certificado: na impressão sai só ele, numa folha */
+@media print {
+  body:has(.vn-certificate) { visibility: hidden; height: 100vh; overflow: hidden; background: none; }
+  .vn-certificate {
+    visibility: visible; position: fixed; inset: 0; padding: 1rem 2rem; border-radius: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+}

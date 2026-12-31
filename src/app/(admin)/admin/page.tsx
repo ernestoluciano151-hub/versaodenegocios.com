@@ -42,7 +42,7 @@ async function getDashboardData() {
 
   // Low stock (may fail if minStock field missing)
   const lowStockProducts = await prisma.product.findMany({
-    where: { AND: [productsOfStore(MAIN_STORE_ID)], active: true, stock: { lte: 5 } },
+    where: { AND: [productsOfStore(MAIN_STORE_ID)], kind: 'physical', active: true, stock: { lte: 5 } },
     select: { id: true, name: true, stock: true, minStock: true },
     take: 5,
   }).catch(() => [] as { id: string; name: string; stock: number; minStock: number }[])

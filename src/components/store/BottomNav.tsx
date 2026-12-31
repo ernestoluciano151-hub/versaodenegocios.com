@@ -21,7 +21,7 @@ export function BottomNav() {
   const { getItemCount } = useCartStore()
   const mounted = useMounted()
 
-  if (isActive(pathname, '/checkout') || isActive(pathname, '/pagamento') || pathname.startsWith('/produtos/')) return null
+  if (isActive(pathname, '/checkout') || isActive(pathname, '/pagamento') || /^\/(produtos|cursos|infoprodutos)\/./.test(pathname)) return null
   const itemCount = mounted ? getItemCount() : 0
 
   return (

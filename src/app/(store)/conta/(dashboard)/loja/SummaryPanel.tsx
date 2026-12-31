@@ -10,13 +10,13 @@ export function SummaryPanel({ store, stats, feeRate, onOpen }: { store: MyStore
   const todo: { tab: Tab; text: string }[] = [
     ...(stats.toPrepare > 0 ? [{ tab: 'encomendas' as const, text: `${plural(stats.toPrepare, 'encomenda', 'encomendas')} por preparar` }] : []),
     ...(stats.affiliates > 0 ? [{ tab: 'afiliados' as const, text: `${plural(stats.affiliates, 'afiliado', 'afiliados')} à espera de resposta` }] : []),
-    ...(stats.onSale + stats.inReview === 0 ? [{ tab: 'produtos' as const, text: 'Ponha o seu primeiro produto' }] : []),
+    ...(stats.onSale + stats.inReview === 0 ? [store.onlyDigital ? { tab: 'cursos' as const, text: 'Crie o seu primeiro curso ou infoproduto' } : { tab: 'produtos' as const, text: 'Ponha o seu primeiro produto' }] : []),
     ...(!store.logo ? [{ tab: 'dados' as const, text: 'Ponha o logótipo da loja' }] : []),
   ]
   const figures = [
     { label: 'Saldo que pode receber', value: formatCurrency(Number(store.balance)) },
-    { label: 'De encomendas por entregar', value: formatCurrency(stats.awaitingAmount) },
-    { label: 'Encomendas entregues', value: String(stats.sales) },
+    { label: store.onlyDigital ? 'De vendas por pagar' : 'De encomendas por entregar', value: formatCurrency(stats.awaitingAmount) },
+    { label: store.onlyDigital ? 'Vendas pagas' : 'Encomendas entregues', value: String(stats.sales) },
     { label: 'Produtos à venda', value: String(stats.onSale), note: stats.inReview > 0 ? `Mais ${stats.inReview} em revisão` : '' },
   ]
   return (

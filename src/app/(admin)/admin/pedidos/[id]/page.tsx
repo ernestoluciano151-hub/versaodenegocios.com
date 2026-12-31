@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { TopBar } from '@/components/admin/TopBar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { isDigital, SECTION } from '@/lib/courses/rules'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { OrderStatusBadge, PaymentStatusBadge } from '@/components/admin/OrderStatusBadge'
 import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS, type OrderStatus, type PaymentStatus, type PaymentMethodType } from '@/types'
@@ -19,13 +20,20 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
     where: { id },
     include: {
       customer: true,
-      items: { include: { product: { select: { name: true, slug: true, images: true } } } },
+      items: { include: { product: { select: { name: true, slug: true, kind: true, images: true } } } },
       payments: true,
       storeSales: { include: { store: { select: { name: true, phone: true, address: true } } } },
     },
   })
 
   if (!order) notFound()
+
+  const digital = order.items.filter((i) => isDigital(i.product.kind))
+  const onlyDigital = digital.length === order.items.length
+  const paid = order.payments.some((p) => p.paymentStatus === 'paid')
+  const closed = order.status === 'cancelled' || order.status === 'returned'
+  const physical = (items: unknown) => (items as { name: string; quantity: number; digital?: boolean }[]).filter((i) => !i.digital)
+  const pickups = order.storeSales.filter((s) => physical(s.items).length > 0)
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
@@ -38,6 +46,11 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
         }
       />
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        {digital.length > 0 && !closed && (
+          <p className="rounded-2xl border border-orange-500/40 bg-orange-500/10 px-4 py-3 text-sm text-vn-text">
+            {paid ? 'O pagamento está confirmado e o cliente já tem o acesso aos cursos e infoprodutos.' : <>Tem cursos ou infoprodutos. O acesso abre sozinho quando confirmar o pagamento em <Link href="/admin/pagamentos" className="font-semibold text-vn-accent hover:underline">Pagamentos</Link>.</>}
+          </p>
+        )}
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Order items */}
           <div className="lg:col-span-2 space-y-4">
@@ -59,7 +72,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                       <Link href={`/admin/produtos`} className="font-medium text-vn-text hover:text-vn-accent text-sm truncate block">
                         {item.product.name}
                       </Link>
-                      <p className="text-xs text-vn-muted">Qtd: {item.quantity}</p>
+                      <p className="text-xs text-vn-muted">{isDigital(item.product.kind) ? SECTION[item.product.kind].item : `Qtd: ${item.quantity}`}</p>
                     </div>
                     <div className="text-right">
                       <p className="font-semibold text-vn-text text-sm">
@@ -88,15 +101,15 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               </div>
             </div>
 
-            {order.storeSales.length > 0 && (
+            {pickups.length > 0 && (
               <div className="bg-vn-solid rounded-3xl border border-vn-border overflow-hidden">
                 <h2 className="px-5 py-4 border-b border-vn-border font-semibold text-vn-text">Recolher nas lojas parceiras</h2>
                 <ul className="divide-y divide-vn-border">
-                  {order.storeSales.map((sale) => (
+                  {pickups.map((sale) => (
                     <li key={sale.id} className="px-5 py-4 flex flex-wrap items-start justify-between gap-3 text-sm">
                       <div className="min-w-0">
                         <p className="font-medium text-vn-text">{sale.store.name}</p>
-                        <p className="text-vn-muted">{(sale.items as { name: string; quantity: number }[]).map((i) => `${i.quantity} x ${i.name}`).join(', ')}</p>
+                        <p className="text-vn-muted">{physical(sale.items).map((i) => `${i.quantity} x ${i.name}`).join(', ')}</p>
                         <p className="text-vn-muted">{[sale.store.address, sale.store.phone].filter(Boolean).join(' · ')}</p>
                       </div>
                       <div className="text-right ml-auto">
@@ -180,7 +193,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
             {/* Delivery */}
             <div className="bg-vn-solid rounded-3xl border border-vn-border p-4">
-              <h3 className="text-sm font-semibold text-vn-text mb-3">Entrega</h3>
+              <h3 className="text-sm font-semibold text-vn-text mb-3">{onlyDigital ? 'Contacto' : 'Entrega'}</h3>
               {(() => {
                 const addr = order.shippingAddress as { name?: string; email?: string; phone?: string; street?: string; city?: string; province?: string; country?: string } | null
                 return addr ? (

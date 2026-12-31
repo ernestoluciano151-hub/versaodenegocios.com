@@ -95,6 +95,8 @@ export async function sendOrderConfirmation(to: string, order: {
   /** Só quem tem conta consegue abrir a encomenda no site */
   hasAccount: boolean
   items: { name: string; quantity: number; price: number; store?: string }[]
+  /** Cursos e infoprodutos: na encomenda toda ou só em parte */
+  digital?: 'all' | 'some'
   /** Só na transferência: contas para onde o cliente deve transferir. */
   bankAccounts?: { bankName: string; accountHolder: string; iban: string | null; accountNumber: string | null }[]
 }) {
@@ -106,7 +108,7 @@ export async function sendOrderConfirmation(to: string, order: {
         ...(b.iban ? [{ label: 'IBAN', value: b.iban }] : []),
         ...(b.accountNumber ? [{ label: 'Conta', value: b.accountNumber }] : []),
       ]), b.bankName)).join('')
-    : p('Vamos falar consigo para confirmar a encomenda e combinar a entrega.')
+    : order.digital === 'all' ? '' : p('Vamos falar consigo para confirmar a encomenda e combinar a entrega.')
 
   return sendEmail({
     to,
@@ -125,6 +127,7 @@ export async function sendOrderConfirmation(to: string, order: {
         { label: 'Total', value: formatCurrency(order.total), big: true },
       ]), 'Resumo da encomenda')
       + bank
+      + (order.digital ? p(`${order.digital === 'all' ? 'O acesso abre' : 'Os cursos e infoprodutos abrem'} assim que confirmarmos o pagamento. Avisamos por email.`) : '')
       + (order.hasAccount ? button(`${SITE_URL}/conta/pedidos/${order.id}`, 'Acompanhar encomenda') : ''),
   })
 }
@@ -294,5 +297,22 @@ export async function sendStoreEmail(to: string, data: { name: string; title: st
     title: data.title,
     preview: data.message,
     html: p(`Olá, ${esc(data.name)}!`) + p(esc(data.message)) + button(data.url, data.button),
+  })
+}
+
+/** O pagamento está confirmado e o que comprou já se pode abrir. */
+export async function sendAccessEmail(to: string, data: { name: string; items: { name: string; slug: string; course: boolean; access: string }[] }) {
+  const [first] = data.items
+  const single = data.items.length === 1
+  return sendEmail({
+    to,
+    subject: `${single ? first.name : 'As suas compras'}: já pode começar | ${APP_NAME}`,
+    badge: 'Acesso aberto',
+    title: 'Já pode começar!',
+    preview: 'O pagamento está confirmado e o acesso está aberto.',
+    html: p(`Olá, ${esc(data.name)}! Confirmámos o seu pagamento. ${single ? `${strong(first.name)} já está` : 'O que comprou já está'} na sua área de membros.`)
+      + card(rows(data.items.map((i) => ({ label: i.name, value: i.access, note: i.course ? 'Curso' : 'Infoproduto' }))), 'O que pode abrir')
+      + button(single ? `${SITE_URL}/membros/${first.slug}` : `${SITE_URL}/membros`, single && first.course ? 'Ver a primeira aula' : 'Abrir')
+      + p(`Para entrar use a conta ${strong(to)}. O acesso é só seu.`),
   })
 }

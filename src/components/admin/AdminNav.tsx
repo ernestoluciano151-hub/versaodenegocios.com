@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import {
-  Award, BarChart3, Building2, ClipboardList, CreditCard, FileBarChart, Image as ImageIcon, Landmark, LayoutDashboard, LifeBuoy, Mail,
+  Award, BarChart3, Building2, ClipboardList, CreditCard, FileBarChart, GraduationCap, Image as ImageIcon, Landmark, LayoutDashboard, LifeBuoy, Mail,
   Megaphone, MessageSquare, Package, Plane, Settings, ShoppingBag, ShoppingCart, Star, Store, Tag, TrendingUp, Truck, UserCheck, Users, Warehouse,
   type LucideIcon,
 } from 'lucide-react'
@@ -34,6 +34,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     title: 'Catálogo',
     items: [
       { href: '/admin/produtos', label: 'Produtos', icon: Package, permission: 'canEditProducts' },
+      { href: '/admin/cursos', label: 'Cursos e infoprodutos', icon: GraduationCap, permission: 'canEditProducts' },
       { href: '/admin/categorias', label: 'Categorias', icon: Tag, permission: 'canEditProducts' },
       { href: '/admin/stock', label: 'Stock', icon: Warehouse, permission: 'canManageInventory' },
       { href: '/admin/importacoes', label: 'Importações', icon: Plane, permission: 'canManageInventory' },

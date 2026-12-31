@@ -89,7 +89,7 @@ export function StoresPanel({ onWaiting }: { onWaiting: (waiting: { produtos: nu
                   {s.description && <p className="text-sm text-vn-text mt-0.5">{s.description}</p>}
                   <dl className="mt-2 text-sm text-vn-muted space-y-0.5 break-words">
                     {s.owner && <div>Responsável: {[s.owner.name, s.phone, s.owner.email].filter(Boolean).join(' · ')}</div>}
-                    <div>NIF {s.nif}. Recolha em {s.address}</div>
+                    <div>NIF {s.nif}. {s.address ? `Recolha em ${s.address}` : 'Só vende cursos e infoprodutos'}</div>
                     {s.status === 'pending'
                       ? <div>Pediu em {day(s.termsAcceptedAt)} e aceitou as condições.</div>
                       : <div>{s._count.products} à venda, {s._count.sales === 1 ? '1 encomenda entregue' : `${s._count.sales} encomendas entregues`}, saldo de {formatCurrency(Number(s.balance))}{Number(s.pendingBalance) > 0 ? ` e ${formatCurrency(Number(s.pendingBalance))} por pagar` : ''}.</div>}

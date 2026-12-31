@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { formatCurrency } from '@/lib/utils'
-import { checkoutFormSchema, type CheckoutFormData } from '@/lib/validations'
+import { checkoutFormSchema, digitalCheckoutFormSchema, type CheckoutFormData } from '@/lib/validations'
 import Image from 'next/image'
 import { track, toNumber, CURRENCY } from '@/lib/metaPixel'
 import { trackPurchaseConversion } from '@/lib/googleAds'
@@ -58,6 +58,10 @@ export default function CheckoutPage() {
   const [paymentMethods, setPaymentMethods] = useState<Record<string, PaymentMethodMeta> | null>(null)
   const totals = getTotals()
   const activeItems = items.filter((i) => !i.savedForLater)
+  // Cursos e infoprodutos: precisam de conta e pagam-se antes de abrir
+  const hasDigital = activeItems.some((i) => i.kind)
+  const onlyDigital = hasDigital && activeItems.every((i) => i.kind)
+  const [signedIn, setSignedIn] = useState<boolean | null>(null)
 
   // Meta Pixel — InitiateCheckout, uma vez ao entrar nesta página com itens
   // no carrinho. Cobre tanto quem passou pelo carrinho normal como quem veio
@@ -78,7 +82,7 @@ export default function CheckoutPage() {
   }, [mounted])
 
   const { register, handleSubmit, watch, reset, setValue, formState: { errors } } = useForm<CheckoutFormData>({
-    resolver: zodResolver(checkoutFormSchema) as any,
+    resolver: zodResolver(onlyDigital ? digitalCheckoutFormSchema : checkoutFormSchema) as any,
     defaultValues: { paymentMethod: 'cash_on_delivery', city: 'Luanda', province: 'Luanda', country: 'Angola' },
   })
 
@@ -92,23 +96,14 @@ export default function CheckoutPage() {
       .then((list: PaymentMethodMeta[]) => {
         const map = Object.fromEntries(list.map(m => [m.type, m]))
         setPaymentMethods(map)
-        // Se o método actualmente seleccionado deixou de estar disponível,
-        // muda para o primeiro método activo.
-        const current = watch('paymentMethod')
-        const isUsable = (t: string) => map[t]?.status === 'active'
-        if (!isUsable(current)) {
-          const firstActive = list.find(m => m.status === 'active')
-          if (firstActive) setValue('paymentMethod', firstActive.type as CheckoutFormData['paymentMethod'])
-        }
       })
       .catch(() => setPaymentMethods({}))
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Pre-fill from customer profile if logged in
   useEffect(() => {
     fetch('/api/conta/profile')
-      .then(r => r.ok ? r.json() : null)
+      .then(r => { setSignedIn(r.ok); return r.ok ? r.json() : null })
       .then(profile => {
         if (!profile) return
         reset((prev) => ({
@@ -164,10 +159,15 @@ export default function CheckoutPage() {
   // "sem opções"); depois de carregar, só mostra o que o admin marcou
   // "Mostrar" e só permite seleccionar o que está "Activo".
   const isMethodShown = (type: string) => paymentMethods === null || !!paymentMethods[type]
-  const isMethodActive = (type: string) => paymentMethods === null || paymentMethods[type]?.status === 'active'
+  const isMethodActive = (type: string) => !(hasDigital && type === 'cash_on_delivery') && (paymentMethods === null || paymentMethods[type]?.status === 'active')
+  // Se o método escolhido não serve para este carrinho, passa ao primeiro que serve
+  const usable = METHODS.filter((m) => isMethodActive(m.type)).map((m) => m.type)
+  const fallback = paymentMethods !== null && !usable.includes(paymentMethod) ? usable[0] : undefined
+  useEffect(() => { if (fallback) setValue('paymentMethod', fallback) }, [fallback, setValue])
   const methodBadge = (type: string) => {
     const status = paymentMethods?.[type]?.status
-    return status && status !== 'active' ? STATUS_BADGE_LABEL[status] ?? null : null
+    if (status && status !== 'active') return STATUS_BADGE_LABEL[status] ?? null
+    return hasDigital && type === 'cash_on_delivery' ? 'Não dá para cursos e infoprodutos' : null
   }
 
   // Buscar contas bancárias quando Transferência Bancária é seleccionada
@@ -238,7 +238,7 @@ export default function CheckoutPage() {
         }
       }
 
-      saveLastOrder({ id: result.orderId, total: result.total ?? totals.total, email: data.email, paymentMethod: data.paymentMethod })
+      saveLastOrder({ id: result.orderId, total: result.total ?? totals.total, email: data.email, paymentMethod: data.paymentMethod, digital: onlyDigital ? 'all' : hasDigital ? 'some' : undefined })
       setDone(true)
       clearCart()
       // Multicaixa Express: aguardar aprovação do push na app MCX Express
@@ -296,6 +296,19 @@ export default function CheckoutPage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
       <h1 className="text-3xl font-extrabold tracking-tight text-vn-text mb-7">Finalizar compra</h1>
 
+      {hasDigital && signedIn === false && (
+        <div className="rounded-3xl border border-orange-500/40 bg-orange-500/10 p-5 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="max-w-xl">
+            <h2 className="font-bold text-vn-text">Entre na sua conta para continuar</h2>
+            <p className="text-sm text-vn-muted mt-0.5">É na conta que os cursos e infoprodutos ficam guardados. O carrinho continua como está.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/conta/login?callbackUrl=/checkout" className="vn-btn">Entrar</Link>
+            <Link href="/conta/registar?callbackUrl=/checkout" className="vn-btn-soft">Criar conta</Link>
+          </div>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="lg:grid lg:grid-cols-3 lg:gap-8 lg:items-start">
         <div className="lg:col-span-2 space-y-5 mb-5 lg:mb-0">
           <fieldset className="vn-card p-5 sm:p-6">
@@ -316,7 +329,7 @@ export default function CheckoutPage() {
             </div>
           </fieldset>
 
-          <fieldset className="vn-card p-5 sm:p-6">
+          {!onlyDigital && <fieldset className="vn-card p-5 sm:p-6">
             <legend className="float-left w-full text-lg font-bold text-vn-text mb-4">Onde entregamos</legend>
             <div className="clear-both grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
@@ -336,7 +349,7 @@ export default function CheckoutPage() {
                 <Textarea id="notes" {...register('notes')} className="mt-1.5 min-h-20" />
               </div>
             </div>
-          </fieldset>
+          </fieldset>}
 
           <fieldset className="vn-card p-5 sm:p-6">
             <legend className="float-left w-full text-lg font-bold text-vn-text mb-4">Como quer pagar</legend>
@@ -427,8 +440,8 @@ export default function CheckoutPage() {
 
           {error && <p role="alert" className="mt-4 rounded-2xl bg-red-500/10 border border-red-500/30 p-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
 
-          <Button type="submit" loading={loading} size="lg" className="w-full mt-5">Confirmar encomenda</Button>
-          <p className="text-sm text-vn-muted text-center mt-3">Depois de confirmar, ligamos para combinar a entrega.</p>
+          <Button type="submit" loading={loading} disabled={hasDigital && signedIn === false} size="lg" className="w-full mt-5">Confirmar encomenda</Button>
+          <p className="text-sm text-vn-muted text-center mt-3">{onlyDigital ? 'O acesso abre assim que confirmarmos o pagamento.' : 'Depois de confirmar, ligamos para combinar a entrega.'}</p>
         </aside>
       </form>
     </div>

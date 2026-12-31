@@ -6,6 +6,7 @@ import { logError } from '@/lib/logger'
 import { revokePointsForOrder } from '@/lib/loyalty'
 import { notifyStoresReady } from '@/lib/stores/notices'
 import { syncEarningsWithOrder } from '@/lib/orders/earnings'
+import { syncAccess } from '@/lib/courses/access'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,7 +55,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       status: true, stockDeducted: true, customerId: true, total: true,
       customer: { select: { email: true, name: true } },
       guestEmail: true, guestName: true, trackingNumber: true,
-      items: { select: { productId: true, quantity: true } },
+      // Os cursos e infoprodutos não têm stock
+      items: { where: { product: { kind: 'physical' } }, select: { productId: true, quantity: true } },
     },
   })
   if (!prevOrder) return NextResponse.json({ error: 'Não encontrado' }, { status: 404 })
@@ -138,6 +140,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   }
   // Comissões e vendas das lojas parceiras acompanham o estado: contam na entrega
   if (statusChanged) {
+    await syncAccess(id)
     try { await syncEarningsWithOrder(id) } catch (err) { logError(err, 'orders:sync-earnings') }
     await notifyStoresReady(id)
   }
